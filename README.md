@@ -56,13 +56,4 @@ d:\DeTaiWeb\
   * **Trang Quản trị Admin**: [http://localhost:8002/frontend/html/admin/index.html](http://localhost:8002/frontend/html/admin/index.html)
   * **Trang Khách hàng**: [http://localhost:8002/frontend/html/customer/Index.html](http://localhost:8002/frontend/html/customer/Index.html)
 
----
 
-## 🔐 TÀI KHOẢN ĐĂNG NHẬP MẪU
-
-| Tài khoản | Mật khẩu | Quyền | Giao diện tự động chuyển vào |
-| :--- | :--- | :--- | :--- |
-| `admin_nghiep` | `Watch1234` | Quản trị viên (`ROLE_SELLER`) | Giao diện Quản trị Admin |
-| `seller1` | `123456` | Quản trị viên (`ROLE_SELLER`) | Giao diện Quản trị Admin |
-| `demo01` | `Watch1234` | Khách hàng (`ROLE_CUSTOMER`) | Trang chủ mua sắm Khách hàng |
-| `customer1` | `123456` | Khách hàng (`ROLE_CUSTOMER`) | Trang chủ mua sắm Khách hàng |

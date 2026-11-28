@@ -1,0 +1,7 @@
+{
+  "name": "detaiweb-frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "npx --yes http-server . -p 8002 -c-1 -o /admin.html"
+  }
+}

@@ -1,0 +1,97 @@
+<!-- COMPONENT: IN-DEPTH ANALYTICS & REPORTS -->
+<section id="view-analytics" class="admin-view-section d-none">
+  <div class="page-header">
+    <div class="page-title-box">
+      <h1>Báo Cáo Thống Kê & Phân Tích Chuyên Sâu</h1>
+      <p>Phân tích hiệu quả doanh thu bán hàng, cơ cấu thương hiệu và xếp hạng sản phẩm bán chạy.</p>
+    </div>
+    <div class="page-actions-box">
+      <button class="btn btn-outline-warning btn-sm" onclick="window.AdminAnalytics.render()">
+        <i class="fa fa-sync-alt me-1"></i> Làm mới biểu đồ
+      </button>
+    </div>
+  </div>
+
+  <!-- Charts Row 1 -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-8">
+      <div class="admin-card mb-0 h-100">
+        <div class="admin-card-header">
+          <div class="admin-card-title">
+            <i class="fa fa-chart-bar"></i>
+            <span>Biểu Đồ Doanh Thu & Số Lượng Đơn Hàng Thực Tế</span>
+          </div>
+        </div>
+        <div class="admin-card-body">
+          <div class="chart-box-wrapper" style="height: 320px;">
+            <canvas id="chart-analytics-revenue"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="admin-card mb-0 h-100">
+        <div class="admin-card-header">
+          <div class="admin-card-title">
+            <i class="fa fa-chart-pie"></i>
+            <span>Tỷ Trọng Doanh Thu Theo Danh Mục</span>
+          </div>
+        </div>
+        <div class="admin-card-body">
+          <div class="chart-box-wrapper" style="height: 320px;">
+            <canvas id="chart-analytics-brands"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row 2 & Top Products -->
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="admin-card mb-0 h-100">
+        <div class="admin-card-header">
+          <div class="admin-card-title">
+            <i class="fa fa-tasks"></i>
+            <span>Tỷ Lệ Trạng Thái Đơn Hàng</span>
+          </div>
+        </div>
+        <div class="admin-card-body">
+          <div class="chart-box-wrapper" style="height: 300px;">
+            <canvas id="chart-analytics-status"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="admin-card mb-0 h-100">
+        <div class="admin-card-header">
+          <div class="admin-card-title">
+            <i class="fa fa-trophy text-warning"></i>
+            <span>Top 5 Sản Phẩm Bán Chạy Nhất NghiepWatch</span>
+          </div>
+        </div>
+        <div class="admin-card-body p-0">
+          <div class="table-responsive-custom">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Hạng</th>
+                  <th>Đồng hồ</th>
+                  <th>Số lượng đã bán</th>
+                  <th>Ước tính Doanh thu</th>
+                  <th>Kho còn</th>
+                </tr>
+              </thead>
+              <tbody id="analytics-top-products">
+                <!-- Nạp qua js/admin/analytics.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

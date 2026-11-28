@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# IDE / Editors
+.idea/
+.vscode/
+*.iml
+
+# Build / Output
+target/
+dist/
+build/
+
+# Environment & logs
+.env
+*.log
+
+# OS files
+Thumbs.db
+.DS_Store

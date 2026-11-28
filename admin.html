@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>NghiepWatch - Chuyển hướng Trang Quản Trị...</title>
+  <script src="frontend/js/auth-demo.js"></script>
+  <script>
+    (function() {
+      const user = window.NghiepAuth ? window.NghiepAuth.getCurrentUser() : null;
+      if (user && window.NghiepAuth.isAdmin(user.role)) {
+        window.location.replace('frontend/html/admin/index.html');
+      } else {
+        window.location.replace('frontend/html/customer/DangNhap.html');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <p>Đang kiểm tra quyền truy cập... <a href="frontend/html/admin/index.html">Bấm vào đây để vào Quản trị</a>.</p>
+</body>
+</html>

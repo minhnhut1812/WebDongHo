@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NghiepWatch Admin - Hệ Thống Quản Trị Cửa Hàng Đồng Hồ</title>
+  <link rel="shortcut icon" href="../../img/nghieplogo.png">
+
+  <!-- FontAwesome 5 -->
+  <link rel="stylesheet" href="../../fontawesome-free-5.15.4-web/css/all.css">
+
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="../../bootstrap-5.0.2-dist/css/bootstrap.min.css">
+
+  <!-- Admin Modular Stylesheets (Imported via admin.css) -->
+  <link rel="stylesheet" href="../../css/admin/admin.css">
+
+  <!-- Tự động khởi tạo phiên Quản trị viên (Không yêu cầu đăng nhập) -->
+  <script src="../../js/auth-demo.js"></script>
+  <script>
+    (function() {
+      try {
+        const defaultAdmin = {
+          username: "admin_nghiep",
+          fullname: "Nguyễn Văn Nghiệp",
+          role: "ROLE_ADMIN",
+          roleName: "Quản trị viên (Admin)",
+          email: "admin@eshop.vn"
+        };
+        localStorage.setItem("nghiepwatch_auth_current_user", JSON.stringify(defaultAdmin));
+        sessionStorage.setItem("nghiepwatch_auth_current_user", JSON.stringify(defaultAdmin));
+      } catch (e) {}
+    })();
+  </script>
+</head>
+
+<body class="admin-body">
+  <div class="admin-wrapper">
+
+    <!-- ============================================== -->
+    <!-- COMPONENT 1: SIDEBAR NAVIGATION               -->
+    <!-- (Source: html/admin/components/sidebar.html)   -->
+    <!-- ============================================== -->
+    <aside class="admin-sidebar" id="admin-sidebar">
+      <div class="sidebar-header">
+        <a href="index.html#dashboard" class="brand-logo">
+          <img src="../../img/nghieplogo.png" alt="NghiepWatch Logo">
+          <div class="brand-text">
+            <span class="brand-title">NGHIEP WATCH</span>
+            <span class="brand-badge">MANAGEMENT PORTAL</span>
+          </div>
+        </a>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li class="sidebar-heading">BẢNG ĐIỀU KHIỂN</li>
+        <li>
+          <a href="#dashboard" class="sidebar-link active" data-view="dashboard">
+            <div class="sidebar-link-content">
+              <i class="fa fa-chart-pie"></i>
+              <span>Tổng quan</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="#analytics" class="sidebar-link" data-view="analytics">
+            <div class="sidebar-link-content">
+              <i class="fa fa-chart-line"></i>
+              <span>Thống kê & Báo cáo</span>
+            </div>
+          </a>
+        </li>
+
+        <li class="sidebar-heading">QUẢN LÝ KINH DOANH</li>
+        <li>
+          <a href="#products" class="sidebar-link" data-view="products">
+            <div class="sidebar-link-content">
+              <i class="fa fa-clock"></i>
+              <span>Quản lý Sản phẩm</span>
+            </div>
+            <span class="sidebar-badge bg-warning text-dark" id="badge-low-stock" style="display:none;" title="Sản phẩm sắp hết hàng">0</span>
+          </a>
+        </li>
+        <li>
+          <a href="#orders" class="sidebar-link" data-view="orders">
+            <div class="sidebar-link-content">
+              <i class="fa fa-file-invoice-dollar"></i>
+              <span>Quản lý Hóa đơn</span>
+            </div>
+            <span class="sidebar-badge bg-danger" id="badge-pending-orders" style="display:none;" title="Đơn hàng chờ xác nhận">0</span>
+          </a>
+        </li>
+
+        <li class="sidebar-heading">QUẢN TRỊ TÀI KHOẢN</li>
+        <li>
+          <a href="#customers" class="sidebar-link" data-view="customers">
+            <div class="sidebar-link-content">
+              <i class="fa fa-users"></i>
+              <span>Tài khoản Khách hàng</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="#staff" class="sidebar-link" data-view="staff">
+            <div class="sidebar-link-content">
+              <i class="fa fa-user-shield"></i>
+              <span>Tài khoản Nhân viên</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- MAIN WRAPPER -->
+    <div class="admin-main">
+
+      <!-- ============================================== -->
+      <!-- COMPONENT 2: TOPBAR HEADER                     -->
+      <!-- (Source: html/admin/components/topbar.html)    -->
+      <!-- ============================================== -->
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button type="button" class="sidebar-toggle-btn" id="sidebar-toggle-btn" title="Ẩn/Hiện Sidebar">
+            <i class="fa fa-bars"></i>
+          </button>
+          <div class="topbar-breadcrumbs">
+            <span>NghiepWatch Admin</span>
+            <i class="fa fa-chevron-right text-muted small"></i>
+            <span class="current-view-title" id="current-view-title">Tổng quan & Thống kê</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+
+          <!-- BACKEND STATUS PILL -->
+          <div class="d-none d-md-flex align-items-center me-2">
+            <span class="badge bg-secondary" id="backend-status-pill" style="cursor: pointer; font-size: 11px; padding: 6px 10px;" title="Trạng thái kết nối Spring Boot Backend (Port 8086). Bấm để kiểm tra lại">
+              <i class="fa fa-circle-notch fa-spin me-1"></i> Kết nối BE...
+            </span>
+          </div>
+
+          <button type="button" class="btn btn-outline-warning btn-sm d-none d-md-flex align-items-center gap-1" id="btn-reset-db" title="Đồng bộ lại toàn bộ sản phẩm và đơn hàng từ CSDL MariaDB eshop">
+            <i class="fa fa-sync-alt"></i>
+            <span>Đồng bộ CSDL</span>
+          </button>
+
+          <button type="button" class="btn-quick-action" onclick="window.AdminProducts.openAddModal()">
+            <i class="fa fa-plus"></i>
+            <span class="d-none d-sm-inline">Thêm Sản Phẩm</span>
+          </button>
+
+          <div class="dropdown icon-btn-wrapper">
+            <button type="button" class="topbar-icon-btn" id="btn-topbar-notif" data-bs-toggle="dropdown" aria-expanded="false" title="Thông báo hệ thống">
+              <i class="fa fa-bell"></i>
+              <span class="topbar-icon-badge" id="topbar-notif-badge" style="display:none;">0</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow p-0 mt-2" id="topbar-notif-dropdown" style="width: 360px; max-height: 480px; overflow-y: auto; border: 1px solid var(--admin-border-color); border-radius: 10px;">
+              <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: rgba(255,255,255,0.08) !important;">
+                <h6 class="m-0 text-warning fw-bold"><i class="fa fa-bell me-2"></i>Thông Báo Cần Xử Lý</h6>
+                <span class="badge bg-danger rounded-pill" id="notif-dropdown-count">0</span>
+              </div>
+              <div id="notif-dropdown-list" class="py-1">
+                <!-- Nạp động qua app.js -->
+              </div>
+              <div class="p-2 border-top text-center" style="border-color: rgba(255,255,255,0.08) !important;">
+                <a href="#orders" class="text-warning small text-decoration-none fw-bold" onclick="bootstrap.Dropdown.getInstance(document.getElementById('btn-topbar-notif'))?.hide()">
+                  Xem tất cả đơn hàng &rarr;
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-user-pill dropdown" data-bs-toggle="dropdown">
+            <img src="../../img/nghieplogo.png" alt="Admin Avatar" class="admin-user-avatar">
+            <div class="admin-user-info d-none d-sm-flex">
+              <span class="admin-user-name" id="admin-topbar-fullname">Nguyễn Văn Nghiệp</span>
+              <span class="admin-user-role" id="admin-topbar-role">Quản Trị Viên (Admin)</span>
+            </div>
+            <i class="fa fa-angle-down text-muted ms-1"></i>
+
+            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow mt-2">
+              <li class="dropdown-header text-warning">TÀI KHOẢN ĐANG ĐĂNG NHẬP</li>
+              <li><a class="dropdown-item" href="#staff"><i class="fa fa-id-badge me-2"></i> Hồ sơ nhân sự</a></li>
+              <li><a class="dropdown-item" href="#analytics"><i class="fa fa-chart-line me-2"></i> Báo cáo tổng thể</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-warning" href="javascript:void(0)" onclick="window.location.reload()"><i class="fa fa-sync-alt me-2"></i> Làm mới phiên làm việc</a></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONTENT BODY -->
+      <main class="admin-content-container">
+
+        <!-- ============================================== -->
+        <!-- COMPONENT 3: DASHBOARD OVERVIEW & KPIS         -->
+        <!-- (Source: html/admin/components/dashboard.html) -->
+        <!-- ============================================== -->
+        <section id="view-dashboard" class="admin-view-section">
+          <div class="page-header">
+            <div class="page-title-box">
+              <h1>Bảng Điều Khiển Tổng Quan</h1>
+              <p>Tổng hợp tình hình kinh doanh, hóa đơn bán lẻ và cảnh báo tồn kho thời gian thực.</p>
+            </div>
+            <div class="page-actions-box">
+              <button class="btn btn-outline-light btn-sm" onclick="window.AdminDashboard.render()">
+                <i class="fa fa-sync-alt me-1"></i> Làm mới số liệu
+              </button>
+              <button class="btn-quick-action" onclick="window.AdminOrders.openCreateModal()">
+                <i class="fa fa-cash-register me-1"></i> Tạo đơn tại quầy
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Cards Grid -->
+          <div class="kpi-cards-grid">
+            <div class="kpi-card">
+              <div class="kpi-info">
+                <h4>TỔNG DOANH THU</h4>
+                <div class="kpi-value text-warning" id="kpi-revenue">0 VNĐ</div>
+                <div class="kpi-badge positive">
+                  <i class="fa fa-arrow-up"></i>
+                  <span>+18.5% so với tháng trước</span>
+                </div>
+              </div>
+              <div class="kpi-icon-box gold">
+                <i class="fa fa-wallet"></i>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-info">
+                <h4>HÓA ĐƠN BÁN RA</h4>
+                <div class="kpi-value" id="kpi-orders">0 đơn</div>
+                <div class="kpi-badge neutral">
+                  <i class="fa fa-receipt"></i>
+                  <span>Đã thanh toán & vận chuyển</span>
+                </div>
+              </div>
+              <div class="kpi-icon-box blue">
+                <i class="fa fa-shopping-cart"></i>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-info">
+                <h4>SẢN PHẨM TRONG KHO</h4>
+                <div class="kpi-value" id="kpi-products">0 mẫu</div>
+                <div class="kpi-badge positive">
+                  <i class="fa fa-boxes"></i>
+                  <span>Rolex, Hublot, Smartwatch...</span>
+                </div>
+              </div>
+              <div class="kpi-icon-box green">
+                <i class="fa fa-cubes"></i>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-info">
+                <h4>TÀI KHOẢN HỆ THỐNG</h4>
+                <div class="kpi-value" id="kpi-users">0 người</div>
+                <div class="kpi-badge neutral">
+                  <i class="fa fa-user-friends"></i>
+                  <span>Khách hàng & Nhân viên</span>
+                </div>
+              </div>
+              <div class="kpi-icon-box purple">
+                <i class="fa fa-users-cog"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Biểu đồ & Cảnh báo nhanh -->
+          <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+              <div class="admin-card mb-0 h-100">
+                <div class="admin-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                  <div class="admin-card-title mb-0">
+                    <i class="fa fa-chart-line text-warning me-2"></i>
+                    <span>Biểu Đồ Doanh Thu Thực Tế</span>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="btn-group btn-group-sm" role="group" id="dashboard-chart-period-btns">
+                      <button type="button" class="btn btn-outline-warning active" data-period="day">Theo Ngày</button>
+                      <button type="button" class="btn btn-outline-warning" data-period="month">Theo Tháng</button>
+                      <button type="button" class="btn btn-outline-warning" data-period="year">Theo Năm</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="admin-card-body">
+                  <!-- Thanh tóm tắt nhanh dữ liệu thực tế -->
+                  <div class="row g-2 mb-3 p-2 rounded" style="background: rgba(255,255,255,0.02); border: 1px solid var(--admin-border-color);">
+                    <div class="col-sm-4 text-center border-end border-secondary">
+                      <small class="text-muted d-block">Doanh thu trong kỳ</small>
+                      <strong class="text-warning fs-6" id="dashboard-chart-period-revenue">0 VNĐ</strong>
+                    </div>
+                    <div class="col-sm-4 text-center border-end border-secondary">
+                      <small class="text-muted d-block">Số lượng đơn hàng</small>
+                      <strong class="text-white fs-6" id="dashboard-chart-period-orders">0 đơn</strong>
+                    </div>
+                    <div class="col-sm-4 text-center">
+                      <small class="text-muted d-block">Giá trị TB / đơn</small>
+                      <strong class="text-info fs-6" id="dashboard-chart-period-avg">0 VNĐ</strong>
+                    </div>
+                  </div>
+
+                  <div class="chart-box-wrapper" style="height: 270px; position: relative;">
+                    <canvas id="chart-dashboard-revenue"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-4">
+              <div class="admin-card mb-0 h-100">
+                <div class="admin-card-header">
+                  <div class="admin-card-title">
+                    <i class="fa fa-exclamation-triangle text-warning"></i>
+                    <span>Cảnh Báo Tồn Kho Thấp</span>
+                  </div>
+                  <button class="btn btn-link btn-sm text-warning p-0 text-decoration-none" onclick="window.location.hash = 'products'">
+                    Xem kho <i class="fa fa-arrow-right"></i>
+                  </button>
+                </div>
+                <div class="admin-card-body" id="dashboard-low-stock-list" style="max-height: 360px; overflow-y: auto;">
+                  <!-- Nạp tự động qua JavaScript -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bảng đơn hàng gần đây -->
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <div class="admin-card-title">
+                <i class="fa fa-history"></i>
+                <span>Hóa Đơn / Đơn Hàng Gần Nhất</span>
+              </div>
+              <button class="btn btn-outline-warning btn-sm" onclick="window.location.hash = 'orders'">
+                Xem tất cả hóa đơn <i class="fa fa-chevron-right ms-1"></i>
+              </button>
+            </div>
+            <div class="admin-card-body p-0">
+              <div class="table-responsive-custom">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th>Mã HĐ</th>
+                      <th>Khách hàng</th>
+                      <th>Thời gian</th>
+                      <th>Tổng tiền</th>
+                      <th>Trạng thái</th>
+                      <th>Hành động</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboard-recent-orders">
+                    <!-- Nạp tự động qua JavaScript -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- COMPONENT 4: PRODUCT MANAGEMENT                -->
+        <!-- (Source: html/admin/components/products.html)  -->
+        <!-- ============================================== -->
+        <section id="view-products" class="admin-view-section d-none">
+          <div class="page-header">
+            <div class="page-title-box">
+              <h1>Quản Lý Sản Phẩm Đồng Hồ</h1>
+              <p>Quản lý toàn bộ danh mục đồng hồ cao cấp, cơ, điện tử và thông minh của cửa hàng.</p>
+            </div>
+            <div class="page-actions-box">
+              <button class="btn-quick-action" id="btn-open-add-product">
+                <i class="fa fa-plus-circle me-1"></i> Thêm Sản Phẩm Mới
+              </button>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <div class="admin-card-title">
+                <i class="fa fa-list-alt"></i>
+                <span>Danh Sách Sản Phẩm</span>
+                <span class="badge bg-warning text-dark ms-2" id="products-count-badge">0 sản phẩm</span>
+              </div>
+            </div>
+
+            <div class="admin-card-body">
+              <!-- Toolbar tìm kiếm & lọc -->
+              <div class="table-toolbar">
+                <div class="search-box-wrapper">
+                  <i class="fa fa-search"></i>
+                  <input type="text" class="search-input" id="product-search-input" placeholder="Tìm theo tên SP, mã SKU, thương hiệu...">
+                </div>
+
+                <div class="filter-group">
+                  <select class="filter-select" id="product-filter-brand">
+                    <option value="all">-- Tất cả Thương hiệu --</option>
+                    <option value="Rolex">Rolex</option>
+                    <option value="Hublot">Hublot</option>
+                    <option value="Apple">Apple</option>
+                    <option value="Xiaomi">Xiaomi</option>
+                    <option value="Casio">Casio</option>
+                    <option value="SamSung">SamSung</option>
+                    <option value="Amazfit">Amazfit</option>
+                  </select>
+
+                  <select class="filter-select" id="product-filter-type">
+                    <option value="all">-- Tất cả Phân loại --</option>
+                    <option value="dhco">Đồng hồ cơ</option>
+                    <option value="dhthongminh">Đồng hồ thông minh</option>
+                    <option value="dhdientu">Đồng hồ điện tử</option>
+                  </select>
+
+                  <select class="filter-select" id="product-filter-status">
+                    <option value="all">-- Trạng thái tồn kho --</option>
+                    <option value="in_stock">Còn hàng</option>
+                    <option value="low_stock">Sắp hết (&lt;=3)</option>
+                    <option value="out_of_stock">Hết hàng (0)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Bảng dữ liệu sản phẩm -->
+              <div class="table-responsive-custom">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th style="min-width: 250px;">Sản phẩm</th>
+                      <th>Hãng</th>
+                      <th>Loại</th>
+                      <th>Đơn giá</th>
+                      <th>Tồn kho</th>
+                      <th>Đã bán</th>
+                      <th>Trạng thái</th>
+                      <th style="text-align: right;">Hành động</th>
+                    </tr>
+                  </thead>
+                  <tbody id="products-table-body">
+                    <!-- Nạp qua js/admin/products.js -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- COMPONENT 5: ORDER & INVOICE MANAGEMENT        -->
+        <!-- (Source: html/admin/components/orders.html)    -->
+        <!-- ============================================== -->
+        <section id="view-orders" class="admin-view-section d-none">
+          <div class="page-header">
+            <div class="page-title-box">
+              <h1>Quản Lý Hóa Đơn & Đơn Hàng</h1>
+              <p>Theo dõi tiến độ đơn hàng từ lúc đặt, duyệt đơn, vận chuyển, in hóa đơn và hoàn tất thanh toán.</p>
+            </div>
+            <div class="page-actions-box">
+              <button class="btn-quick-action" id="btn-open-create-order">
+                <i class="fa fa-cash-register me-1"></i> Tạo Hóa Đơn Mới Tại Quầy
+              </button>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <div class="admin-card-title">
+                <i class="fa fa-receipt"></i>
+                <span>Danh Sách Đơn Hàng & Hóa Đơn Bán Lẻ</span>
+                <span class="badge bg-warning text-dark ms-2" id="orders-count-badge">0 đơn</span>
+              </div>
+            </div>
+
+            <div class="admin-card-body">
+              <!-- Bộ lọc hóa đơn -->
+              <div class="table-toolbar">
+                <div class="search-box-wrapper">
+                  <i class="fa fa-search"></i>
+                  <input type="text" class="search-input" id="order-search-input" placeholder="Tìm theo Mã HĐ, tên khách, số điện thoại...">
+                </div>
+
+                <div class="filter-group">
+                  <select class="filter-select" id="order-filter-status">
+                    <option value="all">-- Tất cả Trạng thái --</option>
+                    <option value="pending">Chờ xác nhận</option>
+                    <option value="processing">Đã xác nhận / Đang gói</option>
+                    <option value="shipping">Đang giao hàng</option>
+                    <option value="completed">Đã hoàn thành</option>
+                    <option value="cancelled">Đã hủy</option>
+                  </select>
+
+                  <select class="filter-select" id="order-filter-payment">
+                    <option value="all">-- Phương thức thanh toán --</option>
+                    <option value="Vietcombank">Vietcombank</option>
+                    <option value="MoMo">Ví MoMo</option>
+                    <option value="Tiền mặt">Tiền mặt (COD)</option>
+                    <option value="Agribank">Agribank</option>
+                    <option value="MBBank">MBBank</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Bảng hóa đơn -->
+              <div class="table-responsive-custom">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th>Mã HĐ</th>
+                      <th>Khách hàng</th>
+                      <th>Ngày đặt</th>
+                      <th>Số món</th>
+                      <th>Tổng tiền & PT</th>
+                      <th>Trạng thái đơn</th>
+                      <th style="text-align: right;">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody id="orders-table-body">
+                    <!-- Nạp qua js/admin/orders.js -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- COMPONENT 6: CUSTOMER ACCOUNT MANAGEMENT       -->
+        <!-- (Source: html/admin/components/customers.html) -->
+        <!-- ============================================== -->
+        <section id="view-customers" class="admin-view-section d-none">
+          <div class="page-header">
+            <div class="page-title-box">
+              <h1>Quản Lý Tài Khoản Khách Hàng</h1>
+              <p>Danh sách người tiêu dùng đã đăng ký tài khoản và lịch sử mua đồng hồ.</p>
+            </div>
+            <div class="page-actions-box">
+              <button class="btn-quick-action" id="btn-open-add-customer">
+                <i class="fa fa-user-plus me-1"></i> Thêm Khách Hàng Mới
+              </button>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <div class="admin-card-title">
+                <i class="fa fa-user-friends"></i>
+                <span>Danh Sách Khách Hàng Thân Thiết</span>
+                <span class="badge bg-warning text-dark ms-2" id="customers-count-badge">0 khách</span>
+              </div>
+            </div>
+
+            <div class="admin-card-body">
+              <div class="table-toolbar">
+                <div class="search-box-wrapper">
+                  <i class="fa fa-search"></i>
+                  <input type="text" class="search-input" id="customer-search-input" placeholder="Tìm theo tên, username, email, SĐT...">
+                </div>
+
+                <div class="filter-group">
+                  <select class="filter-select" id="customer-filter-status">
+                    <option value="all">-- Trạng thái tài khoản --</option>
+                    <option value="active">Đang hoạt động</option>
+                    <option value="locked">Đã bị khóa</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-responsive-custom">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th>Mã KH</th>
+                      <th>Khách hàng</th>
+                      <th>Liên hệ</th>
+                      <th>Tổng chi tiêu</th>
+                      <th>Số đơn</th>
+                      <th>Trạng thái</th>
+                      <th style="text-align: right;">Hành động</th>
+                    </tr>
+                  </thead>
+                  <tbody id="customers-table-body">
+                    <!-- Nạp qua js/admin/customers.js -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- COMPONENT 7: STAFF ACCOUNT MANAGEMENT          -->
+        <!-- (Source: html/admin/components/staff.html)     -->
+        <!-- ============================================== -->
+        <section id="view-staff" class="admin-view-section d-none">
+          <div class="page-header">
+            <div class="page-title-box">
+              <h1>Quản Lý Đội Ngũ Nhân Viên</h1>
+              <p>Quản lý tài khoản nhân sự quản trị và bán hàng, phân quyền truy cập hệ thống theo CSDL.</p>
+            </div>
+            <div class="page-actions-box">
+              <button class="btn-quick-action" id="btn-open-add-staff">
+                <i class="fa fa-user-shield me-1"></i> Thêm Nhân Viên Mới
+              </button>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <div class="admin-card-title">
+                <i class="fa fa-id-card"></i>
+                <span>Danh Sách Nhân Sự & Phân Quyền</span>
+                <span class="badge bg-warning text-dark ms-2" id="staff-count-badge">0 nhân sự</span>
+              </div>
+            </div>
+
+            <div class="admin-card-body">
+              <div class="table-toolbar">
+                <div class="search-box-wrapper">
+                  <i class="fa fa-search"></i>
+                  <input type="text" class="search-input" id="staff-search-input" placeholder="Tìm theo họ tên, username, email, SĐT...">
+                </div>
+
+                <div class="filter-group">
+                  <select class="filter-select" id="staff-filter-role">
+                    <option value="all">-- Tất cả Vai trò --</option>
+                    <option value="ROLE_SELLER">Quản trị viên / Bán hàng (ROLE_SELLER)</option>
+                  </select>
+
+                  <select class="filter-select" id="staff-filter-status">
+                    <option value="all">-- Tất cả Trạng thái --</option>
+                    <option value="active">Đang hoạt động</option>
+                    <option value="inactive">Đã khóa / Tạm dừng</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-responsive-custom">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th>Mã NV</th>
+                      <th>Nhân viên</th>
+                      <th>Vai trò</th>
+                      <th>Liên hệ</th>
+                      <th>Địa chỉ</th>
+                      <th>Trạng thái</th>
+                      <th>Ngày tham gia</th>
+                      <th style="text-align: right;">Hành động</th>
+                    </tr>
+                  </thead>
+                  <tbody id="staff-table-body">
+                    <!-- Nạp qua js/admin/staff.js -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- COMPONENT 8: IN-DEPTH ANALYTICS & REPORTS      -->
+        <!-- (Source: html/admin/components/analytics.html) -->
+        <!-- ============================================== -->
+        <section id="view-analytics" class="admin-view-section d-none">
+          <div class="page-header">
+            <div class="page-title-box">
+              <h1>Báo Cáo Thống Kê & Phân Tích Chuyên Sâu</h1>
+              <p>Phân tích hiệu quả doanh thu bán hàng, cơ cấu thương hiệu và xếp hạng sản phẩm bán chạy.</p>
+            </div>
+            <div class="page-actions-box">
+              <button class="btn btn-outline-warning btn-sm" onclick="window.AdminAnalytics.render()">
+                <i class="fa fa-sync-alt me-1"></i> Làm mới biểu đồ
+              </button>
+            </div>
+          </div>
+
+          <!-- Charts Row 1 -->
+          <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+              <div class="admin-card mb-0 h-100">
+                <div class="admin-card-header">
+                  <div class="admin-card-title">
+                    <i class="fa fa-chart-bar"></i>
+                    <span>Biểu Đồ Doanh Thu & Số Lượng Đơn Hàng Thực Tế</span>
+                  </div>
+                </div>
+                <div class="admin-card-body">
+                  <div class="chart-box-wrapper" style="height: 320px;">
+                    <canvas id="chart-analytics-revenue"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-4">
+              <div class="admin-card mb-0 h-100">
+                <div class="admin-card-header">
+                  <div class="admin-card-title">
+                    <i class="fa fa-chart-pie"></i>
+                    <span>Tỷ Trọng Doanh Thu Theo Danh Mục</span>
+                  </div>
+                </div>
+                <div class="admin-card-body">
+                  <div class="chart-box-wrapper" style="height: 320px;">
+                    <canvas id="chart-analytics-brands"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row 2 & Top Products -->
+          <div class="row g-4">
+            <div class="col-lg-4">
+              <div class="admin-card mb-0 h-100">
+                <div class="admin-card-header">
+                  <div class="admin-card-title">
+                    <i class="fa fa-tasks"></i>
+                    <span>Tỷ Lệ Trạng Thái Đơn Hàng</span>
+                  </div>
+                </div>
+                <div class="admin-card-body">
+                  <div class="chart-box-wrapper" style="height: 300px;">
+                    <canvas id="chart-analytics-status"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-8">
+              <div class="admin-card mb-0 h-100">
+                <div class="admin-card-header">
+                  <div class="admin-card-title">
+                    <i class="fa fa-trophy text-warning"></i>
+                    <span>Top 5 Sản Phẩm Bán Chạy Nhất NghiepWatch</span>
+                  </div>
+                </div>
+                <div class="admin-card-body p-0">
+                  <div class="table-responsive-custom">
+                    <table class="custom-table">
+                      <thead>
+                        <tr>
+                          <th>Hạng</th>
+                          <th>Đồng hồ</th>
+                          <th>Số lượng đã bán</th>
+                          <th>Ước tính Doanh thu</th>
+                          <th>Kho còn</th>
+                        </tr>
+                      </thead>
+                      <tbody id="analytics-top-products">
+                        <!-- Nạp qua js/admin/analytics.js -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- COMPONENT 9: ALL MODAL FORMS                   -->
+  <!-- (Source: html/admin/components/modals.html)    -->
+  <!-- ============================================== -->
+
+  <!-- MODAL: THÊM / SỬA SẢN PHẨM -->
+  <div class="modal fade" id="modalProduct" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content dark-modal">
+        <div class="modal-header dark-modal-header">
+          <h5 class="modal-title" id="product-modal-title">
+            <i class="fa fa-plus-circle text-warning me-2"></i>Thêm Sản Phẩm Mới
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="form-product-modal">
+          <div class="modal-body dark-modal-body">
+            <input type="hidden" id="product-modal-id">
+
+            <!-- Hàng 1: Tên đồng hồ & Danh mục chuẩn theo CSDL eshop (bảng product: name & category_id) -->
+            <div class="row g-3">
+              <div class="col-md-7">
+                <div class="admin-form-group">
+                  <label for="product-modal-name">Tên đồng hồ <span class="text-danger">*</span></label>
+                  <input type="text" class="admin-form-control" id="product-modal-name" placeholder="Ví dụ: Casio MTP-V001L-1B, Rolex Submariner..." required>
+                </div>
+              </div>
+              <div class="col-md-5">
+                <div class="admin-form-group">
+                  <label for="product-modal-category">Danh mục sản phẩm <span class="text-danger">*</span></label>
+                  <select class="admin-form-control" id="product-modal-category" required>
+                    <option value="">-- Chọn danh mục --</option>
+                    <option value="1">Đồng hồ nam</option>
+                    <option value="2">Đồng hồ nữ</option>
+                    <option value="3">Đồng hồ đôi</option>
+                    <option value="4">Đồng hồ trẻ em</option>
+                    <option value="5">Đồng hồ thông minh</option>
+                    <option value="6">Đồng hồ thể thao</option>
+                    <option value="7">Đồng hồ cơ</option>
+                    <option value="8">Đồng hồ pin Quartz</option>
+                    <option value="9">Đồng hồ điện tử</option>
+                    <option value="10">Đồng hồ thời trang</option>
+                    <option value="11">Đồng hồ cao cấp</option>
+                    <option value="12">Đồng hồ dây da</option>
+                    <option value="13">Đồng hồ dây kim loại</option>
+                    <option value="14">Đồng hồ dây silicone</option>
+                    <option value="15">Phụ kiện đồng hồ</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hàng 2: Đơn giá bán & Số lượng tồn kho (bảng product: price & quantity) -->
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="product-modal-price">Đơn giá bán (VNĐ) <span class="text-danger">*</span></label>
+                  <input type="number" class="admin-form-control" id="product-modal-price" placeholder="Nhập giá VNĐ..." required min="0" step="1000">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="product-modal-stock">Số lượng tồn kho <span class="text-danger">*</span></label>
+                  <input type="number" class="admin-form-control" id="product-modal-stock" placeholder="Nhập số lượng..." required min="0" step="1">
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-form-group">
+              <label>Hình ảnh sản phẩm</label>
+              <div class="row g-2 align-items-center">
+                <div class="col-md-5">
+                  <select class="admin-form-control" id="product-preset-image">
+                    <option value="">-- Chọn ảnh có sẵn trong kho --</option>
+                    <option value="../../img/dh1.png">dh1.png (Hublot Tourbillon)</option>
+                    <option value="../../img/dh2.png">dh2.png (Hublot Unico)</option>
+                    <option value="../../img/dh3.png">dh3.png (Hublot Square Bang)</option>
+                    <option value="../../img/dh6.png">dh6.png (Rolex Submariner)</option>
+                    <option value="../../img/dh7.png">dh7.png (Rolex Day-Date)</option>
+                    <option value="../../img/dong-ho-apple-watch-s7-removebg-preview.png">Apple Watch S7</option>
+                    <option value="../../img/apple-watch-ultra-trail-m-l-den-removebg-preview.png">Apple Watch Ultra</option>
+                    <option value="../../img/redmi-watch-3-thumb-600x600-removebg-preview.png">Redmi Watch 3</option>
+                    <option value="../../img/samsung-galaxy-watch-4-removebg-preview.png">Samsung Galaxy Watch 4</option>
+                    <option value="../../img/amazfit-gts-4-day-nylon.png">Amazfit GTS 4</option>
+                    <option value="../../img/GLX-S5600-3.png">Casio G-Lide</option>
+                    <option value="../../img/GMW-B5000TVB-1.png">Casio Full Metal</option>
+                  </select>
+                </div>
+                <div class="col-md-5">
+                  <input type="text" class="admin-form-control" id="product-modal-image" placeholder="Hoặc dán link đường dẫn ảnh...">
+                </div>
+                <div class="col-md-2 text-center">
+                  <div class="image-preview-box mx-auto">
+                    <img id="product-modal-preview" src="../../img/nghieplogo.png" alt="Preview">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-form-group">
+              <label for="product-modal-describe">Mô tả sản phẩm</label>
+              <textarea class="admin-form-control" id="product-modal-describe" rows="3" placeholder="Thông số kỹ thuật, chất liệu vỏ, kính Sapphire, khả năng chống nước..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer dark-modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+            <button type="submit" class="btn btn-warning text-dark fw-bold">
+              <i class="fa fa-save me-1"></i> Lưu Sản Phẩm
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: XEM CHI TIẾT HÓA ĐƠN -->
+  <div class="modal fade" id="modalInvoiceDetail" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content dark-modal">
+        <div class="modal-header dark-modal-header">
+          <h5 class="modal-title">
+            <i class="fa fa-file-invoice text-warning me-2"></i>Chi Tiết Hóa Đơn Bán Hàng
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body dark-modal-body" id="invoice-detail-body">
+          <!-- Nạp động qua js/admin/orders.js -->
+        </div>
+        <div class="modal-footer dark-modal-footer">
+          <button type="button" class="btn btn-outline-info" id="btn-modal-change-status">
+            <i class="fa fa-exchange-alt me-1"></i> Đổi Trạng Thái
+          </button>
+          <button type="button" class="btn btn-outline-warning" id="btn-modal-print-invoice">
+            <i class="fa fa-print me-1"></i> In Hóa Đơn Này
+          </button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IN HÓA ĐƠN CHUẨN (PRINT PREVIEW) -->
+  <div class="modal fade" id="modalPrintPreview" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content" style="background: #2b2d35; border: 1px solid var(--admin-border-gold);">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h5 class="modal-title text-white">Xem Trước Bản In Hóa Đơn</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4" id="invoice-printable-area">
+          <!-- Layout in chuyên nghiệp -->
+        </div>
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+          <button type="button" class="btn btn-warning text-dark fw-bold" onclick="window.print()">
+            <i class="fa fa-print me-1"></i> In Ngay (Print)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ĐỔI TRẠNG THÁI ĐƠN HÀNG -->
+  <div class="modal fade" id="modalChangeOrderStatus" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+      <div class="modal-content dark-modal">
+        <div class="modal-header dark-modal-header">
+          <h5 class="modal-title">
+            <i class="fa fa-exchange-alt text-warning me-2"></i>Đổi Trạng Thái Đơn Hàng
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="form-change-order-status">
+          <div class="modal-body dark-modal-body">
+            <input type="hidden" id="change-status-order-id">
+            <div class="p-3 mb-3 rounded" style="background: rgba(255,255,255,0.03); border: 1px solid var(--admin-border-color);">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-muted">Mã hóa đơn:</span>
+                <strong class="text-warning fs-6" id="change-status-order-code">#HD-001</strong>
+              </div>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-muted">Khách hàng:</span>
+                <strong class="text-white" id="change-status-customer-name">Nguyễn Văn A</strong>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="text-muted">Tổng tiền:</span>
+                <span class="text-warning fw-bold" id="change-status-total">0 VNĐ</span>
+              </div>
+            </div>
+
+            <div class="admin-form-group">
+              <label for="change-status-select" class="fw-bold text-white mb-2">Trạng thái mới</label>
+              <select class="admin-form-control" id="change-status-select" style="font-size: 0.95rem; padding: 10px;">
+                <option value="pending">🟡 Chờ xác nhận (NEW)</option>
+                <option value="processing">🔵 Đã thanh toán (PAID)</option>
+                <option value="shipping">🚚 Đang giao hàng (SHIPPING)</option>
+                <option value="completed">🟢 Hoàn tất đơn hàng (DONE)</option>
+                <option value="cancelled">🔴 Hủy đơn hàng (CANCELLED)</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer dark-modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            <button type="submit" class="btn btn-warning text-dark fw-bold">
+              <i class="fa fa-check me-1"></i> Lưu Trạng Thái
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TẠO HÓA ĐƠN TẠI QUẦY (IN-STORE ORDER) -->
+  <div class="modal fade" id="modalCreateOrder" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content dark-modal">
+        <div class="modal-header dark-modal-header">
+          <h5 class="modal-title">
+            <i class="fa fa-cash-register text-warning me-2"></i>Tạo Hóa Đơn Bán Lẻ Mới
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="form-create-order">
+          <div class="modal-body dark-modal-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="create-order-customer-name">Tên khách hàng <span class="text-danger">*</span></label>
+                  <input type="text" class="admin-form-control" id="create-order-customer-name" placeholder="Nguyễn Văn A..." required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="create-order-customer-phone">Số điện thoại <span class="text-danger">*</span></label>
+                  <input type="text" class="admin-form-control" id="create-order-customer-phone" placeholder="0901234567..." required>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-form-group">
+              <label for="create-order-customer-address">Địa chỉ giao nhận</label>
+              <input type="text" class="admin-form-control" id="create-order-customer-address" placeholder="Nhập địa chỉ nhận hoặc để trống nếu nhận tại quầy">
+            </div>
+
+            <!-- PHẦN CHỌN & TÌM KIẾM SẢN PHẨM (HỖ TRỢ NHIỀU SẢN PHẨM) -->
+            <div class="p-3 mb-3 rounded" style="background: rgba(255,255,255,0.03); border: 1px solid var(--admin-border-color);">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="fw-bold text-white mb-0">
+                  <i class="fa fa-search text-warning me-1"></i> Tìm & Chọn Sản Phẩm Thêm Vào Đơn
+                </label>
+                <small class="text-muted" id="create-order-product-count-hint">Kho hàng: 0 sản phẩm khả dụng</small>
+              </div>
+
+              <div class="row g-2 align-items-center mb-2">
+                <div class="col-md-7">
+                  <div class="position-relative">
+                    <input type="text" class="admin-form-control" id="create-order-search-product" placeholder="Nhập tên sản phẩm để tìm nhanh..." autocomplete="off">
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary text-muted" style="font-size: 0.8rem;">SL:</span>
+                    <input type="number" class="admin-form-control text-center" id="create-order-item-qty" value="1" min="1" max="999">
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <button type="button" class="btn btn-warning text-dark fw-bold w-100" id="btn-add-product-to-order">
+                    <i class="fa fa-plus me-1"></i> Thêm
+                  </button>
+                </div>
+              </div>
+
+              <div class="admin-form-group mb-0">
+                <select class="admin-form-control" id="create-order-product-select" size="4" style="font-size: 0.88rem; height: auto;">
+                  <!-- Nạp động qua JS -->
+                </select>
+                <small class="text-muted mt-1 d-block"><i class="fa fa-info-circle me-1"></i>Gõ vào ô tìm kiếm để lọc, chọn sản phẩm rồi bấm <strong>"Thêm"</strong> (hoặc nhấp đúp vào sản phẩm).</small>
+              </div>
+            </div>
+
+            <!-- DANH SÁCH SẢN PHẨM TRONG ĐƠN HÀNG (GIỎ HÀNG TẠI QUẦY) -->
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="text-white mb-0 fw-bold">
+                  <i class="fa fa-shopping-cart text-warning me-1"></i> Danh Sách Món Đã Chọn (<span id="create-order-selected-count">0</span> món)
+                </h6>
+                <button type="button" class="btn btn-sm btn-outline-danger" id="btn-clear-order-items" style="font-size: 0.75rem; padding: 2px 8px;">
+                  <i class="fa fa-trash-alt me-1"></i> Xóa tất cả
+                </button>
+              </div>
+
+              <div class="table-responsive rounded border border-secondary" style="max-height: 220px; overflow-y: auto; background: rgba(0,0,0,0.25);">
+                <table class="table table-dark table-hover align-middle mb-0" style="font-size: 0.88rem;">
+                  <thead class="sticky-top bg-dark border-bottom border-secondary" style="z-index: 1;">
+                    <tr>
+                      <th style="width: 35px;" class="text-center">#</th>
+                      <th>Sản phẩm</th>
+                      <th style="width: 120px;" class="text-end">Đơn giá</th>
+                      <th style="width: 120px;" class="text-center">Số lượng</th>
+                      <th style="width: 130px;" class="text-end">Thành tiền</th>
+                      <th style="width: 45px;" class="text-center">Xóa</th>
+                    </tr>
+                  </thead>
+                  <tbody id="create-order-items-tbody">
+                    <tr>
+                      <td colspan="6" class="text-center text-muted py-4">
+                        <i class="fa fa-box-open fa-2x mb-2 d-block opacity-50"></i>
+                        Chưa có sản phẩm nào trong đơn hàng. Vui lòng chọn và nhấn "Thêm" ở trên.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- TỔNG TIỀN ĐƠN HÀNG -->
+              <div class="d-flex justify-content-between align-items-center p-2 px-3 mt-2 rounded" style="background: rgba(198, 161, 91, 0.12); border: 1px dashed var(--admin-border-gold);">
+                <span class="text-white fw-bold">TỔNG TIỀN HÓA ĐƠN:</span>
+                <span class="text-warning fw-bold fs-5" id="create-order-grand-total">0 VNĐ</span>
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="create-order-payment-method">Phương thức thanh toán</label>
+                  <select class="admin-form-control" id="create-order-payment-method">
+                    <option value="Tiền mặt tại quầy">Tiền mặt tại quầy</option>
+                    <option value="Chuyển khoản Vietcombank">Chuyển khoản Vietcombank</option>
+                    <option value="Ví điện tử MoMo">Ví điện tử MoMo</option>
+                    <option value="Thẻ tín dụng / POS">Thẻ tín dụng / Quẹt thẻ POS</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="create-order-status">Trạng thái khởi tạo</label>
+                  <select class="admin-form-control" id="create-order-status">
+                    <option value="completed" selected>🟢 Hoàn tất đơn hàng (Đã thu tiền & Giao)</option>
+                    <option value="processing">🔵 Đã thanh toán (Chờ đóng gói/giao)</option>
+                    <option value="shipping">🚚 Đang giao hàng</option>
+                    <option value="pending">🟡 Chờ xác nhận</option>
+                    <option value="cancelled">🔴 Đã hủy</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-form-group">
+              <label for="create-order-notes">Ghi chú đơn hàng</label>
+              <textarea class="admin-form-control" id="create-order-notes" rows="2" placeholder="Yêu cầu khắc tên, gói quà hoặc lưu ý giao hàng..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer dark-modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+            <button type="submit" class="btn btn-warning text-dark fw-bold">
+              <i class="fa fa-check me-1"></i> Xuất Hóa Đơn
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: THÊM / SỬA KHÁCH HÀNG -->
+  <div class="modal fade" id="modalCustomer" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-md modal-dialog-centered">
+      <div class="modal-content dark-modal">
+        <div class="modal-header dark-modal-header">
+          <h5 class="modal-title" id="customer-modal-title">
+            <i class="fa fa-user-plus text-warning me-2"></i>Thêm Khách Hàng Mới
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="form-customer-modal">
+          <div class="modal-body dark-modal-body">
+            <input type="hidden" id="customer-modal-id">
+
+            <div class="admin-form-group">
+              <label for="customer-modal-name">Họ và tên khách hàng <span class="text-danger">*</span></label>
+              <input type="text" class="admin-form-control" id="customer-modal-name" required>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="customer-modal-username">Tên đăng nhập (Username) <span class="text-danger">*</span></label>
+                  <input type="text" class="admin-form-control" id="customer-modal-username" placeholder="Ví dụ: khachhang1" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="customer-modal-password">Mật khẩu đăng nhập <span id="customer-password-required" class="text-danger">*</span></label>
+                  <input type="password" class="admin-form-control" id="customer-modal-password" placeholder="Mặc định: 123456">
+                  <small class="text-muted d-none" id="customer-password-hint" style="font-size: 11px;">(Để trống nếu giữ nguyên)</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="customer-modal-email">Email <span class="text-danger">*</span></label>
+                  <input type="email" class="admin-form-control" id="customer-modal-email" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="customer-modal-phone">Số điện thoại <span class="text-danger">*</span></label>
+                  <input type="text" class="admin-form-control" id="customer-modal-phone" required>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-form-group">
+              <label for="customer-modal-address">Địa chỉ thường trú</label>
+              <input type="text" class="admin-form-control" id="customer-modal-address">
+            </div>
+
+            <div class="admin-form-group">
+              <label for="customer-modal-status">Trạng thái tài khoản</label>
+              <select class="admin-form-control" id="customer-modal-status">
+                <option value="active">Hoạt động bình thường</option>
+                <option value="locked">Tạm khóa tài khoản</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer dark-modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+            <button type="submit" class="btn btn-warning text-dark fw-bold">Lưu Thông Tin</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: XEM CHI TIẾT KHÁCH HÀNG & LỊCH SỬ MUA -->
+  <div class="modal fade" id="modalCustomerDetail" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content dark-modal">
+        <div class="modal-header dark-modal-header">
+          <h5 class="modal-title">
+            <i class="fa fa-user-circle text-warning me-2"></i>Hồ Sơ & Lịch Sử Mua Hàng Của Khách
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body dark-modal-body" id="customer-detail-body">
+          <!-- Nạp động qua js/admin/customers.js -->
+        </div>
+        <div class="modal-footer dark-modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: THÊM / SỬA NHÂN VIÊN -->
+  <div class="modal fade" id="modalStaff" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-md modal-dialog-centered">
+      <div class="modal-content dark-modal">
+        <div class="modal-header dark-modal-header">
+          <h5 class="modal-title" id="staff-modal-title">
+            <i class="fa fa-user-shield text-warning me-2"></i>Thêm Nhân Viên Mới
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="form-staff-modal">
+          <div class="modal-body dark-modal-body">
+            <input type="hidden" id="staff-modal-id">
+
+            <div class="admin-form-group">
+              <label for="staff-modal-name">Họ và tên nhân sự <span class="text-danger">*</span></label>
+              <input type="text" class="admin-form-control" id="staff-modal-name" placeholder="Ví dụ: Trần Văn Bán" required>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="staff-modal-username">Tên đăng nhập hệ thống <span class="text-danger">*</span></label>
+                  <input type="text" class="admin-form-control" id="staff-modal-username" placeholder="Ví dụ: seller_hn" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="staff-modal-password">Mật khẩu <span id="staff-password-required" class="text-danger">*</span></label>
+                  <input type="password" class="admin-form-control" id="staff-modal-password" placeholder="Nhập mật khẩu...">
+                  <small class="text-muted d-none" id="staff-password-hint" style="font-size: 11px;">(Để trống nếu giữ nguyên)</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="staff-modal-role">Vai trò & Phân quyền <span class="text-danger">*</span></label>
+                  <select class="admin-form-control" id="staff-modal-role">
+                    <option value="ROLE_SELLER">Quản trị viên / Bán hàng (ROLE_SELLER)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="staff-modal-status">Trạng thái tài khoản</label>
+                  <select class="admin-form-control" id="staff-modal-status">
+                    <option value="active">Đang hoạt động</option>
+                    <option value="inactive">Đã khóa / Tạm dừng</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="staff-modal-email">Email <span class="text-danger">*</span></label>
+                  <input type="email" class="admin-form-control" id="staff-modal-email" placeholder="seller@eshop.vn" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="staff-modal-phone">Số điện thoại</label>
+                  <input type="text" class="admin-form-control" id="staff-modal-phone" placeholder="0901xxxxxx">
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-form-group">
+              <label for="staff-modal-address">Địa chỉ</label>
+              <input type="text" class="admin-form-control" id="staff-modal-address" placeholder="Ví dụ: 12 Nguyễn Văn Bảo, Gò Vấp, TP.HCM">
+            </div>
+          </div>
+          <div class="modal-footer dark-modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+            <button type="submit" class="btn btn-warning text-dark fw-bold">Lưu Nhân Viên</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="admin-toast-container" id="admin-toast-container"></div>
+
+  <!-- ============================================== -->
+  <!-- MODULAR JAVASCRIPT COMPONENTS                  -->
+  <!-- ============================================== -->
+  <!-- Bootstrap 5 Bundle -->
+  <script src="../../bootstrap-5.0.2-dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Chart.js Offline -->
+  <script src="../../js/chart.min.js"></script>
+  <!-- Component 1: State & Data Layer -->
+  <script src="../../js/admin/api.js"></script>
+  <!-- Component 1: State & Data Layer -->
+  <script src="../../js/admin/data.js"></script>
+  <!-- Component 2: Dashboard -->
+  <script src="../../js/admin/dashboard.js"></script>
+  <!-- Component 3: Products -->
+  <script src="../../js/admin/products.js"></script>
+  <!-- Component 4: Orders & Invoices -->
+  <script src="../../js/admin/orders.js"></script>
+  <!-- Component 5: Customers -->
+  <script src="../../js/admin/customers.js"></script>
+  <!-- Component 6: Staff -->
+  <script src="../../js/admin/staff.js"></script>
+  <!-- Component 7: Analytics -->
+  <script src="../../js/admin/analytics.js"></script>
+  <!-- Component 8: Main App Coordinator -->
+  <script src="../../js/admin/app.js"></script>
+</body>
+
+</html>

@@ -33,27 +33,29 @@ d:\DeTaiWeb\
 │   │   ├── customer\               # JS chức năng khách hàng
 │   │   └── auth-demo.js            # Điều hướng xác thực & phân quyền đăng nhập
 │   ├── img\                        # Hình ảnh đồng hồ, banner, logo
-│   └── bootstrap-5.0.2-dist\       # Thư viện Bootstrap & FontAwesome
+│   └── bootstrap\                  # Thư viện Bootstrap & FontAwesome
 │
 ├── ⚡ admin.html                   # Lối tắt chuyển hướng nhanh vào Trang Quản trị Admin
-├── ⚡ index.html                   # Lối tắt chuyển hướng nhanh vào Trang chủ Khách hàng
-├── 🚀 run-backend.bat              # Script 1-click khởi động Spring Boot Backend (Port 8086)
-└── 🚀 run-frontend.bat             # Script 1-click khởi động Frontend Web Server (Port 8002)
+└── ⚡ index.html                   # Lối tắt chuyển hướng nhanh vào Trang chủ Khách hàng
 ```
+
+> **Lưu ý về UI Chatbot:**
+> Chatbot hiện tại chỉ mang tính tham khảo (Chat Widget bong bóng nổi ở góc phải màn hình):
+> - HTML: khối `<div class="ai-chat">` trong file `customer/Index.html`
+> - CSS: `frontend/css/ai-chat-demo.css`
+> - JS: `frontend/js/ai-chat-demo.js`
+> *(Sẽ thiết kế và tạo UI khác)*
 
 ---
 
 ## 🚀 HƯỚNG DẪN KHỞI CHẠY HỆ THỐNG
 
 ### 1. Khởi chạy Backend (Spring Boot):
-* **Cách 1**: Nhấp đúp chuột vào file `run-backend.bat` tại thư mục gốc `d:\DeTaiWeb\`.
-* **Cách 2**: Mở thư mục `d:\DeTaiWeb\backend\` trong IntelliJ IDEA / Eclipse và nhấn **Run** file `EshopApplication.java`.
+* Mở thư mục `d:\DeTaiWeb\backend\` trong IntelliJ IDEA / Eclipse và nhấn **Run** file `EshopApplication.java` (hoặc chạy `./mvnw spring-boot:run`).
 * **URL Backend API**: `http://localhost:8086/api`
 
 ### 2. Khởi chạy Frontend:
-* **Cách 1**: Nhấp đúp chuột vào file `run-frontend.bat`.
-* **Cách 2**: Mở trình duyệt và truy cập:
-  * **Trang Quản trị Admin**: [http://localhost:8002/frontend/html/admin/index.html](http://localhost:8002/frontend/html/admin/index.html)
-  * **Trang Khách hàng**: [http://localhost:8002/frontend/html/customer/Index.html](http://localhost:8002/frontend/html/customer/Index.html)
-
+* Mở qua Live Server hoặc mở trực tiếp trên trình duyệt:
+  * **Trang Quản trị Admin**: [frontend/html/admin/index.html](frontend/html/admin/index.html)
+  * **Trang Khách hàng**: [frontend/html/customer/Index.html](frontend/html/customer/Index.html)
 

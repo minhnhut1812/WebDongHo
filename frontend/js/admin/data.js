@@ -98,6 +98,7 @@ function extractBrandFromName(name) {
 // Dữ liệu ban đầu rỗng (100% nạp từ Backend CSDL MariaDB)
 const DEFAULT_INITIAL_DATA = {
   products: [],
+  categories: DB_CATEGORIES,
   invoices: [],
   customers: [],
   staff: []
@@ -226,7 +227,7 @@ const AdminDB = (function () {
         description: product.describe || product.description || product.name,
         price: Number(product.price) || 0,
         quantity: Number(product.stock !== undefined ? product.stock : product.quantity) || 0,
-        imageUrl: product.image || product.imageUrl || ("https://placehold.co/400x300?text=" + encodeURIComponent(product.name)),
+        imageUrl: product.image || product.imageUrl || "../../img/dh1.png",
         categoryId: catId
       };
       window.AdminApi.createProduct(reqBody)
@@ -272,7 +273,7 @@ const AdminDB = (function () {
             description: prod.describe || prod.description || prod.name,
             price: Number(prod.price) || 0,
             quantity: Number(prod.stock !== undefined ? prod.stock : prod.quantity) || 0,
-            imageUrl: prod.image || prod.imageUrl || ("https://placehold.co/400x300?text=" + encodeURIComponent(prod.name)),
+            imageUrl: prod.image || prod.imageUrl || "../../img/dh1.png",
             categoryId: catId
           };
           window.AdminApi.updateProduct(beId, reqBody)
@@ -600,6 +601,81 @@ const AdminDB = (function () {
     return true;
   }
 
+  // --- QUẢN LÝ DANH MỤC (Categories) ---
+  function getCategories() {
+    const db = getDB();
+    if (Array.isArray(db.categories) && db.categories.length > 0) {
+      return db.categories;
+    }
+    return DB_CATEGORIES;
+  }
+
+  function getCategoryById(id) {
+    const cats = getCategories();
+    return cats.find(c => Number(c.id) === Number(id)) || null;
+  }
+
+  function addCategory(cat) {
+    const db = getDB();
+    if (!Array.isArray(db.categories) || db.categories.length === 0) {
+      db.categories = JSON.parse(JSON.stringify(DB_CATEGORIES));
+    }
+    const maxId = db.categories.reduce((max, c) => Math.max(max, Number(c.id) || 0), 0);
+    const newCat = {
+      id: cat.id || (maxId + 1),
+      name: (cat.name || "").trim(),
+      description: (cat.description || "").trim()
+    };
+    db.categories.push(newCat);
+    saveDB(db);
+
+    if (window.AdminApi && window.AdminApi.isOnline()) {
+      window.AdminApi.createCategory({ name: newCat.name, description: newCat.description })
+        .then(saved => {
+          if (saved && saved.id) {
+            newCat.id = saved.id;
+            saveDB(db);
+          }
+        })
+        .catch(err => console.error("Lỗi thêm danh mục vào CSDL:", err.message));
+    }
+    return newCat;
+  }
+
+  function updateCategory(id, updatedFields) {
+    const db = getDB();
+    if (!Array.isArray(db.categories) || db.categories.length === 0) {
+      db.categories = JSON.parse(JSON.stringify(DB_CATEGORIES));
+    }
+    const idx = db.categories.findIndex(c => Number(c.id) === Number(id));
+    if (idx === -1) return null;
+    db.categories[idx] = { ...db.categories[idx], ...updatedFields };
+    saveDB(db);
+
+    if (window.AdminApi && window.AdminApi.isOnline()) {
+      window.AdminApi.updateCategory(id, {
+        name: db.categories[idx].name,
+        description: db.categories[idx].description
+      }).catch(err => console.error("Lỗi cập nhật danh mục vào CSDL:", err.message));
+    }
+    return db.categories[idx];
+  }
+
+  function deleteCategory(id) {
+    const db = getDB();
+    if (!Array.isArray(db.categories) || db.categories.length === 0) {
+      db.categories = JSON.parse(JSON.stringify(DB_CATEGORIES));
+    }
+    db.categories = db.categories.filter(c => Number(c.id) !== Number(id));
+    saveDB(db);
+
+    if (window.AdminApi && window.AdminApi.isOnline()) {
+      window.AdminApi.deleteCategory(id)
+        .catch(err => console.error("Lỗi xóa danh mục khỏi CSDL:", err.message));
+    }
+    return true;
+  }
+
   // --- THỐNG KÊ TỔNG HỢP (KPI & Analytics) ---
   function getStats() {
     const db = getDB();
@@ -715,6 +791,23 @@ const AdminDB = (function () {
 
       console.log("✅ Đã kết nối Spring Boot Backend (Port 8086)! Bắt đầu đồng bộ 100% từ CSDL MariaDB...");
 
+      // 0. Đồng bộ danh mục sản phẩm từ CSDL MariaDB eshop
+      try {
+        const catData = await window.AdminApi.getCategories();
+        if (Array.isArray(catData) && catData.length > 0) {
+          const db = getDB();
+          db.categories = catData.map(c => ({
+            id: c.id,
+            name: c.name,
+            description: c.description || ""
+          }));
+          saveDB(db);
+          console.log(`✅ Đã đồng bộ thành công ${db.categories.length} danh mục từ CSDL MariaDB!`);
+        }
+      } catch (err) {
+        console.warn("Lỗi đồng bộ danh mục từ CSDL:", err.message);
+      }
+
       // 1. Đồng bộ 100 sản phẩm đồng hồ từ CSDL MariaDB eshop
       try {
         const prodData = await window.AdminApi.getProducts({ size: 200 });
@@ -746,7 +839,7 @@ const AdminDB = (function () {
               priceFormatted: formatVND(priceNum),
               stock: qty,
               sold: 0,
-              image: p.imageUrl || "https://placehold.co/400x300?text=" + encodeURIComponent(p.name),
+              image: (p.imageUrl && p.imageUrl.trim()) ? p.imageUrl : "../../img/dh1.png",
               status: qty <= 0 ? "out_of_stock" : (qty <= 5 ? "low_stock" : "in_stock"),
               describe: p.description || "",
               createdAt: p.createdAt ? String(p.createdAt).substring(0, 10) : "2026-11-27"
@@ -924,7 +1017,11 @@ const AdminDB = (function () {
     formatVND,
     syncFromBackend,
     isBackendOnline: () => isBackendConnected,
-    getCategories: () => DB_CATEGORIES
+    getCategories,
+    getCategoryById,
+    addCategory,
+    updateCategory,
+    deleteCategory
   };
 })();
 

@@ -26,7 +26,7 @@
               <td><strong class="text-warning">#${idx + 1}</strong></td>
               <td>
                 <div class="product-cell">
-                  <img src="${p.image || '../../img/dh1.png'}" class="product-thumb" alt="${p.name}">
+                  <img src="${p.image || '../../img/dh1.png'}" class="product-thumb" alt="${p.name}" onerror="this.onerror=null;this.src='../../img/dh1.png';">
                   <div class="product-meta">
                     <div class="name">${p.name}</div>
                     <div class="sku text-muted">${catName} | ID: ${p.id}</div>

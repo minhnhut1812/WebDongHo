@@ -39,7 +39,7 @@
    */
   async function request(endpoint, options = {}) {
     const url = `${BACKEND_BASE_URL}${endpoint}`;
-    const token = getToken();
+    let token = getToken();
 
     const headers = {
       "Content-Type": "application/json",

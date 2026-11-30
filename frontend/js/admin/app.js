@@ -15,6 +15,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // Khởi tạo ứng dụng
   initNavigation();
   initSidebarToggle();
+  initUserPillDropdown();
   initQuickStatsBadges();
   initAdminUserInfo();
   handleHashChange();
@@ -115,7 +116,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function switchView(viewName) {
-    const validViews = ["dashboard", "products", "orders", "customers", "staff", "analytics"];
+    const validViews = ["dashboard", "products", "categories", "orders", "customers", "staff", "analytics"];
     if (!validViews.includes(viewName)) {
       viewName = "dashboard";
     }
@@ -140,6 +141,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const viewTitleMap = {
       dashboard: "Tổng Quan & Thống Kê",
       products: "Quản Lý Sản Phẩm",
+      categories: "Quản Lý Danh Mục Đồng Hồ",
       orders: "Quản Lý Hóa Đơn & Đơn Hàng",
       customers: "Quản Lý Khách Hàng",
       staff: "Quản Lý Nhân Viên",
@@ -159,6 +161,9 @@ document.addEventListener("DOMContentLoaded", function () {
         break;
       case "products":
         if (window.AdminProducts) window.AdminProducts.render();
+        break;
+      case "categories":
+        if (window.AdminCategories) window.AdminCategories.render();
         break;
       case "orders":
         if (window.AdminOrders) window.AdminOrders.render();
@@ -268,13 +273,127 @@ document.addEventListener("DOMContentLoaded", function () {
     listEl.innerHTML = html;
   }
 
+  function initUserPillDropdown() {
+    const pill = document.getElementById("admin-user-pill-btn");
+    const menu = document.getElementById("admin-user-dropdown-menu");
+    if (!pill || !menu) return;
+
+    if (typeof bootstrap !== "undefined" && bootstrap.Dropdown) {
+      try { new bootstrap.Dropdown(pill); } catch (e) {}
+    }
+
+    pill.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const isShown = menu.classList.contains("show");
+      document.querySelectorAll(".dropdown-menu.show").forEach(m => {
+        if (m !== menu) m.classList.remove("show");
+      });
+      if (isShown) {
+        menu.classList.remove("show");
+        pill.setAttribute("aria-expanded", "false");
+      } else {
+        menu.classList.add("show");
+        pill.setAttribute("aria-expanded", "true");
+      }
+    });
+
+    document.addEventListener("click", function (e) {
+      if (!pill.contains(e.target) && !menu.contains(e.target)) {
+        menu.classList.remove("show");
+        pill.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
   function initAdminUserInfo() {
-    const user = window.NghiepAuth ? window.NghiepAuth.getCurrentUser() : null;
+    let user = null;
+    try {
+      const raw = sessionStorage.getItem("nghiepWatchCurrentUser") ||
+                  localStorage.getItem("nghiepWatchCurrentUser") ||
+                  sessionStorage.getItem("nghiepwatch_auth_current_user") ||
+                  localStorage.getItem("nghiepwatch_auth_current_user");
+      if (raw) {
+        user = JSON.parse(raw);
+      } else if (window.NghiepAuth && typeof window.NghiepAuth.getCurrentUser === "function") {
+        user = window.NghiepAuth.getCurrentUser();
+      }
+    } catch (e) {}
+
+    const nameEl = document.getElementById("admin-topbar-fullname");
+    const roleEl = document.getElementById("admin-topbar-role");
+    const headerEl = document.getElementById("admin-dropdown-user-header");
+
     if (user) {
-      const nameEl = document.getElementById("admin-topbar-fullname");
-      const roleEl = document.getElementById("admin-topbar-role");
-      if (nameEl) nameEl.textContent = user.fullname || user.username;
-      if (roleEl) roleEl.textContent = user.roleName || (user.role === "super_admin" ? "Quản trị viên" : "Nhân viên");
+      const displayName = user.fullname || user.fullName || user.name || user.username || "Nhân viên";
+      let displayRole = user.roleName;
+      if (!displayRole) {
+        const r = String(user.role || "").toUpperCase();
+        if (r.includes("SELLER") || user.username === "seller1") {
+          displayRole = "Nhân viên bán hàng (Seller)";
+        } else if (r.includes("ADMIN") || user.username === "admin_nghiep") {
+          displayRole = "Quản trị viên (Admin)";
+        } else {
+          displayRole = "Nhân viên hệ thống";
+        }
+      }
+
+      if (nameEl) nameEl.textContent = displayName;
+      if (roleEl) roleEl.textContent = displayRole;
+      if (headerEl) headerEl.textContent = `TÀI KHOẢN: ${displayName.toUpperCase()}`;
+    }
+  }
+
+  function switchAccount(type) {
+    if (type === "seller") {
+      const sellerUser = {
+        username: "seller1",
+        fullname: "Người Bán (seller1)",
+        role: "ROLE_SELLER",
+        roleName: "Nhân viên bán hàng (Seller)",
+        email: "seller1@eshop.com"
+      };
+      sessionStorage.setItem("nghiepWatchCurrentUser", JSON.stringify(sellerUser));
+      sessionStorage.setItem("nghiepwatch_auth_current_user", JSON.stringify(sellerUser));
+      sessionStorage.removeItem("IS_LOGGED_OUT");
+      initAdminUserInfo();
+      showToast("Đã chuyển sang tài khoản: Người Bán (seller1) - ROLE_SELLER", "info");
+    } else {
+      const adminUser = {
+        username: "admin_nghiep",
+        fullname: "Nguyễn Văn Nghiệp",
+        role: "ROLE_ADMIN",
+        roleName: "Quản trị viên (Admin)",
+        email: "admin@eshop.vn"
+      };
+      sessionStorage.setItem("nghiepWatchCurrentUser", JSON.stringify(adminUser));
+      sessionStorage.setItem("nghiepwatch_auth_current_user", JSON.stringify(adminUser));
+      sessionStorage.removeItem("IS_LOGGED_OUT");
+      initAdminUserInfo();
+      showToast("Đã chuyển sang tài khoản: Nguyễn Văn Nghiệp - ROLE_ADMIN", "success");
+    }
+    const menu = document.getElementById("admin-user-dropdown-menu");
+    if (menu) menu.classList.remove("show");
+  }
+
+  function handleLogout() {
+    if (confirm("Xác nhận đăng xuất khỏi hệ thống Quản trị NghiepWatch?")) {
+      if (window.AdminApi && window.AdminApi.clearToken) {
+        window.AdminApi.clearToken();
+      }
+      localStorage.removeItem("nghiepWatchCurrentUser");
+      sessionStorage.removeItem("nghiepWatchCurrentUser");
+      localStorage.removeItem("nghiepwatch_auth_current_user");
+      sessionStorage.removeItem("nghiepwatch_auth_current_user");
+      localStorage.removeItem("ACCESS_TOKEN");
+      sessionStorage.removeItem("ACCESS_TOKEN");
+      sessionStorage.setItem("IS_LOGGED_OUT", "true");
+
+      showToast("Đang đăng xuất khỏi hệ thống...", "info");
+      setTimeout(() => {
+        // Chuyển hướng tới Spring Boot Logout URL (ra trang whitelabel Spring Boot theo yêu cầu của bạn)
+        window.location.href = "http://localhost:8086/logout";
+      }, 300);
     }
   }
 
@@ -340,7 +459,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function escapeHtml(str) {
-    if (!str) return "";
+    if (str === null || str === undefined) return "";
     return String(str)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
@@ -354,9 +473,12 @@ document.addEventListener("DOMContentLoaded", function () {
     renderCurrentView,
     initQuickStatsBadges,
     initAdminUserInfo,
+    switchAccount,
     showToast,
     getOrderStatusBadge,
     getProductStatusBadge,
-    escapeHtml
+    escapeHtml,
+    handleLogout,
+    logout: handleLogout
   };
 });

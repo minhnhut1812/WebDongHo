@@ -88,7 +88,7 @@
               </div>
               <div class="col-md-2 text-center">
                 <div class="image-preview-box mx-auto">
-                  <img id="product-modal-preview" src="../../img/nghieplogo.png" alt="Preview">
+                  <img id="product-modal-preview" src="../../img/dh1.png" alt="Preview" onerror="this.onerror=null;this.src='../../img/dh1.png';">
                 </div>
               </div>
             </div>
@@ -413,6 +413,41 @@
         <div class="modal-footer dark-modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
           <button type="submit" class="btn btn-warning text-dark fw-bold">Lưu Nhân Viên</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: THÊM / SỬA DANH MỤC SẢN PHẨM -->
+<div class="modal fade" id="modalCategory" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content dark-modal">
+      <div class="modal-header dark-modal-header">
+        <h5 class="modal-title" id="category-modal-title">
+          <i class="fa fa-folder-plus text-warning me-2"></i>Thêm Danh Mục Mới
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="form-category-modal">
+        <div class="modal-body dark-modal-body">
+          <input type="hidden" id="category-modal-id">
+
+          <div class="admin-form-group mb-3">
+            <label for="category-modal-name">Tên danh mục <span class="text-danger">*</span></label>
+            <input type="text" class="admin-form-control" id="category-modal-name" placeholder="Ví dụ: Đồng hồ lặn, Đồng hồ cơ lộ máy..." maxlength="100" required>
+            <small class="text-muted">Tối đa 100 ký tự (theo cấu trúc CSDL MariaDB eshop - bảng category).</small>
+          </div>
+
+          <div class="admin-form-group">
+            <label for="category-modal-description">Mô tả danh mục</label>
+            <textarea class="admin-form-control" id="category-modal-description" rows="3" placeholder="Mô tả tóm tắt về danh mục này..." maxlength="255"></textarea>
+            <small class="text-muted">Tối đa 255 ký tự.</small>
+          </div>
+        </div>
+        <div class="modal-footer dark-modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+          <button type="submit" class="btn btn-warning text-dark fw-bold">Lưu Danh Mục</button>
         </div>
       </form>
     </div>

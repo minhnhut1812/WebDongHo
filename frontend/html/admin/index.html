@@ -17,20 +17,29 @@
   <!-- Admin Modular Stylesheets (Imported via admin.css) -->
   <link rel="stylesheet" href="../../css/admin/admin.css">
 
-  <!-- Tự động khởi tạo phiên Quản trị viên (Không yêu cầu đăng nhập) -->
+  <!-- Tự động khởi tạo phiên Quản trị viên nếu chưa có tài khoản nào -->
   <script src="../../js/auth-demo.js"></script>
   <script>
     (function() {
       try {
-        const defaultAdmin = {
-          username: "admin_nghiep",
-          fullname: "Nguyễn Văn Nghiệp",
-          role: "ROLE_ADMIN",
-          roleName: "Quản trị viên (Admin)",
-          email: "admin@eshop.vn"
-        };
-        localStorage.setItem("nghiepwatch_auth_current_user", JSON.stringify(defaultAdmin));
-        sessionStorage.setItem("nghiepwatch_auth_current_user", JSON.stringify(defaultAdmin));
+        // Nếu vừa bấm đăng xuất, không tự động nạp lại
+        if (sessionStorage.getItem("IS_LOGGED_OUT") === "true") {
+          return;
+        }
+
+        // Chỉ tạo phiên admin_nghiep nếu chưa có bất kỳ phiên nào (tránh ghi đè tài khoản bán / seller)
+        const existing = sessionStorage.getItem("nghiepWatchCurrentUser") || localStorage.getItem("nghiepWatchCurrentUser") ||
+                         sessionStorage.getItem("nghiepwatch_auth_current_user") || localStorage.getItem("nghiepwatch_auth_current_user");
+        if (!existing) {
+          const defaultAdmin = {
+            username: "admin_nghiep",
+            fullname: "Nguyễn Văn Nghiệp",
+            role: "ROLE_ADMIN",
+            roleName: "Quản trị viên (Admin)",
+            email: "admin@eshop.vn"
+          };
+          sessionStorage.setItem("nghiepWatchCurrentUser", JSON.stringify(defaultAdmin));
+        }
       } catch (e) {}
     })();
   </script>
@@ -81,6 +90,14 @@
               <span>Quản lý Sản phẩm</span>
             </div>
             <span class="sidebar-badge bg-warning text-dark" id="badge-low-stock" style="display:none;" title="Sản phẩm sắp hết hàng">0</span>
+          </a>
+        </li>
+        <li>
+          <a href="#categories" class="sidebar-link" data-view="categories">
+            <div class="sidebar-link-content">
+              <i class="fa fa-tags"></i>
+              <span>Quản lý Danh mục</span>
+            </div>
           </a>
         </li>
         <li>
@@ -172,22 +189,19 @@
             </div>
           </div>
 
-          <div class="admin-user-pill dropdown" data-bs-toggle="dropdown">
-            <img src="../../img/nghieplogo.png" alt="Admin Avatar" class="admin-user-avatar">
+          <!-- USER PROFILE INFO -->
+          <div class="admin-user-pill" id="admin-user-pill">
+            <img src="../../img/dh1.png" alt="Admin Avatar" class="admin-user-avatar" onerror="this.onerror=null;this.src='../../img/dh1.png';">
             <div class="admin-user-info d-none d-sm-flex">
               <span class="admin-user-name" id="admin-topbar-fullname">Nguyễn Văn Nghiệp</span>
               <span class="admin-user-role" id="admin-topbar-role">Quản Trị Viên (Admin)</span>
             </div>
-            <i class="fa fa-angle-down text-muted ms-1"></i>
-
-            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow mt-2">
-              <li class="dropdown-header text-warning">TÀI KHOẢN ĐANG ĐĂNG NHẬP</li>
-              <li><a class="dropdown-item" href="#staff"><i class="fa fa-id-badge me-2"></i> Hồ sơ nhân sự</a></li>
-              <li><a class="dropdown-item" href="#analytics"><i class="fa fa-chart-line me-2"></i> Báo cáo tổng thể</a></li>
-              <li><hr class="dropdown-divider"></li>
-              <li><a class="dropdown-item text-warning" href="javascript:void(0)" onclick="window.location.reload()"><i class="fa fa-sync-alt me-2"></i> Làm mới phiên làm việc</a></li>
-            </ul>
           </div>
+
+          <!-- LOGOUT ICON BUTTON ONLY -->
+          <button class="topbar-icon-btn logout-btn ms-2" id="btn-topbar-logout" title="Đăng xuất khỏi hệ thống" onclick="window.AdminApp && window.AdminApp.handleLogout()">
+            <i class="fa fa-power-off"></i>
+          </button>
         </div>
       </header>
 
@@ -444,6 +458,62 @@
                   </thead>
                   <tbody id="products-table-body">
                     <!-- Nạp qua js/admin/products.js -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- COMPONENT: CATEGORY MANAGEMENT                 -->
+        <!-- (Source: html/admin/components/categories.html)-->
+        <!-- ============================================== -->
+        <section id="view-categories" class="admin-view-section d-none">
+          <div class="page-header">
+            <div class="page-title-box">
+              <h1>Quản Lý Danh Mục Đồng Hồ</h1>
+              <p>Quản lý phân loại danh mục, thương hiệu và bộ sưu tập đồng hồ đồng bộ với CSDL MariaDB eshop.</p>
+            </div>
+            <div class="page-actions-box">
+              <button class="btn-quick-action" id="btn-open-add-category">
+                <i class="fa fa-folder-plus me-1"></i> Thêm Danh Mục Mới
+              </button>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <div class="admin-card-title">
+                <i class="fa fa-tags"></i>
+                <span>Danh Sách Danh Mục Sản Phẩm</span>
+                <span class="badge bg-warning text-dark ms-2" id="categories-count-badge">0 danh mục</span>
+              </div>
+            </div>
+
+            <div class="admin-card-body">
+              <!-- Toolbar tìm kiếm -->
+              <div class="table-toolbar">
+                <div class="search-box-wrapper">
+                  <i class="fa fa-search"></i>
+                  <input type="text" class="search-input" id="category-search-input" placeholder="Tìm theo tên danh mục, mô tả, ID...">
+                </div>
+              </div>
+
+              <!-- Bảng dữ liệu danh mục -->
+              <div class="table-responsive-custom">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 90px;">Mã ID</th>
+                      <th style="min-width: 220px;">Tên Danh Mục</th>
+                      <th>Mô Tả Danh Mục</th>
+                      <th class="text-center" style="width: 140px;">Số Sản Phẩm</th>
+                      <th class="text-end" style="width: 120px;">Thao Tác</th>
+                    </tr>
+                  </thead>
+                  <tbody id="categories-table-body">
+                    <!-- Render dynamically by categories.js -->
                   </tbody>
                 </table>
               </div>
@@ -861,7 +931,7 @@
                 </div>
                 <div class="col-md-2 text-center">
                   <div class="image-preview-box mx-auto">
-                    <img id="product-modal-preview" src="../../img/nghieplogo.png" alt="Preview">
+                    <img id="product-modal-preview" src="../../img/dh1.png" alt="Preview" onerror="this.onerror=null;this.src='../../img/dh1.png';">
                   </div>
                 </div>
               </div>
@@ -1306,6 +1376,41 @@
       </div>
     </div>
   </div>
+
+  <!-- MODAL: THÊM / SỬA DANH MỤC SẢN PHẨM -->
+  <div class="modal fade" id="modalCategory" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content dark-modal">
+        <div class="modal-header dark-modal-header">
+          <h5 class="modal-title" id="category-modal-title">
+            <i class="fa fa-folder-plus text-warning me-2"></i>Thêm Danh Mục Mới
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="form-category-modal">
+          <div class="modal-body dark-modal-body">
+            <input type="hidden" id="category-modal-id">
+
+            <div class="admin-form-group mb-3">
+              <label for="category-modal-name">Tên danh mục <span class="text-danger">*</span></label>
+              <input type="text" class="admin-form-control" id="category-modal-name" placeholder="Ví dụ: Đồng hồ lặn, Đồng hồ cơ lộ máy..." maxlength="100" required>
+              <small class="text-muted">Tối đa 100 ký tự (theo cấu trúc CSDL MariaDB eshop - bảng category).</small>
+            </div>
+
+            <div class="admin-form-group">
+              <label for="category-modal-description">Mô tả danh mục</label>
+              <textarea class="admin-form-control" id="category-modal-description" rows="3" placeholder="Mô tả tóm tắt về danh mục này..." maxlength="255"></textarea>
+              <small class="text-muted">Tối đa 255 ký tự.</small>
+            </div>
+          </div>
+          <div class="modal-footer dark-modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+            <button type="submit" class="btn btn-warning text-dark fw-bold">Lưu Danh Mục</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
       </div>
     </div>
   </div>
@@ -1328,6 +1433,8 @@
   <script src="../../js/admin/dashboard.js"></script>
   <!-- Component 3: Products -->
   <script src="../../js/admin/products.js"></script>
+  <!-- Component 3b: Categories -->
+  <script src="../../js/admin/categories.js"></script>
   <!-- Component 4: Orders & Invoices -->
   <script src="../../js/admin/orders.js"></script>
   <!-- Component 5: Customers -->

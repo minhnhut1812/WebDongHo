@@ -1,0 +1,52 @@
+<!-- COMPONENT: CATEGORY MANAGEMENT -->
+<section id="view-categories" class="admin-view-section d-none">
+  <div class="page-header">
+    <div class="page-title-box">
+      <h1>Quản Lý Danh Mục Đồng Hồ</h1>
+      <p>Quản lý phân loại danh mục, thương hiệu và bộ sưu tập đồng hồ đồng bộ với CSDL MariaDB eshop.</p>
+    </div>
+    <div class="page-actions-box">
+      <button class="btn-quick-action" id="btn-open-add-category">
+        <i class="fa fa-folder-plus me-1"></i> Thêm Danh Mục Mới
+      </button>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div class="admin-card-title">
+        <i class="fa fa-tags"></i>
+        <span>Danh Sách Danh Mục Sản Phẩm</span>
+        <span class="badge bg-warning text-dark ms-2" id="categories-count-badge">0 danh mục</span>
+      </div>
+    </div>
+
+    <div class="admin-card-body">
+      <!-- Toolbar tìm kiếm -->
+      <div class="table-toolbar">
+        <div class="search-box-wrapper">
+          <i class="fa fa-search"></i>
+          <input type="text" class="search-input" id="category-search-input" placeholder="Tìm theo tên danh mục, mô tả, ID...">
+        </div>
+      </div>
+
+      <!-- Bảng dữ liệu danh mục -->
+      <div class="table-responsive-custom">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th style="width: 90px;">Mã ID</th>
+              <th style="min-width: 220px;">Tên Danh Mục</th>
+              <th>Mô Tả Danh Mục</th>
+              <th class="text-center" style="width: 140px;">Số Sản Phẩm</th>
+              <th class="text-end" style="width: 120px;">Thao Tác</th>
+            </tr>
+          </thead>
+          <tbody id="categories-table-body">
+            <!-- Render dynamically by categories.js -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>

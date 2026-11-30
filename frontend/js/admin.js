@@ -293,7 +293,7 @@ document.addEventListener("DOMContentLoaded", function () {
           return `
             <div class="d-flex align-items-center justify-content-between p-2 mb-2 rounded" style="background: rgba(255,255,255,0.03); border: 1px solid var(--admin-border-color);">
               <div class="d-flex align-items-center gap-2">
-                <img src="${p.image}" class="product-thumb" alt="${p.name}" style="width:36px; height:36px;">
+                <img src="${p.image || '../../img/dh1.png'}" class="product-thumb" alt="${p.name}" style="width:36px; height:36px;" onerror="this.onerror=null;this.src='../../img/dh1.png';">
                 <div>
                   <div class="fw-bold text-white text-truncate" style="max-width: 170px;">${p.name}</div>
                   <small class="text-muted">${p.sku}</small>
@@ -430,7 +430,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <tr>
           <td>
             <div class="product-cell">
-              <img src="${p.image}" alt="${p.name}" class="product-thumb" onerror="this.src='../img/nghieplogo.png'">
+              <img src="${p.image || '../../img/dh1.png'}" alt="${p.name}" class="product-thumb" onerror="this.onerror=null;this.src='../../img/dh1.png';">
               <div class="product-meta">
                 <div class="name">${p.name}</div>
                 <div class="sku">${p.sku}</div>
@@ -1099,7 +1099,7 @@ document.addEventListener("DOMContentLoaded", function () {
               <td><strong class="text-warning">#${idx + 1}</strong></td>
               <td>
                 <div class="product-cell">
-                  <img src="${p.image || '../../img/dh1.png'}" class="product-thumb" alt="${p.name}">
+                  <img src="${p.image || '../../img/dh1.png'}" class="product-thumb" alt="${p.name}" onerror="this.onerror=null;this.src='../../img/dh1.png';">
                   <div class="product-meta">
                     <div class="name">${p.name}</div>
                     <div class="sku text-muted">${catName} | ID: ${p.id}</div>
@@ -1521,7 +1521,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <tr>
           <td>
             <div class="d-flex align-items-center gap-2">
-              <img src="${item.image}" class="product-thumb" style="width:36px; height:36px;">
+              <img src="${item.image || '../../img/dh1.png'}" class="product-thumb" style="width:36px; height:36px;" onerror="this.onerror=null;this.src='../../img/dh1.png';">
               <span>${item.name}</span>
             </div>
           </td>
@@ -1618,7 +1618,7 @@ document.addEventListener("DOMContentLoaded", function () {
       <div class="invoice-print-container">
         <div class="invoice-header">
           <div>
-            <img src="../img/logo-re.png" alt="NghiepWatch" class="invoice-brand-logo" onerror="this.src='../img/nghiep.png'">
+            <img src="../img/logo-re.png" alt="NghiepWatch" class="invoice-brand-logo" onerror="this.onerror=null;this.src='../img/nghiep.png';">
             <div style="font-size:0.8rem; color:#6b7280; margin-top:5px;">
               Hệ thống Đồng hồ Chính hãng NghiepWatch<br>
               Showroom: 123 Lê Lợi, P. Bến Nghé, Quận 1, TP. HCM<br>

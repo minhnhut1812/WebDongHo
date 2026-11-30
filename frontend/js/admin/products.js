@@ -104,7 +104,7 @@
         <tr>
           <td>
             <div class="product-cell">
-              <img src="${p.image}" alt="${p.name}" class="product-thumb" onerror="this.src='../../img/nghieplogo.png'">
+              <img src="${p.image || '../../img/dh1.png'}" alt="${p.name}" class="product-thumb" onerror="this.onerror=null;this.src='../../img/dh1.png';">
               <div class="product-meta">
                 <div class="name">${p.name}</div>
                 <div class="sku">${p.sku}</div>
@@ -141,19 +141,21 @@
   }
 
   function openAddModal() {
+    if (window.AdminCategories) window.AdminCategories.populateProductCategorySelect();
     const form = document.getElementById("form-product-modal");
     if (form) form.reset();
     document.getElementById("product-modal-id").value = "";
     document.getElementById("product-modal-title").innerHTML = '<i class="fa fa-plus-circle text-warning me-2"></i>Thêm Sản Phẩm Mới';
-    document.getElementById("product-modal-preview").src = "../../img/nghieplogo.png";
+    document.getElementById("product-modal-preview").src = "../../img/dh1.png";
     const catSelect = document.getElementById("product-modal-category");
-    if (catSelect) catSelect.value = "1";
+    if (catSelect && catSelect.options.length > 1) catSelect.selectedIndex = 1;
 
     const modal = new bootstrap.Modal(document.getElementById("modalProduct"));
     modal.show();
   }
 
   function openEditModal(id) {
+    if (window.AdminCategories) window.AdminCategories.populateProductCategorySelect();
     const p = AdminDB.getProductById(id);
     if (!p) return;
 
@@ -166,7 +168,7 @@
     document.getElementById("product-modal-price").value = p.price;
     document.getElementById("product-modal-stock").value = p.stock !== undefined ? p.stock : (p.quantity || 0);
     document.getElementById("product-modal-image").value = p.image || p.imageUrl || "";
-    document.getElementById("product-modal-preview").src = p.image || p.imageUrl || "../../img/nghieplogo.png";
+    document.getElementById("product-modal-preview").src = p.image || p.imageUrl || "../../img/dh1.png";
     document.getElementById("product-modal-describe").value = p.describe || p.description || "";
 
     document.getElementById("product-modal-title").innerHTML = '<i class="fa fa-edit text-warning me-2"></i>Chỉnh Sửa Sản Phẩm: ' + (window.AdminApp ? window.AdminApp.escapeHtml(p.name) : p.name);
@@ -293,8 +295,12 @@
     const productPresetImageSelect = document.getElementById("product-preset-image");
 
     if (productModalImageInput && productModalImagePreview) {
+      productModalImagePreview.onerror = function () {
+        this.onerror = null;
+        this.src = "../../img/dh1.png";
+      };
       productModalImageInput.addEventListener("input", function () {
-        productModalImagePreview.src = this.value || "../../img/nghieplogo.png";
+        productModalImagePreview.src = this.value || "../../img/dh1.png";
       });
     }
     if (productPresetImageSelect && productModalImageInput && productModalImagePreview) {

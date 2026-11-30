@@ -143,7 +143,7 @@
         <tr>
           <td>
             <div class="d-flex align-items-center gap-2">
-              <img src="${item.image}" class="product-thumb" style="width:36px; height:36px;">
+              <img src="${item.image || '../../img/dh1.png'}" class="product-thumb" style="width:36px; height:36px;" onerror="this.onerror=null;this.src='../../img/dh1.png';">
               <span>${item.name}</span>
             </div>
           </td>
@@ -281,7 +281,7 @@
       <div class="invoice-print-container">
         <div class="invoice-header">
           <div>
-            <img src="../../img/logo-re.png" alt="NghiepWatch" class="invoice-brand-logo" onerror="this.src='../../img/nghiep.png'">
+            <img src="../../img/logo-re.png" alt="NghiepWatch" class="invoice-brand-logo" onerror="this.onerror=null;this.src='../../img/nghiep.png';">
             <div style="font-size:0.8rem; color:#6b7280; margin-top:5px;">
               Hệ thống Đồng hồ Chính hãng NghiepWatch<br>
               Showroom: 123 Lê Lợi, P. Bến Nghé, Quận 1, TP. HCM<br>
@@ -422,7 +422,7 @@
           <td class="text-center text-muted">${index + 1}</td>
           <td>
             <div class="d-flex align-items-center gap-2">
-              <img src="${item.image || '../../img/donghonam1.png'}" class="rounded" style="width:32px; height:32px; object-fit:cover; border:1px solid rgba(255,255,255,0.1);" onerror="this.src='../../img/donghonam1.png'">
+              <img src="${item.image || '../../img/dh1.png'}" class="rounded" style="width:32px; height:32px; object-fit:cover; border:1px solid rgba(255,255,255,0.1);" onerror="this.onerror=null;this.src='../../img/dh1.png';">
               <div>
                 <div class="fw-bold text-white text-truncate" style="max-width: 220px;">${item.name}</div>
                 <small class="text-muted">Kho còn: ${item.stock}</small>

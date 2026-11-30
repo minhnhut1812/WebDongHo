@@ -66,7 +66,7 @@
             <div class="d-flex align-items-center justify-content-between p-2 mb-2 rounded" style="background: rgba(255,255,255,0.03); border: 1px solid var(--admin-border-color);">
               <div class="d-flex align-items-center gap-2" style="min-width: 0;">
                 <span class="text-muted fw-bold" style="font-size: 0.75rem; width: 18px;">#${idx + 1}</span>
-                <img src="${p.image || '../../img/donghonam1.png'}" class="product-thumb" alt="${p.name}" style="width:32px; height:32px; object-fit:cover; border-radius:4px;" onerror="this.src='../../img/donghonam1.png'">
+                <img src="${p.image || '../../img/dh1.png'}" class="product-thumb" alt="${p.name}" style="width:32px; height:32px; object-fit:cover; border-radius:4px;" onerror="this.onerror=null;this.src='../../img/dh1.png';">
                 <div style="min-width: 0;">
                   <div class="fw-bold text-white text-truncate" style="max-width: 170px;" title="${p.name}">${p.name}</div>
                   <small class="text-muted">${p.sku || p.id}</small>

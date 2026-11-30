@@ -51,21 +51,18 @@
       </div>
     </div>
 
-    <div class="admin-user-pill dropdown" data-bs-toggle="dropdown">
-      <img src="../../img/nghieplogo.png" alt="Admin Avatar" class="admin-user-avatar">
+    <!-- USER PROFILE INFO -->
+    <div class="admin-user-pill" id="admin-user-pill">
+      <img src="../../img/dh1.png" alt="Admin Avatar" class="admin-user-avatar" onerror="this.onerror=null;this.src='../../img/dh1.png';">
       <div class="admin-user-info d-none d-sm-flex">
         <span class="admin-user-name" id="admin-topbar-fullname">Nguyễn Văn Nghiệp</span>
         <span class="admin-user-role" id="admin-topbar-role">Quản Trị Viên (Admin)</span>
       </div>
-      <i class="fa fa-angle-down text-muted ms-1"></i>
-
-      <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow mt-2">
-        <li class="dropdown-header text-warning">TÀI KHOẢN ĐANG ĐĂNG NHẬP</li>
-        <li><a class="dropdown-item" href="#staff"><i class="fa fa-id-badge me-2"></i> Hồ sơ nhân sự</a></li>
-        <li><a class="dropdown-item" href="#analytics"><i class="fa fa-chart-line me-2"></i> Báo cáo tổng thể</a></li>
-        <li><hr class="dropdown-divider"></li>
-        <li><a class="dropdown-item text-warning" href="javascript:void(0)" onclick="window.location.reload()"><i class="fa fa-sync-alt me-2"></i> Làm mới phiên làm việc</a></li>
-      </ul>
     </div>
+
+    <!-- LOGOUT ICON BUTTON ONLY -->
+    <button class="topbar-icon-btn logout-btn ms-2" id="btn-topbar-logout" title="Đăng xuất khỏi hệ thống" onclick="window.AdminApp && window.AdminApp.handleLogout()">
+      <i class="fa fa-power-off"></i>
+    </button>
   </div>
 </header>

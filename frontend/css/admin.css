@@ -342,6 +342,17 @@ body.admin-body {
   background: rgba(255, 255, 255, 0.08);
 }
 
+.topbar-icon-btn.logout-btn {
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.topbar-icon-btn.logout-btn:hover {
+  color: #fff;
+  background: #ef4444;
+  border-color: #ef4444;
+}
+
 .topbar-icon-badge {
   position: absolute;
   top: -3px;
@@ -359,16 +370,10 @@ body.admin-body {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 5px 12px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--admin-border-color);
-  border-radius: 30px;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.admin-user-pill:hover {
-  border-color: var(--admin-border-gold);
+  padding: 4px 8px;
+  background: transparent;
+  border: none;
+  cursor: default;
 }
 
 .admin-user-avatar {

@@ -1,0 +1,452 @@
+<!-- COMPONENT: ALL MODAL FORMS (ADD, EDIT, DETAIL, PRINT) -->
+
+<!-- MODAL: THÊM / SỬA SẢN PHẨM -->
+<div class="modal fade" id="modalProduct" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content dark-modal">
+      <div class="modal-header dark-modal-header">
+        <h5 class="modal-title" id="product-modal-title">
+          <i class="fa fa-plus-circle text-warning me-2"></i>Thêm Sản Phẩm Mới
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="form-product-modal">
+        <div class="modal-body dark-modal-body">
+          <input type="hidden" id="product-modal-id">
+
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="admin-form-group">
+                <label for="product-modal-sku">Mã sản phẩm (SKU) <span class="text-danger">*</span></label>
+                <input type="text" class="admin-form-control" id="product-modal-sku" required>
+              </div>
+            </div>
+            <div class="col-md-8">
+              <div class="admin-form-group">
+                <label for="product-modal-name">Tên đồng hồ <span class="text-danger">*</span></label>
+                <input type="text" class="admin-form-control" id="product-modal-name" placeholder="Ví dụ: ROLEX SUBMARINER DATE..." required>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="admin-form-group">
+                <label for="product-modal-brand">Thương hiệu</label>
+                <select class="admin-form-control" id="product-modal-brand">
+                  <option value="Rolex">Rolex</option>
+                  <option value="Hublot">Hublot</option>
+                  <option value="Apple">Apple</option>
+                  <option value="Xiaomi">Xiaomi</option>
+                  <option value="Casio">Casio</option>
+                  <option value="SamSung">SamSung</option>
+                  <option value="Amazfit">Amazfit</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="admin-form-group">
+                <label for="product-modal-type">Phân loại máy</label>
+                <select class="admin-form-control" id="product-modal-type">
+                  <option value="dhco">Đồng hồ cơ</option>
+                  <option value="dhthongminh">Đồng hồ thông minh</option>
+                  <option value="dhdientu">Đồng hồ điện tử</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="admin-form-group">
+                <label for="product-modal-segment">Phân khúc</label>
+                <select class="admin-form-control" id="product-modal-segment">
+                  <option value="caocap">Cao cấp</option>
+                  <option value="tamtrung">Tầm trung</option>
+                  <option value="giare">Giá rẻ</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="admin-form-group">
+                <label for="product-modal-price">Đơn giá bán (VNĐ) <span class="text-danger">*</span></label>
+                <input type="number" class="admin-form-control" id="product-modal-price" placeholder="Nhập giá VNĐ..." required min="1000">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="admin-form-group">
+                <label for="product-modal-stock">Số lượng tồn kho <span class="text-danger">*</span></label>
+                <input type="number" class="admin-form-control" id="product-modal-stock" placeholder="Nhập số lượng..." required min="0">
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-form-group">
+            <label>Hình ảnh sản phẩm</label>
+            <div class="row g-2 align-items-center">
+              <div class="col-md-5">
+                <select class="admin-form-control" id="product-preset-image">
+                  <option value="">-- Chọn ảnh có sẵn trong kho --</option>
+                  <option value="../../img/dh1.png">dh1.png (Hublot Tourbillon)</option>
+                  <option value="../../img/dh2.png">dh2.png (Hublot Unico)</option>
+                  <option value="../../img/dh3.png">dh3.png (Hublot Square Bang)</option>
+                  <option value="../../img/dh6.png">dh6.png (Rolex Submariner)</option>
+                  <option value="../../img/dh7.png">dh7.png (Rolex Day-Date)</option>
+                  <option value="../../img/dong-ho-apple-watch-s7-removebg-preview.png">Apple Watch S7</option>
+                  <option value="../../img/apple-watch-ultra-trail-m-l-den-removebg-preview.png">Apple Watch Ultra</option>
+                  <option value="../../img/redmi-watch-3-thumb-600x600-removebg-preview.png">Redmi Watch 3</option>
+                  <option value="../../img/samsung-galaxy-watch-4-removebg-preview.png">Samsung Galaxy Watch 4</option>
+                  <option value="../../img/amazfit-gts-4-day-nylon.png">Amazfit GTS 4</option>
+                  <option value="../../img/GLX-S5600-3.png">Casio G-Lide</option>
+                  <option value="../../img/GMW-B5000TVB-1.png">Casio Full Metal</option>
+                </select>
+              </div>
+              <div class="col-md-5">
+                <input type="text" class="admin-form-control" id="product-modal-image" placeholder="Hoặc dán link đường dẫn ảnh...">
+              </div>
+              <div class="col-md-2 text-center">
+                <div class="image-preview-box mx-auto">
+                  <img id="product-modal-preview" src="../../img/nghieplogo.png" alt="Preview">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-form-group">
+            <label for="product-modal-describe">Mô tả sản phẩm</label>
+            <textarea class="admin-form-control" id="product-modal-describe" rows="3" placeholder="Thông số kỹ thuật, chất liệu vỏ, kính Sapphire, khả năng chống nước..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer dark-modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+          <button type="submit" class="btn btn-warning text-dark fw-bold">
+            <i class="fa fa-save me-1"></i> Lưu Sản Phẩm
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: XEM CHI TIẾT HÓA ĐƠN -->
+<div class="modal fade" id="modalInvoiceDetail" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content dark-modal">
+      <div class="modal-header dark-modal-header">
+        <h5 class="modal-title">
+          <i class="fa fa-file-invoice text-warning me-2"></i>Chi Tiết Hóa Đơn Bán Hàng
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body dark-modal-body" id="invoice-detail-body">
+        <!-- Nạp động qua js/admin/orders.js -->
+      </div>
+      <div class="modal-footer dark-modal-footer">
+        <button type="button" class="btn btn-outline-warning" id="btn-modal-print-invoice">
+          <i class="fa fa-print me-1"></i> In Hóa Đơn Này
+        </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: IN HÓA ĐƠN CHUẨN (PRINT PREVIEW) -->
+<div class="modal fade" id="modalPrintPreview" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content" style="background: #2b2d35; border: 1px solid var(--admin-border-gold);">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title text-white">Xem Trước Bản In Hóa Đơn</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4" id="invoice-printable-area">
+        <!-- Layout in hóa đơn chuyên nghiệp -->
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+        <button type="button" class="btn btn-warning text-dark fw-bold" onclick="window.print()">
+          <i class="fa fa-print me-1"></i> In Ngay (Print)
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: TẠO HÓA ĐƠN TẠI QUẦY (IN-STORE ORDER) -->
+<div class="modal fade" id="modalCreateOrder" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content dark-modal">
+      <div class="modal-header dark-modal-header">
+        <h5 class="modal-title">
+          <i class="fa fa-cash-register text-warning me-2"></i>Tạo Hóa Đơn Bán Lẻ Mới
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="form-create-order">
+        <div class="modal-body dark-modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="admin-form-group">
+                <label for="create-order-customer-name">Tên khách hàng <span class="text-danger">*</span></label>
+                <input type="text" class="admin-form-control" id="create-order-customer-name" placeholder="Nguyễn Văn A..." required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="admin-form-group">
+                <label for="create-order-customer-phone">Số điện thoại <span class="text-danger">*</span></label>
+                <input type="text" class="admin-form-control" id="create-order-customer-phone" placeholder="0901234567..." required>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-form-group">
+            <label for="create-order-customer-address">Địa chỉ giao nhận</label>
+            <input type="text" class="admin-form-control" id="create-order-customer-address" placeholder="Nhập địa chỉ nhận hoặc để trống nếu nhận tại quầy">
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-8">
+              <div class="admin-form-group">
+                <label for="create-order-product-select">Chọn sản phẩm đồng hồ <span class="text-danger">*</span></label>
+                <select class="admin-form-control" id="create-order-product-select" required>
+                  <!-- Nạp động -->
+                </select>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="admin-form-group">
+                <label for="create-order-quantity">Số lượng <span class="text-danger">*</span></label>
+                <input type="number" class="admin-form-control" id="create-order-quantity" value="1" min="1" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="admin-form-group">
+                <label for="create-order-payment-method">Phương thức thanh toán</label>
+                <select class="admin-form-control" id="create-order-payment-method">
+                  <option value="Tiền mặt tại quầy">Tiền mặt tại quầy</option>
+                  <option value="Chuyển khoản Vietcombank">Chuyển khoản Vietcombank</option>
+                  <option value="Ví điện tử MoMo">Ví điện tử MoMo</option>
+                  <option value="Thẻ tín dụng / POS">Thẻ tín dụng / Quẹt thẻ POS</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="admin-form-group">
+                <label for="create-order-status">Trạng thái khởi tạo</label>
+                <select class="admin-form-control" id="create-order-status">
+                  <option value="completed">Hoàn thành (Đã thu tiền & Giao hàng)</option>
+                  <option value="processing">Đã xác nhận (Đang đóng gói)</option>
+                  <option value="pending">Chờ xác nhận</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-form-group">
+            <label for="create-order-notes">Ghi chú đơn hàng</label>
+            <textarea class="admin-form-control" id="create-order-notes" rows="2" placeholder="Yêu cầu khắc tên, gói quà hoặc lưu ý giao hàng..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer dark-modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+          <button type="submit" class="btn btn-warning text-dark fw-bold">
+            <i class="fa fa-check me-1"></i> Xuất Hóa Đơn
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: THÊM / SỬA KHÁCH HÀNG -->
+<div class="modal fade" id="modalCustomer" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-content dark-modal">
+      <div class="modal-header dark-modal-header">
+        <h5 class="modal-title" id="customer-modal-title">
+          <i class="fa fa-user-plus text-warning me-2"></i>Thêm Khách Hàng Mới
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="form-customer-modal">
+        <div class="modal-body dark-modal-body">
+          <input type="hidden" id="customer-modal-id">
+
+          <div class="admin-form-group">
+            <label for="customer-modal-name">Họ và tên khách hàng <span class="text-danger">*</span></label>
+            <input type="text" class="admin-form-control" id="customer-modal-name" required>
+          </div>
+
+          <div class="admin-form-group">
+            <label for="customer-modal-username">Tên đăng nhập (Username) <span class="text-danger">*</span></label>
+            <input type="text" class="admin-form-control" id="customer-modal-username" required>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="admin-form-group">
+                <label for="customer-modal-email">Email <span class="text-danger">*</span></label>
+                <input type="email" class="admin-form-control" id="customer-modal-email" required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="admin-form-group">
+                <label for="customer-modal-phone">Số điện thoại <span class="text-danger">*</span></label>
+                <input type="text" class="admin-form-control" id="customer-modal-phone" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-form-group">
+            <label for="customer-modal-address">Địa chỉ thường trú</label>
+            <input type="text" class="admin-form-control" id="customer-modal-address">
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="admin-form-group">
+                <label for="customer-modal-tier">Hạng thành viên</label>
+                <select class="admin-form-control" id="customer-modal-tier">
+                  <option value="standard">Chuẩn (Standard)</option>
+                  <option value="silver">Bạc (Silver)</option>
+                  <option value="gold">Vàng (Gold)</option>
+                  <option value="diamond">Kim Cương (Diamond VIP)</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="admin-form-group">
+                <label for="customer-modal-status">Trạng thái tài khoản</label>
+                <select class="admin-form-control" id="customer-modal-status">
+                  <option value="active">Hoạt động bình thường</option>
+                  <option value="locked">Tạm khóa tài khoản</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer dark-modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+          <button type="submit" class="btn btn-warning text-dark fw-bold">Lưu Thông Tin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: XEM CHI TIẾT KHÁCH HÀNG & LỊCH SỬ MUA -->
+<div class="modal fade" id="modalCustomerDetail" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content dark-modal">
+      <div class="modal-header dark-modal-header">
+        <h5 class="modal-title">
+          <i class="fa fa-user-circle text-warning me-2"></i>Hồ Sơ & Lịch Sử Mua Hàng Của Khách
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body dark-modal-body" id="customer-detail-body">
+        <!-- Nạp động qua js/admin/customers.js -->
+      </div>
+      <div class="modal-footer dark-modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: THÊM / SỬA NHÂN VIÊN -->
+<div class="modal fade" id="modalStaff" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-content dark-modal">
+      <div class="modal-header dark-modal-header">
+        <h5 class="modal-title" id="staff-modal-title">
+          <i class="fa fa-user-shield text-warning me-2"></i>Thêm Nhân Viên Mới
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="form-staff-modal">
+        <div class="modal-body dark-modal-body">
+          <input type="hidden" id="staff-modal-id">
+
+          <div class="admin-form-group">
+            <label for="staff-modal-name">Họ và tên nhân sự <span class="text-danger">*</span></label>
+            <input type="text" class="admin-form-control" id="staff-modal-name" required>
+          </div>
+
+          <div class="admin-form-group">
+            <label for="staff-modal-username">Tên đăng nhập hệ thống <span class="text-danger">*</span></label>
+            <input type="text" class="admin-form-control" id="staff-modal-username" required>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="admin-form-group">
+                <label for="staff-modal-role">Vai trò & Phân quyền <span class="text-danger">*</span></label>
+                <select class="admin-form-control" id="staff-modal-role">
+                  <option value="super_admin">Quản trị viên (Super Admin)</option>
+                  <option value="manager">Quản lý Cửa hàng</option>
+                  <option value="sales">Chuyên viên Bán hàng</option>
+                  <option value="accountant">Kế toán & Thu ngân</option>
+                  <option value="warehouse">Quản lý Kho vận</option>
+                  <option value="support">Chăm sóc Khách hàng</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="admin-form-group">
+                <label for="staff-modal-department">Phòng ban</label>
+                <input type="text" class="admin-form-control" id="staff-modal-department" value="Phòng Kinh Doanh">
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="admin-form-group">
+                <label for="staff-modal-email">Email nội bộ <span class="text-danger">*</span></label>
+                <input type="email" class="admin-form-control" id="staff-modal-email" required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="admin-form-group">
+                <label for="staff-modal-phone">Số điện thoại <span class="text-danger">*</span></label>
+                <input type="text" class="admin-form-control" id="staff-modal-phone" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="admin-form-group">
+                <label for="staff-modal-shift">Ca làm việc</label>
+                <select class="admin-form-control" id="staff-modal-shift">
+                  <option value="Hành chính (08:30 - 17:30)">Hành chính (08:30 - 17:30)</option>
+                  <option value="Ca sáng (08:00 - 16:00)">Ca sáng (08:00 - 16:00)</option>
+                  <option value="Ca chiều (14:00 - 22:00)">Ca chiều (14:00 - 22:00)</option>
+                  <option value="Ca tối (16:00 - 23:00)">Ca tối (16:00 - 23:00)</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="admin-form-group">
+                <label for="staff-modal-status">Trạng thái công tác</label>
+                <select class="admin-form-control" id="staff-modal-status">
+                  <option value="active">Đang làm việc</option>
+                  <option value="leave">Nghỉ phép</option>
+                  <option value="inactive">Đã thôi việc</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer dark-modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+          <button type="submit" class="btn btn-warning text-dark fw-bold">Lưu Nhân Viên</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

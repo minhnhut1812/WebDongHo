@@ -2,14 +2,14 @@
  * =========================================================================
  * api.js - CLIENT KẾT NỐI SPRING BOOT REST API CHO ADMIN WEB ĐỒNG HỒ
  * Tích hợp Backend từ baitapSpringAI_Nhom9 (Spring Boot 3 + MariaDB + JWT)
- * URL Mặc Định: http://localhost:8086/api
+ * URL Mặc Định: http://localhost:8090/api
  * Tự động gắn Bearer Token JWT vào Authorization Header theo chuẩn RFC 6750
  * Không sử dụng AI trong Admin, bám theo chức năng nghiệp vụ và lý thuyết trên lớp
  * =========================================================================
  */
 
 (function () {
-  const BACKEND_BASE_URL = "http://localhost:8086/api";
+  const BACKEND_BASE_URL = "http://localhost:8090/api";
   const TOKEN_KEY = "ACCESS_TOKEN";
   const USER_KEY = "nghiepWatchCurrentUser";
 
@@ -39,7 +39,7 @@
    */
   async function request(endpoint, options = {}) {
     const url = `${BACKEND_BASE_URL}${endpoint}`;
-    const token = getToken();
+    let token = getToken();
 
     const headers = {
       "Content-Type": "application/json",
@@ -86,7 +86,7 @@
   }
 
   /**
-   * Kiểm tra xem Backend Spring Boot (port 8086) có đang chạy hay không
+   * Kiểm tra xem Backend Spring Boot (port 8090) có đang chạy hay không
    */
   async function checkHealth() {
     try {
@@ -137,9 +137,9 @@
 
   async function autoAuthenticateSeller() {
     try {
-      let res = await login("seller1", "123456").catch(() => null);
+      let res = await login("admin_nghiep", "Watch1234").catch(() => null);
       if (res && res.accessToken) return true;
-      res = await login("admin_nghiep", "Watch1234").catch(() => null);
+      res = await login("seller1", "123456").catch(() => null);
       if (res && res.accessToken) return true;
       return false;
     } catch (e) {
@@ -192,6 +192,13 @@
 
   async function getProduct(id) {
     return await request(`/admin/products/${id}`, { method: "GET" });
+  }
+
+  async function semanticSearch(query, topK = 15) {
+    return await request(`/products/semantic-search?query=${encodeURIComponent(query)}&topK=${topK}`, {
+      method: "GET",
+      skipAuth: true
+    });
   }
 
   async function createProduct(productData) {
@@ -380,6 +387,7 @@
     // Products
     getProducts,
     getProduct,
+    semanticSearch,
     createProduct,
     updateProduct,
     updateStock,

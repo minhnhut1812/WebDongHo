@@ -358,7 +358,7 @@
         return;
       }
 
-      // 1. THỬ ĐĂNG NHẬP QUA SPRING BOOT BACKEND API (PORT 8086)
+      // 1. THỬ ĐĂNG NHẬP QUA SPRING BOOT BACKEND API (PORT 8090)
       if (window.AdminApi) {
         try {
           const apiRes = await window.AdminApi.login(identity, password);

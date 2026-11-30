@@ -1,0 +1,69 @@
+<!-- COMPONENT: CUSTOMER ACCOUNT MANAGEMENT -->
+<section id="view-customers" class="admin-view-section d-none">
+  <div class="page-header">
+    <div class="page-title-box">
+      <h1>Quản Lý Tài Khoản Khách Hàng</h1>
+      <p>Danh sách người tiêu dùng đã đăng ký tài khoản, phân loại hạng thẻ và lịch sử mua đồng hồ.</p>
+    </div>
+    <div class="page-actions-box">
+      <button class="btn-quick-action" id="btn-open-add-customer">
+        <i class="fa fa-user-plus me-1"></i> Thêm Khách Hàng Mới
+      </button>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div class="admin-card-title">
+        <i class="fa fa-user-friends"></i>
+        <span>Danh Sách Khách Hàng Thân Thiết</span>
+        <span class="badge bg-warning text-dark ms-2" id="customers-count-badge">0 khách</span>
+      </div>
+    </div>
+
+    <div class="admin-card-body">
+      <div class="table-toolbar">
+        <div class="search-box-wrapper">
+          <i class="fa fa-search"></i>
+          <input type="text" class="search-input" id="customer-search-input" placeholder="Tìm theo tên, username, email, SĐT...">
+        </div>
+
+        <div class="filter-group">
+          <select class="filter-select" id="customer-filter-tier">
+            <option value="all">-- Hạng thành viên --</option>
+            <option value="diamond">Kim Cương (VIP)</option>
+            <option value="gold">Vàng</option>
+            <option value="silver">Bạc</option>
+            <option value="standard">Chuẩn</option>
+          </select>
+
+          <select class="filter-select" id="customer-filter-status">
+            <option value="all">-- Trạng thái tài khoản --</option>
+            <option value="active">Đang hoạt động</option>
+            <option value="locked">Đã bị khóa</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-responsive-custom">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>Mã KH</th>
+              <th>Khách hàng</th>
+              <th>Liên hệ</th>
+              <th>Hạng</th>
+              <th>Tổng chi tiêu</th>
+              <th>Số đơn</th>
+              <th>Trạng thái</th>
+              <th style="text-align: right;">Hành động</th>
+            </tr>
+          </thead>
+          <tbody id="customers-table-body">
+            <!-- Nạp qua js/admin/customers.js -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>

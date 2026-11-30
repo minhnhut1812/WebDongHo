@@ -7,6 +7,8 @@
   let productFilterType = "all";
   let productFilterStatus = "all";
   let productSearchQuery = "";
+  let vectorSearchResults = null; // null: dùng filter thường; array: danh sách ID ưu tiên từ Vector Search
+  let isVectorSearching = false;
 
   function populateFilterDropdowns(allProducts) {
     if (!allProducts || allProducts.length === 0) return;
@@ -50,7 +52,7 @@
           <td colspan="8" class="text-center text-muted py-5">
             <i class="fa fa-database fa-2x mb-3 text-warning"></i>
             <div class="fw-bold fs-6 text-white mb-2">Chưa có dữ liệu sản phẩm trong bộ nhớ</div>
-            <p class="small text-muted mb-3">Vui lòng khởi chạy Spring Boot Backend (Port 8086) và bấm nút bên dưới để tải 100 sản phẩm từ CSDL MariaDB eshop.</p>
+            <p class="small text-muted mb-3">Vui lòng khởi chạy Spring Boot Backend (Port 8090) và bấm nút bên dưới để tải 100 sản phẩm từ CSDL MariaDB eshop.</p>
             <button class="btn btn-warning text-dark fw-bold btn-sm" onclick="window.AdminDB.resetDB().then(() => window.AdminProducts.render())">
               <i class="fa fa-sync fa-spin me-1"></i> Tải Dữ Liệu Từ CSDL MariaDB
             </button>
@@ -65,13 +67,42 @@
     let products = [...allProducts];
 
     if (productSearchQuery.trim()) {
-      const q = productSearchQuery.trim().toLowerCase();
-      products = products.filter(p =>
-        (p.name && p.name.toLowerCase().includes(q)) ||
-        (p.sku && p.sku.toLowerCase().includes(q)) ||
-        (p.brand && p.brand.toLowerCase().includes(q)) ||
-        (p.typeName && p.typeName.toLowerCase().includes(q))
-      );
+      if (Array.isArray(vectorSearchResults) && vectorSearchResults.length > 0) {
+        // Ưu tiên hiển thị theo xếp hạng tương đồng từ Vector Database
+        const idRankMap = new Map();
+        vectorSearchResults.forEach((item, index) => {
+          idRankMap.set(Number(item.id), index);
+        });
+
+        const vectorMatched = [];
+        const otherMatched = [];
+        const q = productSearchQuery.trim().toLowerCase();
+
+        products.forEach(p => {
+          const numId = Number(p.backendId) || (window.extractNumericId ? window.extractNumericId(p.id) : null);
+          if (numId && idRankMap.has(numId)) {
+            vectorMatched.push({ ...p, _rank: idRankMap.get(numId) });
+          } else if (
+            (p.name && p.name.toLowerCase().includes(q)) ||
+            (p.sku && p.sku.toLowerCase().includes(q)) ||
+            (p.brand && p.brand.toLowerCase().includes(q)) ||
+            (p.typeName && p.typeName.toLowerCase().includes(q))
+          ) {
+            otherMatched.push(p);
+          }
+        });
+
+        vectorMatched.sort((a, b) => a._rank - b._rank);
+        products = [...vectorMatched, ...otherMatched];
+      } else {
+        const q = productSearchQuery.trim().toLowerCase();
+        products = products.filter(p =>
+          (p.name && p.name.toLowerCase().includes(q)) ||
+          (p.sku && p.sku.toLowerCase().includes(q)) ||
+          (p.brand && p.brand.toLowerCase().includes(q)) ||
+          (p.typeName && p.typeName.toLowerCase().includes(q))
+        );
+      }
     }
 
     if (productFilterBrand !== "all") {
@@ -198,10 +229,37 @@
   // Khởi tạo các sự kiện cho form & filters
   document.addEventListener("DOMContentLoaded", function () {
     const productSearchInput = document.getElementById("product-search-input");
+    let adminSearchDebounce = null;
+
     if (productSearchInput) {
+      productSearchInput.setAttribute("placeholder", "Tìm kiếm thông minh AI Vector hoặc Tên, SKU...");
+
       productSearchInput.addEventListener("input", function () {
         productSearchQuery = this.value;
+        clearTimeout(adminSearchDebounce);
+
+        if (!productSearchQuery.trim()) {
+          vectorSearchResults = null;
+          renderProducts();
+          return;
+        }
+
+        // Lọc nhanh bằng từ khóa trước
         renderProducts();
+
+        // Đồng thời truy vấn Vector Database trong nền để bổ sung kết quả ngữ nghĩa
+        adminSearchDebounce = setTimeout(async () => {
+          if (!window.AdminApi || !window.AdminApi.semanticSearch) return;
+          try {
+            const vDocs = await window.AdminApi.semanticSearch(productSearchQuery, 15);
+            if (Array.isArray(vDocs) && vDocs.length > 0) {
+              vectorSearchResults = vDocs;
+              renderProducts();
+            }
+          } catch (e) {
+            console.debug("Vector search error:", e);
+          }
+        }, 300);
       });
     }
 

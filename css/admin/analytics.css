@@ -1,0 +1,9 @@
+/**
+ * analytics.css - Giao diện Báo Cáo & Thống Kê Phân Tích
+ */
+
+.chart-box-wrapper {
+  position: relative;
+  width: 100%;
+  min-height: 280px;
+}

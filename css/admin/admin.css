@@ -1,0 +1,11 @@
+/**
+ * admin.css - File CSS Tổng Hợp Các Component Quản Trị NghiepWatch
+ */
+
+@import url("./layout.css");
+@import url("./dashboard.css");
+@import url("./products.css");
+@import url("./orders.css");
+@import url("./accounts.css");
+@import url("./analytics.css");
+@import url("./modals.css");

@@ -1,7 +1,7 @@
 /**
  * admin/data.js
  * Quản lý kho dữ liệu (State & LocalStorage) cho Hệ thống Quản trị NghiepWatch
- * Kết nối và đồng bộ trực tiếp với Cơ sở dữ liệu MariaDB 'eshop' qua Spring Boot REST API (Port 8086)
+ * Kết nối và đồng bộ trực tiếp với Cơ sở dữ liệu MariaDB 'eshop' qua Spring Boot REST API (Port 8090)
  * KHÔNG sử dụng mock data cũ - lấy 100% dữ liệu thật từ Backend CSDL eshop.
  */
 
@@ -698,7 +698,7 @@ const AdminDB = (function () {
   }
 
   // =========================================================================
-  // ĐỒNG BỘ 100% CSDL TỪ SPRING BOOT BACKEND (Port 8086) - BẢNG ESHOP
+  // ĐỒNG BỘ 100% CSDL TỪ SPRING BOOT BACKEND (Port 8090) - BẢNG ESHOP
   // Bám sát kiến trúc Spring Boot REST API & CSDL MariaDB
   // =========================================================================
   let isBackendConnected = false;
@@ -709,11 +709,11 @@ const AdminDB = (function () {
       const isOnline = await window.AdminApi.checkHealth();
       isBackendConnected = isOnline;
       if (!isOnline) {
-        console.log("ℹ️ Backend Spring Boot (port 8086) chưa chạy. Vui lòng bật Backend để nạp 100 sản phẩm từ CSDL.");
+        console.log("ℹ️ Backend Spring Boot (port 8090) chưa chạy. Vui lòng bật Backend để nạp 100 sản phẩm từ CSDL.");
         return false;
       }
 
-      console.log("✅ Đã kết nối Spring Boot Backend (Port 8086)! Bắt đầu đồng bộ 100% từ CSDL MariaDB...");
+      console.log("✅ Đã kết nối Spring Boot Backend (Port 8090)! Bắt đầu đồng bộ 100% từ CSDL MariaDB...");
 
       // 1. Đồng bộ 100 sản phẩm đồng hồ từ CSDL MariaDB eshop
       try {

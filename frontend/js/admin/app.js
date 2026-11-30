@@ -27,7 +27,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!window.AdminApi) return;
 
     if (pill) {
-      pill.innerHTML = '<i class="fa fa-circle-notch fa-spin me-1"></i> Kết nối BE 8086...';
+      pill.innerHTML = '<i class="fa fa-circle-notch fa-spin me-1"></i> Kết nối BE 8090...';
       pill.className = "badge bg-secondary";
     }
 
@@ -46,7 +46,7 @@ document.addEventListener("DOMContentLoaded", function () {
         updateBackendPill(res);
         renderCurrentView();
         initQuickStatsBadges();
-        showToast(res ? "Đã kết nối và đồng bộ với Spring Boot Backend!" : "Không kết nối được Spring Boot (Port 8086). Sử dụng dữ liệu cục bộ.", res ? "success" : "warning");
+        showToast(res ? "Đã kết nối và đồng bộ với Spring Boot Backend!" : "Không kết nối được Spring Boot (Port 8090). Sử dụng dữ liệu cục bộ.", res ? "success" : "warning");
       });
     }
   }
@@ -57,11 +57,11 @@ document.addEventListener("DOMContentLoaded", function () {
     if (online) {
       pill.className = "badge bg-success";
       pill.innerHTML = '<i class="fa fa-link me-1"></i> Spring Boot BE: Online';
-      pill.title = "Đang kết nối trực tiếp với Spring Boot API tại http://localhost:8086 (MariaDB CSDL)";
+      pill.title = "Đang kết nối trực tiếp với Spring Boot API tại http://localhost:8090 (MariaDB CSDL)";
     } else {
       pill.className = "badge bg-warning text-dark";
       pill.innerHTML = '<i class="fa fa-database me-1"></i> Local Mock Mode';
-      pill.title = "Chưa kết nối Spring Boot BE (Port 8086). Đang dùng dữ liệu LocalStorage. Bấm để thử lại.";
+      pill.title = "Chưa kết nối Spring Boot BE (Port 8090). Đang dùng dữ liệu LocalStorage. Bấm để thử lại.";
     }
   }
 
@@ -275,6 +275,26 @@ document.addEventListener("DOMContentLoaded", function () {
       const roleEl = document.getElementById("admin-topbar-role");
       if (nameEl) nameEl.textContent = user.fullname || user.username;
       if (roleEl) roleEl.textContent = user.roleName || (user.role === "super_admin" ? "Quản trị viên" : "Nhân viên");
+    }
+
+    const logoutBtn = document.getElementById("btn-admin-logout");
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", function(e) {
+        e.preventDefault();
+        if (confirm("Bạn có chắc chắn muốn đăng xuất khỏi trang Quản trị?")) {
+          // Xóa token backend và thông tin user
+          if (window.AdminApi && window.AdminApi.clearToken) {
+            window.AdminApi.clearToken();
+          }
+          localStorage.removeItem("ACCESS_TOKEN");
+          sessionStorage.removeItem("ACCESS_TOKEN");
+          localStorage.removeItem("nghiepWatchCurrentUser");
+          sessionStorage.removeItem("nghiepWatchCurrentUser");
+          localStorage.removeItem("nghiepwatch_auth_current_user");
+          sessionStorage.removeItem("nghiepwatch_auth_current_user");
+          window.location.href = "../DangNhap.html";
+        }
+      });
     }
   }
 

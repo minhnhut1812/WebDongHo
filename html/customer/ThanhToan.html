@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh toán</title>
+    <!-- <link rel="stylesheet" href="../../bootstrap-4.3.1-dist/css/bootstrap.min.css"> -->
+    <link rel="stylesheet" href="../../bootstrap-5.0.2-dist/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.3/jquery.min.js"></script>
+    <script src="../../bootstrap-4.3.1-dist/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="../../css/Thanhtoan.css">
+    <link rel="stylesheet" href="../../fontawesome-free-5.15.4-web/css/all.css">
+    <script src="../../bootstrap-5.0.2-dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function kiemtrahoten() {
+            var ten = document.getElementById('name').value;
+            if (ten == ''.test(name)) {
+                document.getElementById('erHoten').innerHTML = "Họ Tên không được để trống !!!";
+                return false;
+            }
+            else {
+                document.getElementById('erHoTen').innerHTML = "*";
+                return true;
+            }
+        }
+
+        function kiemtramatkhau() {
+            let pass = document.getElementById('pass1').value;
+            //Mật khẩu : Vui lòng bao gồm ít nhất 1 ký tự viết hoa, 1 ký tự viết thường và 1 số
+            let patten = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/;
+            if (patten.test(pass)) {
+                document.getElementById('erpass').innerHTML = "*";
+                return true;
+            }
+            else {
+                document.getElementById('erpass').innerHTML = "Mật khẩu chưa đúng định dạng !!!"
+                return false;
+            }
+        }
+
+        function confirmPass() {
+            let passcheck = document.getElementById('pass2').value;
+            let pattern = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/;
+            if (pattern.test(passcheck)) {
+                document.getElementById('erpasscheck').innerHTML = "*";
+                return true;
+            }
+            else {
+                document.getElementById('erpasscheck').innerHTML = "Mật khẩu không trùng khớp !!!";
+                return false;
+            }
+        }
+
+
+        function ktraSDT() {
+            let sdt = document.getElementById('phone').value;
+            pattern = /^[0-9]{3}-[0-9]{3}-[0-9]{4}$/;
+            if (pattern.test(sdt)) {
+                document.getElementById('erSDT').innerHTML = "*";
+                return true;
+            }
+            else {
+                document.getElementById('erSDT').innerHTML = "Số điện thoại không hợp lệ  !!!";
+                return false;
+            }
+        }
+
+        /*
+        Email: 
+             - Phải chứa ký tự '@'và '.'
+             - Phải có ít nhất một ký tự trước và sau '@'
+             - Phải có ít nhất hai ký tự sau '.'(dấu chấm)
+             VD: ten@gmail.com
+        */
+        function ktraEmail() {
+            var x = document.getElementById('email').value;
+            var atposition = x.indexOf("@");
+            var dotposition = x.lastIndexOf(".");
+
+            if (atposition < 1 || dotposition < (atposition + 2) || (dotposition + 2) >= x.length) {
+                document.getElementById('erEmail').innerHTML = "Email không hợp lệ !!!";
+                return false;
+            }
+            else {
+                document.getElementById('erEmail').innerHTML = "*";
+                return true;
+            }
+        }
+
+        /*
+        Tên đăng nhập: Không được trống, tối thiểu 5 kí tự, không chứa kí tự đặc biệt
+        */
+        function ktraUserName() {
+            var username = document.getElementById('nickname').value;
+            if (username == '' || username.length < 5 || !/^[a-zA-Z0-9]+$/.test(username)) {
+                document.getElementById('erUserName').innerHTML = "Tên đăng nhập không hợp lệ !!!";
+                return false;
+            }
+            else {
+                document.getElementById('erUserName').innerHTML = "*";
+                return true;
+            }
+        }
+    </script>
+
+</head>
+
+<body onload="loadCart()">
+    <main>
+        <div class="container">
+            <div class="trai">
+                <h2>THÔNG TIN CÁ NHÂN</h2>
+                <br>
+                <form action="#">
+                    <!-- Họ tên -->
+                    <div class="form-group">
+                        <label for="name">Họ và tên:</label>
+                        <input type="text" class="form-control" id="name" name="name"
+                            placeholder="Nhập vào họ tên (bắt buộc nhập)" onblur="kiemtrahoten()">
+                        <div id='erHoten' style="color: red;">(*)</div>
+                    </div>
+
+                    <!-- Địa chỉ -->
+                    <div class="form-group">
+                        <label for="address">Địa chỉ:</label>
+                        <input type="text" class="form-control" id="address" name="address"
+                            placeholder="Nhập vào địa chỉ">
+                    </div>
+                    <!-- Điện thoại -->
+                    <div class="form-group">
+                        <label for="phone">Điện thoại:</label>
+                        <input type="text" class="form-control" id="phone" name="phone"
+                            placeholder="Nhập vào số điện thoại (9-10 số)" onblur="ktraSDT()">
+                        <div id='erSDT' style="color: red;">(*)</div>
+                    </div>
+                    <!-- Email -->
+                    <div class="form-group">
+                        <label for="email">Email:</label>
+                        <input type="email" class="form-control" id="email" name="email"
+                            placeholder="Nhập vào email theo dạng ten@gmail.com" onblur="ktraEmail()">
+                        <div id='erEmail' style="color: red;">(*)</div>
+                    </div>
+                    <div class="remember-forgot">
+                        <button type="button" name="btnDatHang" onclick="thanhtoan()" class="btn btn-primary"
+                            style="color: #fff;">Đặt hàng</button>
+                        <button type="button" class="btn btn-primary" style="color: #fff;">Hủy</button>
+                    </div>
+                </form>
+            </div>
+            <div class="phai">
+                <h2>THANH TOÁN HÓA ĐƠN</h2>
+                <p>Vui lòng kiểm tra thông tin trước khi thanh toán</p>
+                <form action="">
+                    <table class="table  table-hover ">
+                        <thead>
+                            <tr>
+                                <th>Hình ảnh</th>
+                                <th>Tên sản phẩm</th>
+                                <th>Số lượng</th>
+                                <th>Giá</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cart">
+                            <div id="product-image">
+
+                            </div>
+                        </tbody>
+                    </table>
+                    <div style="text-align: right;" class="price-total">
+                        <p style="font-weight: bold; ;" class="text-danger">
+                            <br> Tổng tiền:<span id="total"></span><sup></sup>
+                        </p>
+                    </div>
+                </form>
+
+
+            </div>
+
+        </div>
+    </main>
+
+    <script src="../../js/product.js"></script>
+    <script src="../../js/productDetail.js"></script>
+    <script src="../../js/giohang.js"></script>
+    <script>
+        loadCart();
+    </script>
+    <script src="../../js/auth-demo.js"></script>
+<script src="../../js/vector-search.js"></script>
+</body>
+
+</html>

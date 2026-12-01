@@ -1,13 +1,11 @@
 package com.example.eshop.api;
 
-import com.example.eshop.dto.CheckoutForm;
 import com.example.eshop.entity.*;
 import com.example.eshop.service.OrderService;
 import com.example.eshop.service.UserService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -22,16 +20,8 @@ public class OrderApiController {
     private final OrderService orderService;
     private final UserService userService;
 
-    public record LineRequest(@NotNull Long productId, @NotNull @Min(1) Integer quantity) {}
-    public record PreviewRequest(@NotEmpty @Valid List<LineRequest> items) {}
-    public record PlaceOrderRequest(
-            @NotEmpty @Valid List<LineRequest> items,
-            @NotBlank(message = "Vui lòng nhập họ tên") @Size(max = 100) String customerName,
-            @NotBlank(message = "Vui lòng nhập số điện thoại")
-            @Pattern(regexp = "^0\\d{9}$", message = "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0") String phone,
-            @NotBlank(message = "Vui lòng nhập địa chỉ giao hàng") @Size(max = 255) String address,
-            @Size(max = 500) String note,
-            @NotNull(message = "Chọn phương thức thanh toán") PaymentMethod paymentMethod) {}
+    // items: mã sản phẩm -> số lượng (giống bên đặt hàng của Bao)
+    public record PreviewRequest(@NotEmpty Map<@NotNull Long, @NotNull @Min(1) Integer> items) {}
 
     public record LineDto(Long productId, String name, String imageUrl, BigDecimal unitPrice,
                           Integer quantity, BigDecimal subtotal, Integer inStock, boolean ok, String error) {}
@@ -53,7 +43,7 @@ public class OrderApiController {
         List<LineDto> lines = new ArrayList<>();
         BigDecimal total = BigDecimal.ZERO;
         boolean ok = true;
-        for (OrderService.StockLine l : orderService.checkStock(merge(req.items()))) {
+        for (OrderService.StockLine l : orderService.checkStock(req.items())) {
             if (l.product() == null) {
                 lines.add(new LineDto(l.productId(), "Sản phẩm không tồn tại", null, BigDecimal.ZERO, l.quantity(),
                         BigDecimal.ZERO, 0, false, "Sản phẩm không còn tồn tại"));
@@ -69,19 +59,6 @@ public class OrderApiController {
         return new PreviewDto(lines, total, ok);
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public OrderDto place(@Valid @RequestBody PlaceOrderRequest req, Principal principal) {
-        CheckoutForm form = new CheckoutForm();
-        form.setCustomerName(req.customerName().trim());
-        form.setPhone(req.phone().trim());
-        form.setAddress(req.address().trim());
-        form.setNote(req.note());
-        form.setPaymentMethod(req.paymentMethod());
-        Order o = orderService.placeOrderFromLines(form, merge(req.items()), principal.getName());
-        return toDto(o);
-    }
-
     @PostMapping("/{id}/pay")
     public OrderDto pay(@PathVariable Long id, Principal principal) {
         return toDto(orderService.payOrder(id, principal.getName()));
@@ -90,16 +67,6 @@ public class OrderApiController {
     @GetMapping("/{id}")
     public OrderDto get(@PathVariable Long id, Principal principal) {
         return toDto(orderService.findMyOrder(id, principal.getName()));
-    }
-
-    // gộp các dòng trùng sản phẩm
-    private Map<Long, Integer> merge(List<LineRequest> items) {
-        Map<Long, Integer> m = new LinkedHashMap<>();
-        for (LineRequest i : items) {
-            int old = m.getOrDefault(i.productId(), 0);
-            m.put(i.productId(), old + i.quantity());
-        }
-        return m;
     }
 
     private OrderDto toDto(Order o) {

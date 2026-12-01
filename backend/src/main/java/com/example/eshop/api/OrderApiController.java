@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.security.Principal;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @RestController
@@ -22,9 +23,9 @@ public class OrderApiController {
     private final UserService userService;
 
     public record LineRequest(@NotNull Long productId, @NotNull @Min(1) Integer quantity) {}
-    public record PreviewRequest(@NotEmpty List<@Valid LineRequest> items) {}
+    public record PreviewRequest(@NotEmpty @Valid List<LineRequest> items) {}
     public record PlaceOrderRequest(
-            @NotEmpty List<@Valid LineRequest> items,
+            @NotEmpty @Valid List<LineRequest> items,
             @NotBlank(message = "Vui lòng nhập họ tên") @Size(max = 100) String customerName,
             @NotBlank(message = "Vui lòng nhập số điện thoại")
             @Pattern(regexp = "^0\\d{9}$", message = "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0") String phone,
@@ -36,9 +37,10 @@ public class OrderApiController {
                           Integer quantity, BigDecimal subtotal, Integer inStock, boolean ok, String error) {}
     public record PreviewDto(List<LineDto> lines, BigDecimal total, boolean canOrder) {}
     public record CheckoutInfoDto(String fullName, String phone, String address) {}
+    public record BankInfo(String bank, String accountNo, String accountName, String content) {}
     public record OrderDto(Long id, String status, String paymentMethod, boolean paid, String customerName,
                            String phone, String address, String note, BigDecimal totalAmount,
-                           Object orderDate, List<LineDto> lines, Map<String, String> bankInfo) {}
+                           LocalDateTime orderDate, List<LineDto> lines, BankInfo bankInfo) {}
 
     @GetMapping("/checkout-info")
     public CheckoutInfoDto checkoutInfo(Principal principal) {
@@ -93,20 +95,25 @@ public class OrderApiController {
     // gộp các dòng trùng sản phẩm
     private Map<Long, Integer> merge(List<LineRequest> items) {
         Map<Long, Integer> m = new LinkedHashMap<>();
-        items.forEach(i -> m.merge(i.productId(), i.quantity(), Integer::sum));
+        for (LineRequest i : items) {
+            int old = m.getOrDefault(i.productId(), 0);
+            m.put(i.productId(), old + i.quantity());
+        }
         return m;
     }
 
     private OrderDto toDto(Order o) {
-        List<LineDto> lines = o.getDetails().stream().map(d -> new LineDto(
-                d.getProduct().getId(), d.getProduct().getName(), d.getProduct().getImageUrl(),
-                d.getUnitPrice(), d.getQuantity(), d.getSubtotal(), null, true, null)).toList();
+        List<LineDto> lines = new ArrayList<>();
+        for (OrderDetail d : o.getDetails()) {
+            lines.add(new LineDto(d.getProduct().getId(), d.getProduct().getName(), d.getProduct().getImageUrl(),
+                    d.getUnitPrice(), d.getQuantity(), d.getSubtotal(), null, true, null));
+        }
         boolean paid = o.getStatus() == OrderStatus.PAID || o.getStatus() == OrderStatus.SHIPPING
                 || o.getStatus() == OrderStatus.DONE;
-        Map<String, String> bank = o.getPaymentMethod() == PaymentMethod.BANKING && o.getStatus() == OrderStatus.NEW
-                ? Map.of("bank", "Vietcombank", "accountNo", "0123456789", "accountName", "NGHIEPWATCH",
-                         "content", "DONHANG" + o.getId())
-                : null;
+        BankInfo bank = null;
+        if (o.getPaymentMethod() == PaymentMethod.BANKING && o.getStatus() == OrderStatus.NEW) {
+            bank = new BankInfo("Vietcombank", "0123456789", "NGHIEPWATCH", "DONHANG" + o.getId());
+        }
         return new OrderDto(o.getId(), o.getStatus().name(), o.getPaymentMethod().name(), paid,
                 o.getCustomerName(), o.getPhone(), o.getAddress(), o.getNote(), o.getTotalAmount(),
                 o.getOrderDate(), lines, bank);

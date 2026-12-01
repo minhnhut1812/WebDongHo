@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.LinkedHashMap;
@@ -125,9 +126,12 @@ public class OrderService {
     // kiểm tra tồn kho từng dòng
     @Transactional(readOnly = true)
     public List<StockLine> checkStock(Map<Long, Integer> lines) {
-        return lines.entrySet().stream()
-                .map(e -> new StockLine(e.getKey(), productRepository.findById(e.getKey()).orElse(null), e.getValue()))
-                .toList();
+        List<StockLine> result = new ArrayList<>();
+        for (Map.Entry<Long, Integer> e : lines.entrySet()) {
+            Product p = productRepository.findById(e.getKey()).orElse(null);
+            result.add(new StockLine(e.getKey(), p, e.getValue()));
+        }
+        return result;
     }
 
     // chỉ lấy đơn của chính khách đang đăng nhập

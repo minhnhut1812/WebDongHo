@@ -24,7 +24,7 @@ d:\DeTaiWeb\
 ├── 📂 frontend\                    # MÃ NGUỒN FRONTEND GIAO DIỆN WEB
 │   ├── html\
 │   │   ├── admin\                  # Giao diện Quản trị viên (index.html, components/)
-│   │   └── customer\               # Giao diện Khách hàng (Index.html, DangNhap.html, DongHo.html...)
+│   │   └── customer\               # Giao diện Khách hàng (index.html, login.html, watches.html...)
 │   ├── css\
 │   │   ├── admin\                  # CSS module cho từng chức năng Admin
 │   │   └── customer\               # CSS trang bán hàng
@@ -39,12 +39,9 @@ d:\DeTaiWeb\
 └── ⚡ index.html                   # Lối tắt chuyển hướng nhanh vào Trang chủ Khách hàng
 ```
 
-> **Lưu ý về UI Chatbot:**
-> Chatbot hiện tại chỉ mang tính tham khảo (Chat Widget bong bóng nổi ở góc phải màn hình):
-> - HTML: khối `<div class="ai-chat">` trong file `customer/Index.html`
-> - CSS: `frontend/css/ai-chat-demo.css`
-> - JS: `frontend/js/ai-chat-demo.js`
-> *(Sẽ thiết kế và tạo UI khác)*
+> **Chat AI khách hàng**
+> Widget tại `frontend/js/customer/ai-chat-widget.js` tự chèn giao diện và nạp `frontend/css/ai-chat-widget.css`.
+> Widget gửi tin nhắn tới `POST /api/chat` qua `customer-api.js`.
 
 ---
 
@@ -57,5 +54,5 @@ d:\DeTaiWeb\
 ### 2. Khởi chạy Frontend:
 * Mở qua Live Server hoặc mở trực tiếp trên trình duyệt:
   * **Trang Quản trị Admin**: [frontend/html/admin/index.html](frontend/html/admin/index.html)
-  * **Trang Khách hàng**: [frontend/html/customer/Index.html](frontend/html/customer/Index.html)
+  * **Trang Khách hàng**: [frontend/html/customer/index.html](frontend/html/customer/index.html)
 

@@ -88,6 +88,17 @@ public class ShoppingAgentTools {
     }
 
     @Tool(description = "Xem danh sách các sản phẩm đang có trong giỏ hàng, số lượng, voucher giảm giá và tổng tiền thanh toán.")
+    public String addAnyAvailableToCart(int quantity) {
+        Product cheapestInStock = productRepository.findAllWithCategory().stream()
+                .filter(product -> product.getQuantity() != null && product.getQuantity() > 0)
+                .min(Comparator.comparing(Product::getPrice))
+                .orElse(null);
+        if (cheapestInStock == null) {
+            return "Hiện cửa hàng không có sản phẩm nào còn hàng để thêm vào giỏ.";
+        }
+        return addToCart(cheapestInStock.getName(), quantity);
+    }
+
     public String viewCart() {
         log.info("AI Agent gọi tool viewCart");
         if (cart.isEmpty()) {

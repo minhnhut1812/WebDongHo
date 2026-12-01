@@ -211,14 +211,3 @@ INSERT INTO `order_detail` (`id`, `order_id`, `product_id`, `quantity`, `unit_pr
 INSERT INTO `order_detail` (`id`, `order_id`, `product_id`, `quantity`, `unit_price`) VALUES (3, 2, 48, 2, 3990000.00);
 
 SET FOREIGN_KEY_CHECKS = 1;
-
-hiện tại eshop tôi đã đổi sang data này nhưng sao fe chưa cập nhật vẫn lấy data cũ mặt dù tôi đã xóa
-nếu còn data mock cũ hãy xóa đi lấy data từ be từ bảng eshop
-</USER_REQUEST>
-<ADDITIONAL_METADATA>
-The current local time is: 2026-11-28T22:02:10+07:00.
-
-The user has uploaded 1 image(s):
-- C:/Users/Phat Tai/.gemini/antigravity/brain/3341df94-2b39-4547-82a1-f95efaaf9c0b/.user_uploaded/media_1795878088203_a791db8e.png
-You can embed this image in an artifact if you need the USER to review it.
-</ADDITIONAL_METADATA>

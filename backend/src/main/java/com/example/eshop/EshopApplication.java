@@ -18,10 +18,10 @@ public class EshopApplication {
     private static void loadEnvFile() {
         try {
             File envFile = new File(".env");
-            if (!envFile.exists()) {
-                envFile = new File(System.getProperty("user.dir"), ".env");
+            if (!envFile.isFile()) {
+                envFile = new File("backend", ".env");
             }
-            if (envFile.exists()) {
+            if (envFile.isFile()) {
                 for (String line : Files.readAllLines(envFile.toPath())) {
                     String trimmed = line.trim();
                     if (trimmed.isEmpty() || trimmed.startsWith("#") || !trimmed.contains("=")) {

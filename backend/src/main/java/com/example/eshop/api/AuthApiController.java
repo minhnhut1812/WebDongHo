@@ -1,8 +1,11 @@
 package com.example.eshop.api;
 
 import com.example.eshop.entity.User;
+import com.example.eshop.dto.RegisterForm;
 import com.example.eshop.repository.UserRepository;
 import com.example.eshop.security.JwtService;
+import com.example.eshop.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -36,6 +39,7 @@ public class AuthApiController {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final UserRepository userRepository;
+    private final UserService userService;
 
     public record LoginRequest(String username, String password) {}
 
@@ -57,6 +61,15 @@ public class AuthApiController {
             String role,
             List<String> authorities
     ) {}
+
+    @PostMapping("/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void register(@Valid @RequestBody RegisterForm form) {
+        if (!form.getPassword().equals(form.getConfirmPassword())) {
+            throw new IllegalArgumentException("Mật khẩu xác nhận không khớp");
+        }
+        userService.register(form);
+    }
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest req) {

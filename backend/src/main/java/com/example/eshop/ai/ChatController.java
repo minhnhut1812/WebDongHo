@@ -9,10 +9,12 @@ import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
 import java.util.HashMap;
@@ -86,35 +88,35 @@ public class ChatController {
     }
 
     @PostMapping
-    public Map<String, Object> chat(@Valid @RequestBody ChatRequest req, Principal principal) {
+    public ResponseEntity<Map<String, Object>> chat(@Valid @RequestBody ChatRequest req, Principal principal) {
         String username = getUsername(principal);
         Map<String, Object> resp = new HashMap<>();
         try {
             if (username != null) {
                 ChatSession session = chatHistoryService.getOrCreateSession(username, req.sessionId());
-                chatHistoryService.saveMessage(session, "user", req.message());
-
                 List<MessageItem> history = chatHistoryService.getRecentHistory(session, 8);
                 String reply = assistant.ask(req.message(), history, username);
 
+                chatHistoryService.saveMessage(session, "user", req.message());
                 chatHistoryService.saveMessage(session, "bot", reply);
 
                 resp.put("reply", reply);
                 resp.put("sessionId", session.getId());
                 resp.put("title", session.getTitle());
                 resp.put("cartCount", cart.getTotalQuantity());
-                return resp;
+                return ResponseEntity.ok(resp);
             } else {
                 String reply = assistant.ask(req.message(), req.history(), null);
                 resp.put("reply", reply);
                 resp.put("cartCount", cart.getTotalQuantity());
-                return resp;
+                return ResponseEntity.ok(resp);
             }
-        } catch (Throwable t) {
-            log.warn("Chat AI lỗi: ", t);
-            resp.put("reply", "Xin lỗi, trợ lý AI đang không khả dụng. Vui lòng thử lại sau.");
-            resp.put("cartCount", cart.getTotalQuantity());
-            return resp;
+        } catch (ResponseStatusException error) {
+            return ResponseEntity.status(error.getStatusCode()).body(Map.of("error", error.getReason()));
+        } catch (Exception error) {
+            log.warn("Không xử lý được tin nhắn chat ({})", error.getClass().getSimpleName());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "Không xử lý được tin nhắn. Vui lòng thử lại sau."));
         }
     }
 

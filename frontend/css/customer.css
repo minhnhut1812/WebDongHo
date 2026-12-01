@@ -1,0 +1,71 @@
+/* Giao diện header và footer dùng chung cho các trang khách hàng. */
+header#nav {
+  --account-greeting-color: #172554;
+  background: #fff;
+  border-bottom: 1px solid #cbd5e1;
+  color: #172554;
+}
+
+header#nav a,
+header#nav .login i,
+header#nav .timkiem input {
+  color: #172554;
+}
+
+header#nav a:hover {
+  color: #1d4ed8;
+}
+
+header#nav .timkiem input::placeholder {
+  color: #475569;
+}
+
+footer.customer-footer {
+  background: #eee;
+  color: #172554;
+}
+
+footer.customer-footer a {
+  color: #172554;
+}
+
+footer.customer-footer a:hover {
+  color: #1d4ed8;
+}
+
+.checkout-page .cart-quantity-control {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.checkout-page .cart-quantity-button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: #f1f5f9;
+  color: #172554;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.checkout-page .cart-quantity-button:hover:not(:disabled) {
+  background: #dbeafe;
+}
+
+.checkout-page .cart-quantity-button:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+
+.checkout-page .cart-quantity-value {
+  min-width: 34px;
+  padding: 0 6px;
+  color: #172554;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+

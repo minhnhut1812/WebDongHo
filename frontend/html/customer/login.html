@@ -1,0 +1,205 @@
+<!-- DangNhap.html -->
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - NghiepWatch</title>
+    <link rel="shortcut icon" href="../../img/nghieplogo.png">
+
+    <link rel="stylesheet" href="../../css/Home.css">
+    <link rel="stylesheet" href="../../css/Login.css">
+    <link rel="stylesheet" href="../../css/auth-demo.css?v=6">
+    <link rel="stylesheet" href="../../fontawesome-free-5.15.4-web/css/all.css">
+    <link rel="stylesheet" href="../../bootstrap/css/bootstrap.min.css">
+    <script src="../../bootstrap/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function kiemtrahoten() {
+            var ten = document.getElementById('name').value;
+            if (ten == ''.test(name)) {
+                document.getElementById('erHoten').innerHTML = "Họ Tên không được để trống !!!";
+                return false;
+            }
+            else {
+                document.getElementById('erHoTen').innerHTML = "*";
+                return true;
+            }
+        }
+
+        function kiemtramatkhau() {
+            let pass = document.getElementById('pass1').value;
+            let patten = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/;
+            if (patten.test(pass)) {
+                document.getElementById('erpass').innerHTML = "*";
+                return true;
+            }
+            else {
+                document.getElementById('erpass').innerHTML = "Mật khẩu chưa đúng định dạng !!!"
+                return false;
+            }
+        }
+
+        function confirmPass() {
+            let passcheck = document.getElementById('pass2').value;
+            let pattern = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/;
+            if (pattern.test(passcheck)) {
+                document.getElementById('erpasscheck').innerHTML = "*";
+                return true;
+            }
+            else {
+                document.getElementById('erpasscheck').innerHTML = "Mật khẩu không trùng khớp !!!";
+                return false;
+            }
+        }
+
+        function ktraSDT() {
+            let sdt = document.getElementById('phone').value;
+            pattern = /^[0-9]{3}-[0-9]{3}-[0-9]{4}$/;
+            if (pattern.test(sdt)) {
+                document.getElementById('erSDT').innerHTML = "*";
+                return true;
+            }
+            else {
+                document.getElementById('erSDT').innerHTML = "Số điện thoại không hợp lệ  !!!";
+                return false;
+            }
+        }
+
+        function ktraEmail() {
+            var x = document.getElementById('email').value;
+            var atposition = x.indexOf("@");
+            var dotposition = x.lastIndexOf(".");
+
+            if (atposition < 1 || dotposition < (atposition + 2) || (dotposition + 2) >= x.length) {
+                document.getElementById('erEmail').innerHTML = "Email không hợp lệ !!!";
+                return false;
+            }
+            else {
+                document.getElementById('erEmail').innerHTML = "*";
+                return true;
+            }
+        }
+
+        function ktraUserName() {
+            var username = document.getElementById('nickname').value;
+            if (username == '' || username.length < 5 || !/^[a-zA-Z0-9]+$/.test(username)) {
+                document.getElementById('erUserName').innerHTML = "Tên đăng nhập không hợp lệ !!!";
+                return false;
+            }
+            else {
+                document.getElementById('erUserName').innerHTML = "*";
+                return true;
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="../../css/customer.css">
+</head>
+
+<body class="auth-page">
+    <script src="component/header.js"></script>
+    <script src="component/nav.js"></script>
+    <main>
+        <section class="than">
+            <div class="right">
+                <div class="color"></div>
+                <div class="color"></div>
+                <div class="color"></div>
+                <ul>
+                    <li><a href="#"><i class='fab fa-facebook'></i></a></li>
+                    <li><a href="#"><i class='fab fa-viber'></i></a></li>
+                    <li><a href="#"><i class='fab fa-facebook-messenger'></i></a></li>
+                    <li><a href="#"><i class='fab fa-instagram'></i></a></li>
+                </ul>
+            </div>
+        </section>
+
+        <div class="outer-login">
+            <div class="wrapper auth-card">
+                <div class="form-box">
+                    <form id="login-form" action="#" novalidate>
+                        <h2><b>ĐĂNG NHẬP</b></h2><br>
+                        <aside class="auth-demo-accounts" aria-label="Thông tin tài khoản đăng nhập demo">
+                            <h3>Tài khoản dùng thử</h3>
+                            <p class="auth-demo-accounts__hint">Bấm nút "Dùng tài khoản" để tự điền nhanh:</p>
+                            
+                            <!-- 1. QUẢN TRỊ VIÊN HỆ THỐNG -->
+                            <div class="auth-demo-account" style="border-left: 4px solid #c6a15b; background: rgba(198, 161, 91, 0.1);">
+                                <div>
+                                    <strong style="color: #c6a15b;"><i class="fa fa-user-shield me-1"></i> Quản trị viên (Vào Admin)</strong>
+                                    <span>Tên đăng nhập: <code>admin_nghiep</code></span>
+                                    <span>Mật khẩu: <code>Watch1234</code></span>
+                                </div>
+                                <button type="button" class="auth-demo-fill"
+                                    data-demo-username="admin_nghiep" data-demo-password="Watch1234">
+                                    Dùng tài khoản
+                                </button>
+                            </div>
+
+                            <!-- 2. QUẢN TRỊ VIÊN CƠ SỞ DỮ LIỆU -->
+                            <div class="auth-demo-account" style="border-left: 4px solid #3b82f6; background: rgba(59, 130, 246, 0.08);">
+                                <div>
+                                    <strong style="color: #3b82f6;"><i class="fa fa-database me-1"></i> Quản trị CSDL (Vào Admin)</strong>
+                                    <span>Tên đăng nhập: <code>seller1</code></span>
+                                    <span>Mật khẩu: <code>123456</code></span>
+                                </div>
+                                <button type="button" class="auth-demo-fill"
+                                    data-demo-username="seller1" data-demo-password="123456">
+                                    Dùng tài khoản
+                                </button>
+                            </div>
+
+                            <!-- 3. KHÁCH HÀNG MUA SẮM -->
+                            <div class="auth-demo-account" style="border-left: 4px solid #6b7280; background: rgba(107, 114, 128, 0.08);">
+                                <div>
+                                    <strong style="color: #4b5563;"><i class="fa fa-user me-1"></i> Khách hàng (Vào Trang chủ)</strong>
+                                    <span>Tên đăng nhập: <code>demo01</code></span>
+                                    <span>Mật khẩu: <code>Watch1234</code></span>
+                                </div>
+                                <button type="button" class="auth-demo-fill"
+                                    data-demo-username="demo01" data-demo-password="Watch1234">
+                                    Dùng tài khoản
+                                </button>
+                            </div>
+                        </aside>
+                        
+                        <!-- User Name -->
+                        <div class="form-group">
+                            <label for="nickname">Tên đăng nhập:</label>
+                            <input type="text" class="form-control" id="nickname" name="nickname"
+                                placeholder="Tên đăng nhập hoặc email" autocomplete="username" required>
+                        </div>
+                        <!-- Mật khẩu -->
+                        <div class="form-group">
+                            <label for="pass1">Mật khẩu:</label>
+                            <input type="password" class="form-control" id="pass1" name="pass"
+                                placeholder="Nhập mật khẩu" autocomplete="current-password" required>
+                        </div>
+                        <div class="remember-forgot">
+                            <label for="remember-me"><input type="checkbox" id="remember-me"> Ghi nhớ đăng nhập</label>
+                            <a id="create-account-link" href="register.html">Tạo tài khoản</a>
+                        </div>
+                        <p class="auth-message" id="login-message" role="status" aria-live="polite"></p>
+                        <br>
+                        <button type="submit" class="btn"><span></span>Đăng nhập</button>
+                    </form>
+                    <p class="auth-switch">Chưa có tài khoản? <a href="register.html">Đăng ký ngay</a></p>
+                </div>
+            </div>
+
+            <div class="Login-right">
+                <img src="../../img/nghieplogo.png" alt="" srcset="">
+                <h1 class="animate-text">Thời gian đồng hành cùng bạn!</h1>
+            </div>
+        </div>
+    </main>
+
+    <script src="component/footer.js"></script>
+    <script src="../../js/admin/api.js"></script>
+    <script src="../../js/customer/customer-api.js"></script>
+    <script src="../../js/auth-demo.js?v=4"></script>
+</body>
+
+</html>

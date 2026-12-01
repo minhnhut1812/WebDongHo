@@ -6,8 +6,13 @@ import com.example.eshop.ai.vector.ProductVectorStore;
 import com.example.eshop.ai.vector.VectorDocument;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.genai.errors.ApiException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.text.NumberFormat;
 import java.util.*;
@@ -17,8 +22,15 @@ import java.util.regex.Pattern;
 
 @Service
 public class ShopAssistant {
-    static final String OFF_TOPIC = "Mình là trợ lý bán hàng eShop, chỉ hỗ trợ tư vấn, so sánh giá, quản lý giỏ hàng và đơn hàng của cửa hàng thôi ạ. Bạn muốn tìm hiểu sản phẩm nào?";
-    static final String NO_DATA = "Hiện eShop chưa có sản phẩm nào phù hợp với câu hỏi của bạn. Bạn thử mô tả thêm nhu cầu nhé!";
+    private static final Logger log = LoggerFactory.getLogger(ShopAssistant.class);
+    private static final String AI_UNAVAILABLE = "Trợ lý AI đang tạm thời không khả dụng. Bạn vui lòng thử lại sau.";
+    private static final Pattern GREETING_PATTERN = Pattern.compile(
+            "(?:hi|hey|hello|helo|elo|chào|xin\\s+chào|chào\\s+(?:bạn|shop|ad)|(?:ad|shop)(?:\\s+ơi)?)[\\s!?.…]*",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+    private static final Pattern CHAT_HELP_PATTERN = Pattern.compile(
+            "(?:bạn|bản|bot|ad|trợ lý)\\s+(?:(?:có\\s+)?hiểu(?:\\s+gì)?"
+                    + "(?:\\s+(?:tôi|mình|em)\\s+nói)?(?:\\s+(?:không|ko|k))?|(?:có thể\\s+)?làm\\s+được\\s+gì)[\\s!?.…]*",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final String COMPARISON_SYSTEM_PROMPT = """
             Bạn là chuyên gia tư vấn công nghệ và bán hàng của eShop.
@@ -127,28 +139,6 @@ public class ShopAssistant {
                - Hoặc bấm trực tiếp vào link sản phẩm để xem chi tiết và mua hàng.
             """;
 
-    private static final String STORE_POLICY_FALLBACK = """
-            Dạ em chào anh/chị ạ! Em gửi mình tóm tắt chính sách bán hàng & dịch vụ của eShop nhé ạ:
-
-            🛡️ **Chính sách Bảo hành:**
-            • Bảo hành chính hãng 12 tháng cho điện thoại, laptop và phụ kiện.
-            • 1 đổi 1 trong vòng 30 ngày đầu tiên nếu có lỗi kỹ thuật từ nhà sản xuất.
-
-            🚚 **Giao hàng & Vận chuyển:**
-            • Giao hàng toàn quốc (Nội thành: 1-2 ngày; Tuyến tỉnh: 2-4 ngày).
-            • **MIỄN PHÍ VẬN CHUYỂN** cho đơn hàng từ 500.000đ trở lên (hoặc dùng mã voucher `FREESHIP`).
-            • Được đồng kiểm (kiểm tra hàng) trước khi thanh toán.
-
-            💳 **Phương thức Thanh toán:**
-            • Thanh toán khi nhận hàng (COD tiền mặt).
-            • Chuyển khoản ngân hàng hoặc thanh toán qua thẻ.
-
-            🤖 **Mua sắm tiện lợi cùng Trợ lý AI:**
-            • Anh/chị chỉ cần nhắn: *"Thêm [tên máy] vào giỏ"*, *"Xem giỏ hàng"*, *"Áp mã GIAM10"* hoặc *"Hủy đơn #..."* là em hỗ trợ ngay ạ!
-
-            Anh/chị cần em hỗ trợ thêm thông tin gì cứ nhắn em nhé!
-            """;
-
     private static final String ORDER_LOOKUP_SYSTEM_PROMPT = """
             Bạn là trợ lý bán hàng và chăm sóc khách hàng chuyên nghiệp của eShop.
             Nhiệm vụ của bạn là tra cứu và giải đáp thông tin ĐƠN HÀNG VÀ THỐNG KÊ CHI TIÊU của khách hàng một cách chi tiết, minh bạch, bảo mật và chính xác 100% dựa trên dữ liệu được cung cấp.
@@ -215,7 +205,21 @@ public class ShopAssistant {
     }
 
     public String ask(String message, List<ChatController.MessageItem> history, String username) throws JsonProcessingException {
-        if (message == null || message.isBlank()) return OFF_TOPIC;
+        if (message == null || message.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Hãy nhập tin nhắn.");
+        String text = message.strip();
+        if (GREETING_PATTERN.matcher(text).matches()) {
+            return callGemini(
+                    "Bạn là trợ lý NghiepWatch. Hãy chào lại bằng tiếng Việt và hỏi khách về kiểu đồng hồ hoặc ngân sách. "
+                            + "Trả lời ngắn gọn, không gọi công cụ và không đề xuất sản phẩm khi khách chưa nêu nhu cầu.",
+                    text, false);
+        }
+        if (CHAT_HELP_PATTERN.matcher(text).matches()) {
+            return callGemini(
+                    "Bạn là trợ lý NghiepWatch. Khách đang hỏi bạn có hiểu họ hoặc có thể hỗ trợ gì. "
+                            + "Hãy trả lời ngắn gọn bằng tiếng Việt, nêu phạm vi hỗ trợ và hỏi khách cần giúp gì. "
+                            + "Không gọi công cụ, không liệt kê sản phẩm.",
+                    text, false);
+        }
         String historyContext = formatHistory(history);
         if (isCartAddQuery(message)) {
             return handleCartAdd(message);
@@ -293,7 +297,12 @@ public class ShopAssistant {
             return generateVectorAnswer(message, vectorDocs, historyContext);
         }
 
-        return NO_DATA;
+        return callGemini(
+                "Bạn là trợ lý NghiepWatch. Hãy trả lời bằng tiếng Việt dựa trên ngữ cảnh. "
+                        + "Nếu khách hỏi sản phẩm mà chưa có dữ liệu phù hợp, hãy hỏi thêm nhu cầu hoặc thông báo chưa tìm thấy. "
+                        + "Chỉ hỗ trợ các chủ đề của cửa hàng. Không tự đặt tên sản phẩm, giá, tồn kho hoặc chính sách."
+                        + "\nLỊCH SỬ HỘI THOẠI:\n" + historyContext,
+                text, false);
     }
 
     private boolean isCartAddQuery(String msg) {
@@ -304,7 +313,10 @@ public class ShopAssistant {
                 || s.contains("đặt mua") || (s.contains("thêm") && (s.contains("giỏ") || s.contains("cart")))
                 || (s.contains("mua") && (s.contains("cái") || s.contains("chiếc") || s.contains("hộ") || s.contains("giúp") || s.contains("cho mình")))
                 || (s.contains("lấy") && (s.contains("cái") || s.contains("chiếc") || s.contains("hộ") || s.contains("giúp") || s.contains("cho mình") || s.contains("giỏ")));
-        return hasAction && !s.contains("xem giỏ") && !s.contains("kiểm tra giỏ");
+        boolean genericAnyProduct = (s.contains("đặt") || s.contains("mua") || s.contains("thêm"))
+                && (s.contains("bất kỳ") || s.contains("bất kì") || s.contains("bất cứ"))
+                && (s.contains("sp") || s.contains("sản phẩm"));
+        return (hasAction || genericAnyProduct) && !s.contains("xem giỏ") && !s.contains("kiểm tra giỏ");
     }
 
     private String handleCartAdd(String message) {
@@ -315,6 +327,12 @@ public class ShopAssistant {
             try {
                 quantity = Integer.parseInt(mQty.group(1));
             } catch (Exception ignored) {}
+        }
+
+        String lowerMessage = message.toLowerCase(Locale.ROOT);
+        if ((lowerMessage.contains("bất kỳ") || lowerMessage.contains("bất kì") || lowerMessage.contains("bất cứ"))
+                && (lowerMessage.contains("sp") || lowerMessage.contains("sản phẩm"))) {
+            return shoppingAgentTools.addAnyAvailableToCart(quantity);
         }
 
         String cleanName = message.replaceAll("(?i)(thêm vào giỏ hàng|cho vào giỏ hàng|bỏ vào giỏ hàng|thêm vào giỏ|cho vào giỏ|bỏ vào giỏ|thêm vô giỏ|cho vô giỏ|bỏ vô giỏ|giúp mình|giúp em|hộ mình|hộ em|cho tôi|cho mình|đặt mua|mua ngay|mua hộ|thêm|mua|lấy|add to cart)", " ");
@@ -457,7 +475,7 @@ public class ShopAssistant {
             instruction.append("\nLỊCH SỬ HỘI THOẠI TRƯỚC ĐÓ:\n").append(historyContext);
         }
 
-        return safeCallChatClient(instruction.toString(), userMessage, sb.toString());
+        return callGemini(instruction.toString(), userMessage, true);
     }
 
     private String generateStockAnswer(String userMessage, ProductVectorStore.StockCheckResult stock, String historyContext) {
@@ -498,7 +516,7 @@ public class ShopAssistant {
             instruction.append("\nLỊCH SỬ HỘI THOẠI TRƯỚC ĐÓ:\n").append(historyContext);
         }
 
-        return safeCallChatClient(instruction.toString(), userMessage, sb.toString());
+        return callGemini(instruction.toString(), userMessage, true);
     }
 
     private String generateUsageAnswer(String userMessage, ProductVectorStore.UsageRecommendationResult usage, String historyContext) {
@@ -526,7 +544,7 @@ public class ShopAssistant {
             instruction.append("\nLỊCH SỬ HỘI THOẠI TRƯỚC ĐÓ:\n").append(historyContext);
         }
 
-        return safeCallChatClient(instruction.toString(), userMessage, sb.toString());
+        return callGemini(instruction.toString(), userMessage, true);
     }
 
     private String generatePolicyAnswer(String userMessage, String historyContext) {
@@ -535,7 +553,7 @@ public class ShopAssistant {
             instruction.append("\nLỊCH SỬ HỘI THOẠI TRƯỚC ĐÓ:\n").append(historyContext);
         }
 
-        return safeCallChatClient(instruction.toString(), userMessage, STORE_POLICY_FALLBACK);
+        return callGemini(instruction.toString(), userMessage, true);
     }
 
     private String generateComparisonAnswer(String userMessage, ProductVectorStore.ComparisonResult compResult, String historyContext) {
@@ -545,7 +563,7 @@ public class ShopAssistant {
             instruction.append("\nLỊCH SỬ HỘI THOẠI TRƯỚC ĐÓ:\n").append(historyContext);
         }
 
-        return safeCallChatClient(instruction.toString(), userMessage, compResult.comparisonData());
+        return callGemini(instruction.toString(), userMessage, true);
     }
 
     private String generateExtremesAnswer(String userMessage, ProductVectorStore.ExtremesResult extremes, String historyContext) {
@@ -583,7 +601,7 @@ public class ShopAssistant {
             instruction.append("\nLỊCH SỬ HỘI THOẠI TRƯỚC ĐÓ:\n").append(historyContext);
         }
 
-        return safeCallChatClient(instruction.toString(), userMessage, sb.toString());
+        return callGemini(instruction.toString(), userMessage, true);
     }
 
     private String generateOrderAnswer(String userMessage, String username, String historyContext) {
@@ -609,7 +627,7 @@ public class ShopAssistant {
             instruction.append("\nLỊCH SỬ HỘI THOẠI TRƯỚC ĐÓ:\n").append(historyContext);
         }
 
-        return safeCallChatClient(instruction.toString(), userMessage, orderContextData);
+        return callGemini(instruction.toString(), userMessage, true);
     }
 
     private String generateVectorAnswer(String userMessage, List<VectorDocument> docs, String historyContext) {
@@ -633,7 +651,7 @@ public class ShopAssistant {
             instruction.append("\nLỊCH SỬ HỘI THOẠI TRƯỚC ĐÓ:\n").append(historyContext);
         }
 
-        return safeCallChatClient(instruction.toString(), userMessage, sb.toString());
+        return callGemini(instruction.toString(), userMessage, true);
     }
 
     private String generateStandardAnswer(String userMessage, List<ProductLookup.ProductInfo> products, String historyContext)
@@ -644,27 +662,63 @@ public class ShopAssistant {
             systemInstruction += "\nLỊCH SỬ HỘI THOẠI TRƯỚC ĐÓ:\n" + historyContext;
         }
 
-        StringBuilder fallback = new StringBuilder("Dưới đây là các sản phẩm phù hợp tại eShop:\n\n");
-        for (ProductLookup.ProductInfo p : products) {
-            fallback.append(String.format("• [%s](%s) - Giá: %s VNĐ\n", p.name(), p.link(), currencyFormatter.format(p.price())));
-        }
-
-        return safeCallChatClient(systemInstruction, userMessage, fallback.toString());
+        return callGemini(systemInstruction, userMessage, true);
     }
 
-    private String safeCallChatClient(String systemInstruction, String userMessage, String fallbackAnswer) {
+    private String callGemini(String systemInstruction, String userMessage, boolean useShoppingTools) {
+        String answer;
         try {
-            String answer = chatClient.prompt()
-                    .tools(shoppingAgentTools)
-                    .system(systemInstruction)
-                    .user(userMessage)
-                    .call()
-                    .content();
-            return (answer == null || answer.isBlank()) ? fallbackAnswer : answer;
-        } catch (Throwable t) {
-            System.err.println("Gemini AI API call exception/error, using fallback: " + t.getMessage());
-            return (fallbackAnswer != null && !fallbackAnswer.isBlank()) ? fallbackAnswer : NO_DATA;
+            var prompt = chatClient.prompt().system(systemInstruction).user(userMessage);
+            if (useShoppingTools) {
+                prompt = prompt.tools(shoppingAgentTools);
+            }
+            answer = prompt.call().content();
+        } catch (RuntimeException failure) {
+            logGeminiFailure(failure);
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, AI_UNAVAILABLE);
         }
+        if (answer == null || answer.isBlank()) {
+            log.warn("Gemini returned an empty response");
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, AI_UNAVAILABLE);
+        }
+        return answer;
+    }
+
+    private void logGeminiFailure(Throwable failure) {
+        Throwable cause = failure;
+        while (true) {
+            if (cause instanceof ApiException apiError) {
+                log.warn("Gemini API returned HTTP {} ({}): {}",
+                        apiError.code(), apiError.status(), describeGeminiError(apiError.message()));
+                return;
+            }
+            Throwable next = cause.getCause();
+            if (next == null || next == cause) {
+                log.warn("Gemini request failed with {}", cause.getClass().getSimpleName());
+                return;
+            }
+            cause = next;
+        }
+    }
+
+    private String describeGeminiError(String message) {
+        String detail = message == null ? "" : message.toLowerCase(Locale.ROOT);
+        if (detail.contains("api key") || detail.contains("api_key")) {
+            return "API key rejected or restricted";
+        }
+        if (detail.contains("billing") || detail.contains("user location")) {
+            return "billing or region restriction";
+        }
+        if (detail.contains("thought_signature") || detail.contains("thought signature")) {
+            return "missing or invalid function-call thought signature";
+        }
+        if (detail.contains("temperature") || detail.contains("top_p") || detail.contains("top_k")) {
+            return "unsupported or invalid sampling parameter";
+        }
+        if (detail.contains("model") && (detail.contains("not found") || detail.contains("not supported"))) {
+            return "model unavailable or unsupported for this request";
+        }
+        return "no recognized diagnostic in Google response";
     }
 
     private String formatHistory(List<ChatController.MessageItem> history) {

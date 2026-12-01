@@ -1,0 +1,84 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chi tiết sản phẩm | NghiepWatch</title>
+    <link rel="shortcut icon" href="../../img/nghieplogo.png">
+    <link rel="stylesheet" href="../../bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../../fontawesome-free-5.15.4-web/css/all.css">
+    <link rel="stylesheet" href="../../css/product.css">
+    <link rel="stylesheet" href="../../css/customer.css">
+    <link rel="stylesheet" href="../../css/product-detail.css">
+</head>
+<body class="product-detail-page">
+    <div class="outer">
+        <script src="component/header.js"></script>
+        <script src="component/nav.js"></script>
+
+        <main class="product-detail-main">
+            <div class="product-detail-container">
+                <nav class="product-breadcrumb" aria-label="Đường dẫn">
+                    <a href="index.html">Trang chủ</a>
+                    <span aria-hidden="true">/</span>
+                    <a href="watches.html">Đồng hồ</a>
+                    <span aria-hidden="true">/</span>
+                    <span>Chi tiết sản phẩm</span>
+                </nav>
+
+                <section class="product-detail-card" aria-labelledby="product-name">
+                    <div class="product-gallery">
+                        <div class="product-image-frame">
+                            <img id="product-image" alt="Ảnh sản phẩm">
+                        </div>
+                    </div>
+
+                    <div class="product-information">
+                        <p class="product-eyebrow">NGHIEPWATCH · ĐỒNG HỒ CHÍNH HÃNG</p>
+                        <p class="product-category"><i class="fa fa-tag" aria-hidden="true"></i> <span id="product-brand"></span></p>
+                        <h1 id="product-name">Đang tải sản phẩm…</h1>
+                        <p class="product-price" id="product-price"></p>
+
+                        <div class="product-stock-row">
+                            <span class="product-stock-label">Tình trạng</span>
+                            <span id="product-stock" class="product-stock-value"></span>
+                        </div>
+
+                        <div class="product-quantity">
+                            <label for="so">Số lượng</label>
+                            <div class="quantity-control">
+                                <button type="button" aria-label="Giảm số lượng" onclick="tru()">−</button>
+                                <input id="so" type="text" value="1" readonly aria-live="polite">
+                                <button type="button" aria-label="Tăng số lượng" onclick="cong()">+</button>
+                            </div>
+                        </div>
+
+                        <div class="product-actions">
+                            <button class="btn product-add-button" id="btnthem" type="button" disabled>
+                                <i class="fa fa-shopping-cart" aria-hidden="true"></i> Thêm vào giỏ
+                            </button>
+                            <button class="btn product-buy-button" id="btnmua" type="button" disabled>Mua ngay</button>
+                        </div>
+                        <p id="product-status" class="product-status" role="status" aria-live="polite"></p>
+                        <div class="product-service-note">
+                            <i class="fa fa-shield-alt" aria-hidden="true"></i>
+                            <span>Thông tin sản phẩm và tồn kho được tải trực tiếp từ cửa hàng.</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="product-description-card" aria-labelledby="description-title">
+                    <h2 id="description-title">Mô tả sản phẩm</h2>
+                    <p id="product-describe">Đang tải mô tả…</p>
+                </section>
+            </div>
+        </main>
+
+        <script src="component/footer.js"></script>
+    </div>
+    <script src="../../js/customer/customer-api.js"></script>
+    <script src="../../js/customer/productDetail.js"></script>
+    <script src="../../js/customer/ai-chat-widget.js"></script>
+    <script src="../../js/auth-demo.js"></script>
+</body>
+</html>

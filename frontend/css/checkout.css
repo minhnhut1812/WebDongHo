@@ -1,0 +1,356 @@
+.checkout-page {
+  --checkout-blue: #1d4ed8;
+  --checkout-navy: #172554;
+  --checkout-muted: #64748b;
+  --checkout-border: #dbe3ee;
+  --checkout-surface: #f1f5f9;
+  margin: 0;
+  background: #f8fafc;
+  color: var(--checkout-navy);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.checkout-main {
+  min-height: 65vh;
+  padding: 0;
+  background: #f8fafc;
+}
+
+.checkout-container {
+  width: min(100% - 32px, 1120px);
+  margin: 0 auto;
+  padding-block: 190px 48px;
+}
+
+.checkout-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  color: var(--checkout-muted);
+  font-size: .9rem;
+}
+
+.checkout-breadcrumb a,
+.checkout-continue {
+  color: var(--checkout-blue);
+  text-decoration: none;
+}
+
+.checkout-breadcrumb a:hover,
+.checkout-continue:hover {
+  text-decoration: underline;
+}
+
+.checkout-heading {
+  margin-bottom: 24px;
+}
+
+.checkout-page header.checkout-heading {
+  position: static;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  z-index: auto;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  clear: none;
+  background: transparent;
+  color: var(--checkout-navy);
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.checkout-eyebrow {
+  margin: 0 0 7px;
+  color: var(--checkout-muted);
+  font-size: .74rem;
+  font-weight: 750;
+  letter-spacing: .12em;
+}
+
+.checkout-heading h1 {
+  margin: 0 0 8px;
+  color: var(--checkout-navy);
+  font-size: clamp(1.8rem, 4vw, 2.45rem);
+  font-weight: 750;
+}
+
+.checkout-heading > p:last-child {
+  margin: 0;
+  color: var(--checkout-muted);
+}
+
+.checkout-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+  align-items: start;
+  gap: 22px;
+}
+
+.checkout-card {
+  min-width: 0;
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--checkout-border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgb(23 37 84 / 5%);
+}
+
+.checkout-card-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.checkout-card-heading h2 {
+  margin: 0;
+  color: var(--checkout-navy);
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+
+.checkout-continue {
+  font-size: .88rem;
+  font-weight: 650;
+}
+
+.checkout-table-wrap {
+  border: 1px solid #e8edf4;
+  border-radius: 10px;
+}
+
+.checkout-table {
+  min-width: 590px;
+  margin: 0;
+  vertical-align: middle;
+}
+
+.checkout-table thead th {
+  padding: 12px 10px;
+  border-bottom-color: var(--checkout-border);
+  background: var(--checkout-surface);
+  color: #475569;
+  font-size: .82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.checkout-table tbody td {
+  padding: 12px 10px;
+  color: var(--checkout-navy);
+}
+
+.checkout-table tbody img {
+  width: 58px;
+  height: 58px;
+  border-radius: 8px;
+  background: var(--checkout-surface);
+  object-fit: contain;
+}
+
+.checkout-table tbody td:nth-child(2) {
+  min-width: 130px;
+  font-weight: 650;
+}
+
+.checkout-table tbody td:nth-child(4) {
+  color: #a6430a;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.checkout-table tbody td:last-child button {
+  padding: 5px 8px;
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+  background: #fff;
+  color: #b91c1c;
+  font-size: .82rem;
+}
+
+.checkout-table tbody td:last-child button:hover:not(:disabled) {
+  background: #fef2f2;
+}
+
+.checkout-table tbody td:last-child button:disabled {
+  opacity: .5;
+}
+
+.checkout-status {
+  margin: 12px 0 0;
+  color: var(--checkout-muted);
+  font-size: .9rem;
+}
+
+.checkout-status:empty {
+  display: none;
+}
+
+.checkout-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--checkout-border);
+  color: var(--checkout-navy);
+}
+
+.checkout-total-row strong {
+  color: #a6430a;
+  font-size: 1.35rem;
+}
+
+.checkout-shipping-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 12px 0 0;
+  color: var(--checkout-muted);
+  font-size: .84rem;
+}
+
+.checkout-shipping-note i {
+  margin-top: 3px;
+  color: var(--checkout-blue);
+}
+
+.checkout-secure {
+  color: #15803d;
+  font-size: .84rem;
+  font-weight: 650;
+}
+
+.checkout-form {
+  display: grid;
+  gap: 16px;
+}
+
+.checkout-field {
+  display: grid;
+  gap: 7px;
+}
+
+.checkout-field label {
+  color: var(--checkout-navy);
+  font-size: .92rem;
+  font-weight: 650;
+}
+
+.checkout-field .form-control {
+  min-height: 44px;
+  padding: 10px 12px;
+  border-color: #cbd5e1;
+  border-radius: 9px;
+  color: var(--checkout-navy);
+  font: inherit;
+}
+
+.checkout-field textarea.form-control {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.checkout-field .form-control:focus {
+  border-color: var(--checkout-blue);
+  box-shadow: 0 0 0 .2rem rgb(29 78 216 / 12%);
+}
+
+.checkout-payment-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  background: #eff6ff;
+}
+
+.checkout-payment-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 9px;
+  background: #dbeafe;
+  color: var(--checkout-blue);
+}
+
+.checkout-payment-note strong,
+.checkout-payment-note small {
+  display: block;
+}
+
+.checkout-payment-note strong {
+  color: var(--checkout-navy);
+  font-size: .9rem;
+}
+
+.checkout-payment-note small {
+  margin-top: 3px;
+  color: var(--checkout-muted);
+  font-size: .8rem;
+}
+
+.checkout-submit {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid var(--checkout-blue);
+  border-radius: 9px;
+  background: var(--checkout-blue);
+  color: #fff;
+  font-weight: 750;
+}
+
+.checkout-submit:hover:not(:disabled) {
+  border-color: #1e40af;
+  background: #1e40af;
+  color: #fff;
+}
+
+.checkout-submit:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+.checkout-terms {
+  margin: -7px 0 0;
+  color: var(--checkout-muted);
+  font-size: .78rem;
+  text-align: center;
+}
+
+.checkout-page :focus-visible {
+  outline: 2px solid var(--checkout-blue);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1180px) {
+  .checkout-container {
+    padding-top: 190px;
+  }
+
+  .checkout-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .checkout-container {
+    width: min(100% - 24px, 1120px);
+    padding-top: 190px;
+    padding-bottom: 40px;
+  }
+}

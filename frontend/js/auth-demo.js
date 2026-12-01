@@ -3,7 +3,7 @@
  * Quản lý Xác thực & Phân quyền Người Dùng NghiepWatch
  * Dùng chung một form Đăng nhập cho cả Khách hàng và Quản trị viên
  * Tự động nhận biết vai trò (Role) để điều hướng vào UI tương ứng:
- *  - Khách hàng (customer) -> Trang chủ bán hàng (Index.html)
+ *  - Khách hàng (customer) -> Trang chủ bán hàng (index.html)
  *  - Quản trị viên / Nhân viên (admin, manager, sales...) -> Trang Quản trị (Admin.html)
  */
 
@@ -190,7 +190,7 @@
     }
 
     if (targetType === "customer") {
-      const file = filename || "Index.html";
+      const file = filename || "index.html";
       if (isInsideCustomer) return file;
       if (isInsideAdmin) return "../customer/" + file;
       if (isInsideHtml) return "customer/" + file;
@@ -202,16 +202,17 @@
   }
 
   function logout() {
+    if (typeof CustomerApi !== "undefined") CustomerApi.saveToken(null);
     localStorage.removeItem(CURRENT_USER_KEY);
     sessionStorage.removeItem(CURRENT_USER_KEY);
-    window.location.href = getResolvedPath("customer", "DangNhap.html");
+    window.location.href = getResolvedPath("customer", "login.html");
   }
 
   // Chặn truy cập trái phép vào trang Quản trị (Route Guard)
   function requireAdminAuth() {
     const user = getCurrentUser();
     if (!user || !isAdminRole(user.role)) {
-      window.location.replace(getResolvedPath("customer", "DangNhap.html"));
+      window.location.replace(getResolvedPath("customer", "login.html"));
       return false;
     }
     return true;
@@ -228,8 +229,8 @@
     const user = getCurrentUser();
     const loginBoxes = document.querySelectorAll(".login");
     const adminPath = getResolvedPath("admin", "index.html");
-    const loginPath = getResolvedPath("customer", "DangNhap.html");
-    const registerPath = getResolvedPath("customer", "DangKy.html");
+    const loginPath = getResolvedPath("customer", "login.html");
+    const registerPath = getResolvedPath("customer", "register.html");
 
     loginBoxes.forEach(box => {
       if (!user) {
@@ -256,7 +257,7 @@
         // Đã đăng nhập vai trò Khách hàng
         box.innerHTML = `
           <i class="fa fa-user-circle text-info"></i><br>
-          <div style="font-size: 12px; line-height: 1.2; font-weight: bold; color: #fff;">
+          <div style="font-size: 12px; line-height: 1.2; font-weight: bold; color: var(--account-greeting-color, #fff);">
             Chào, ${user.fullname ? user.fullname.split(' ').slice(-1)[0] : user.username}
           </div>
           <div style="font-size: 11px; margin-top: 3px;">
@@ -273,7 +274,7 @@
   if (signupForm) {
     const message = document.getElementById("signup-message");
 
-    signupForm.addEventListener("submit", function (event) {
+    signupForm.addEventListener("submit", async function (event) {
       event.preventDefault();
       const username = document.getElementById("nickname").value.trim();
       const password = document.getElementById("pass1").value;
@@ -298,35 +299,18 @@
       }
 
       try {
-        const users = readUsers();
-        const duplicate = users.some(function (user) {
-          return user.username.toLowerCase() === username.toLowerCase() ||
-            user.email.toLowerCase() === email;
-        });
-        if (duplicate) {
-          showMessage(message, "Tên đăng nhập hoặc email này đã được sử dụng.", false);
+        const fullName = document.getElementById("full-name").value.trim();
+        if (!fullName) {
+          showMessage(message, "Vui lòng nhập họ và tên.", false);
           return;
         }
-
-        const newUser = {
-          username: username,
-          password: password,
-          email: email,
-          fullname: username,
-          role: "customer",
-          roleName: "Khách hàng"
-        };
-
-        users.push(newUser);
-        localStorage.setItem(USERS_KEY, JSON.stringify(users));
-
-        showMessage(message, "Đăng ký thành công! Đang chuyển đến trang đăng nhập...", true);
-        window.setTimeout(function () {
-          window.location.href = getResolvedPath("customer", "DangNhap.html");
-        }, 900);
+        await CustomerApi.request("auth/register", {
+          username, password, confirmPassword: confirmation, email, fullName
+        });
+        showMessage(message, "Đăng ký thành công! Đang chuyển đến trang đăng nhập…", true);
+        window.setTimeout(() => { location.href = "login.html"; }, 900);
       } catch (error) {
-        showMessage(message, "Không thể lưu tài khoản trên trình duyệt.", false);
-        console.error("Lỗi khi đăng ký:", error);
+        showMessage(message, error.message, false);
       }
     });
   }
@@ -354,10 +338,24 @@
       const remember = document.getElementById("remember-me") ? document.getElementById("remember-me").checked : false;
 
       if (!identity || !password) {
-        showMessage(message, "Vui lòng nhập tên đăng nhập/email và mật khẩu.", false);
+        showMessage(message, "Vui lòng nhập tên đăng nhập và mật khẩu.", false);
         return;
       }
 
+      if (typeof CustomerApi !== "undefined") {
+        try {
+          const profile = await CustomerApi.request("auth/login", { username: identity, password });
+          const isSeller = profile.authorities.includes("ROLE_SELLER");
+          CustomerApi.saveToken(isSeller ? null : profile.accessToken, remember);
+          if (isSeller && window.AdminApi) window.AdminApi.setToken(profile.accessToken, remember);
+          setCurrentUser({ ...profile, fullname: profile.fullName }, remember);
+          const checkout = new URLSearchParams(location.search).has("checkout");
+          location.href = isSeller ? getResolvedPath("admin", "index.html") : checkout ? "checkout.html" : "index.html";
+        } catch (error) {
+          showMessage(message, error.message, false);
+        }
+        return;
+      }
       // 1. THỬ ĐĂNG NHẬP QUA SPRING BOOT BACKEND API (PORT 8086)
       if (window.AdminApi) {
         try {
@@ -369,7 +367,7 @@
               if (isSeller) {
                 window.location.href = getResolvedPath("admin", "index.html");
               } else {
-                window.location.href = getResolvedPath("customer", "Index.html");
+                window.location.href = getResolvedPath("customer", "index.html");
               }
             }, 600);
             return;
@@ -417,7 +415,7 @@
           // Là Khách hàng -> Vào Trang chủ bán hàng
           showMessage(message, "Đăng nhập thành công! Đang chuyển về Trang chủ...", true);
           window.setTimeout(function () {
-            window.location.href = getResolvedPath("customer", "Index.html");
+            window.location.href = getResolvedPath("customer", "index.html");
           }, 600);
         }
       } catch (error) {

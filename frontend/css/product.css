@@ -1,0 +1,638 @@
+* {
+  box-sizing: border-box;
+  padding: 0;
+  font-family: 'Times New Roman', Times, serif;
+}
+
+body {
+  background-color: #b0cccf;
+}
+
+.outer {
+  z-index: 10000;
+}
+
+/* PHẦN HEADER  */
+header {
+  width: 100%;
+  clear: both;
+  height: 80px;
+  font-weight: bold;
+  position: fixed;
+  z-index: 100000;
+  background-color: #181717;
+  background-color: transparent;
+  color: #000000;
+  top: 0;
+}
+
+header div.logo {
+  width: 25%;
+  height: 80px;
+  float: left;
+}
+
+header div.logo img {
+  bottom: 1px;
+  left: 30px;
+
+}
+
+header div.menu {
+  width: 35%;
+  height: 60px;
+  float: left;
+  font-size: 20px;
+  font-weight: 400;
+  position: relative;
+  bottom: 5px;
+
+}
+
+header div.timkiem {
+  width: 15%;
+  position: relative;
+  top: 25px;
+  height: 35px;
+  float: left;
+}
+
+header div.giohang {
+  width: 5%;
+  position: relative;
+  top: 20px;
+  float: left;
+}
+
+header div.login {
+  width: 15%;
+  height: 80px;
+
+  float: right;
+}
+
+ul li {
+  list-style-type: none;
+}
+
+li a {
+  text-decoration: none;
+}
+
+#nav {
+  --account-greeting-color: #172554;
+  background: #fff;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+
+
+
+
+
+header div.logo #logo1 {
+  width: 30%;
+  position: relative;
+  top: 5px;
+}
+
+header div.logo #logo2 {
+  width: 50%;
+  position: relative;
+  top: 5px;
+}
+
+header div.menu ul {
+  position: relative;
+  top: 10px;
+  margin-left: 15px;
+}
+
+header div.menu ul li {
+  display: inline-block;
+  list-style-type: none;
+  margin: 15px;
+}
+
+header div.menu ul li a {
+  text-decoration: none;
+  transition: transform 0.5s;
+}
+
+header div.menu ul li:hover {
+
+  /* border-bottom: 2px solid orange; */
+  animation: progress 5s linear;
+  animation-fill-mode: forwards;
+  transform: scale(1.1);
+}
+
+
+header div.timkiem {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 50px;
+  transition: 0.4s;
+  position: relative;
+}
+
+header div.timkiem:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid #000000;
+}
+
+header div.timkiem input {
+  background: transparent;
+  border: 0;
+  max-width: 0;
+  padding: 0;
+  text-indent: 12px;
+  color: #172554;
+  font-size: 15px;
+  font-family: "Poppins";
+  outline: none;
+  transition: 0.4s;
+}
+
+header div.timkiem input::placeholder {
+  color: #475569;
+}
+
+header div.timkiem:hover input {
+  max-width: 80px;
+}
+
+header div.timkiem span {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  background: #ffffff;
+  color: #000000;
+  border-radius: inherit;
+  font-size: 15px;
+  pointer-events: none;
+  position: relative;
+  left: 100px;
+}
+
+
+header div.giohang {
+  position: relative;
+
+  text-align: center;
+  font-size: 15px;
+  font-weight: 100;
+  left: 10px;
+}
+
+header div.giohang i {
+  position: relative;
+  font-size: 20px;
+
+  padding: 0px;
+}
+
+div.login {
+  position: relative;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 100;
+  top: 20px;
+
+}
+
+header div.login i {
+  position: relative;
+  font-size: 25px;
+  color: #172554;
+}
+
+
+
+ul li {
+  list-style-type: none;
+
+}
+
+header a {
+  color: #172554;
+  text-decoration: none;
+}
+
+header a:hover {
+  color: #1d4ed8;
+}
+
+ion-icon {
+  color: #f9f9f9;
+}
+
+/* HIỆU ỨNG CHO menu */
+
+
+
+
+header div.menu a {
+  position: relative;
+  display: inline-block;
+  padding: 2px 3px;
+  margin: 4px 0;
+  border-radius: 5px;
+  text-decoration: none;
+  transition: .5s;
+  overflow: hidden;
+
+}
+
+header div.menu a:hover {
+  background: #ffffff;
+  color: #050801;
+  box-shadow: 0 0 5px #ffffff,
+    0 0 25px #ffffff,
+    0 0 50px #ffffff,
+    0 0 200px #ffffff;
+  -webkit-box-reflect: below 1px linear-gradient(transparent, #0005);
+
+}
+
+header div.menu a:nth-child(1) {
+  filter: hue-rotate(270deg);
+}
+
+header div.menu a:nth-child(2) {
+  filter: hue-rotate(110deg);
+}
+
+header div.menu a span {
+  position: relative;
+  display: block;
+}
+
+header div.menu a span:nth-child(1) {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #0005);
+  animation: animate1 1s linear infinite;
+}
+
+@keyframes animate1 {
+  0% {
+    left: 100%;
+  }
+
+  50%,
+  100% {
+    left: 100%;
+  }
+}
+
+header div.menu a span:nth-child(2) {
+  top: -100%;
+  right: 0;
+  width: 2%;
+  height: 100%;
+  background: linear-gradient(180deg, transparent, #ffffff);
+  animation: animate2 1s linear infinite;
+  animation-delay: .20s;
+}
+
+@keyframes animate2 {
+  0% {
+    top: -100%;
+  }
+
+  50%,
+  100% {
+    top: 100%;
+  }
+}
+
+header div.menu a span:nth-child(3) {
+  bottom: -100%;
+  right: 0;
+  width: 2%;
+  height: 100%;
+  background: linear-gradient(270deg, transparent, #ffffff);
+  animation: animate3 1s linear infinite;
+  animation-delay: .50s;
+}
+
+@keyframes animate3 {
+  0% {
+    right: -100%;
+  }
+
+  50%,
+  100% {
+    right: 100%;
+  }
+}
+
+header div.menu a span:nth-child(3) {
+  bottom: -100%;
+  left: 0;
+  width: 2%;
+  height: 100%;
+  background: linear-gradient(270deg, transparent, #ffffff);
+  animation: animate3 1s linear infinite;
+  animation-delay: .75s;
+}
+
+@keyframes animate4 {
+  0% {
+    bottom: -100%;
+  }
+
+  50%,
+  100% {
+    bottom: 100%;
+  }
+}
+
+
+
+
+
+
+/* PHẦN NAV  */
+nav {
+  width: 100%;
+  position: fixed;
+  top: 100px;
+  z-index: 2;
+  height: auto;
+
+
+}
+
+nav div.navbar {
+  position: relative;
+  top: 0px;
+  left: 0px;
+  float: left;
+}
+
+
+div.navbar #demo,
+div.navbar #customer-menu {
+  width: 150px;
+  height: 330px;
+  bottom: 230px;
+  border-radius: 0 30px 30px 0;
+}
+
+
+
+div.offcanvas-body a:hover {
+  color: orange;
+  box-shadow: 0 0 5px #03e9f4,
+    0 0 25px #03e9f4,
+    0 0 50px #03e9f4;
+
+}
+
+/* PHẦN THÂN  */
+/* Danh sách đồng hồ */
+main {
+  background: #fff;
+}
+
+.watch-catalog {
+  --catalog-blue: #1d4ed8;
+  --catalog-navy: #172554;
+  --catalog-surface: #f1f5f9;
+  --catalog-border: #cbd5e1;
+  --catalog-price: #a6430a;
+
+  width: min(100% - 32px, 1000px);
+  min-height: 65vh;
+  margin-inline: auto;
+  padding-block: 110px 48px;
+  color: var(--catalog-navy);
+  font-family: system-ui, sans-serif;
+}
+
+.watch-catalog h1 {
+  margin-bottom: 20px;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 700;
+}
+
+.watch-catalog .filter {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--catalog-border);
+  border-radius: 12px;
+  background: var(--catalog-surface);
+}
+
+.watch-catalog .catalog-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.watch-catalog label {
+  font-weight: 600;
+}
+
+.watch-catalog input,
+.watch-catalog select {
+  width: 100%;
+  min-height: 40px;
+  padding-inline: 10px;
+  border: 1px solid var(--catalog-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--catalog-navy);
+}
+
+.watch-catalog .catalog-submit {
+  min-height: 40px;
+  padding-inline: 24px;
+  border-radius: 8px;
+  background: var(--catalog-blue);
+  color: #fff;
+}
+
+.watch-catalog .catalog-submit:hover {
+  background: var(--catalog-navy);
+  color: #fff;
+}
+
+.watch-catalog :focus-visible {
+  outline: 2px solid var(--catalog-blue);
+  outline-offset: 3px;
+}
+
+.watch-catalog .countResults {
+  margin: 16px 0 12px;
+}
+
+#catalog-status:empty {
+  display: none;
+}
+
+#catalog-status {
+  margin: 16px 0 0;
+}
+
+.catalog-actions {
+  text-align: center;
+}
+
+#catalog-more:not([hidden]) {
+  margin-top: 20px;
+}
+
+#list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+#list .item {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--catalog-border);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--catalog-navy);
+  text-align: center;
+  text-decoration: none;
+}
+
+#list .item:hover {
+  border-color: var(--catalog-blue);
+}
+
+#list .item img {
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 16px;
+  background: var(--catalog-surface);
+  object-fit: contain;
+}
+
+#list .title {
+  padding: 12px 10px 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+#list .price {
+  margin-top: auto;
+  padding: 8px 10px 14px;
+  color: var(--catalog-price);
+  font-weight: 750;
+}
+
+@media (max-width: 1180px) {
+  .watch-catalog {
+    padding-top: 175px;
+  }
+}
+
+@media (max-width: 720px) {
+  #list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .watch-catalog .filter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 360px) {
+  #list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* PHẦN FOOTER  */
+footer a {
+  text-decoration: none;
+  color: #000000;
+}
+
+footer li a {
+  text-decoration: none;
+  color: #000000;
+
+}
+
+footer {
+  width: 100%;
+  clear: both;
+  color: #000000;
+  background-color: #eeeeee;
+  height: 250px;
+  border-radius: 10px;
+  background: #eeeeee;
+  box-shadow: 20px 20px 60px #bebebe,
+    -20px -20px 60px #ffffff;
+
+  position: relative;
+
+}
+
+footer div {
+  font-weight: 300;
+  padding: 20px;
+}
+
+
+footer div.logo {
+  position: relative;
+  top: 20px;
+  height: 230px;
+  width: 20%;
+  float: left;
+}
+
+footer div.TC {
+  width: 20%;
+  float: left;
+}
+
+footer div.DH {
+  width: 20%;
+  float: left;
+}
+
+footer div.GT {
+  width: 20%;
+  float: left;
+}
+
+footer div.LH {
+  width: 20%;
+  float: right;
+}
+
+footer ul.nav li {
+  display: inline-block;
+
+}
+
+footer b {
+  font-weight: bold;
+  font-size: 18px;
+}
+
+footer div.TC img {
+  width: 30%;
+}
+
+footer a:hover {
+  color: orange;
+}

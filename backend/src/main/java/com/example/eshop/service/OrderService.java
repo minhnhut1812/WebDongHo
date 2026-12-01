@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -40,13 +41,15 @@ public class OrderService {
         }
 
         BigDecimal total = BigDecimal.ZERO;
-        for (CartItem item : cart.getItems()) {
+        List<CartItem> items = cart.getItems().stream()
+                .sorted(Comparator.comparing(CartItem::getProductId))
+                .toList();
+        for (CartItem item : items) {
             Product p = productRepository.findById(item.getProductId())
                     .orElseThrow(() -> new IllegalStateException("Sản phẩm không tồn tại"));
-            if (p.getQuantity() < item.getQuantity()) {
-                throw new IllegalStateException("\"" + p.getName() + "\" chỉ còn " + p.getQuantity() + " sản phẩm");
+            if (item.getQuantity() < 1 || productRepository.reserveStock(p.getId(), item.getQuantity()) == 0) {
+                throw new IllegalStateException("\"" + p.getName() + "\" không còn đủ số lượng");
             }
-            p.setQuantity(p.getQuantity() - item.getQuantity());
 
             OrderDetail d = new OrderDetail();
             d.setProduct(p);

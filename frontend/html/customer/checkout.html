@@ -1,0 +1,124 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Thanh toán | NghiepWatch</title>
+    <link rel="shortcut icon" href="../../img/nghieplogo.png">
+    <link rel="stylesheet" href="../../bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../../fontawesome-free-5.15.4-web/css/all.css">
+    <link rel="stylesheet" href="../../css/product.css">
+    <link rel="stylesheet" href="../../css/customer.css">
+    <link rel="stylesheet" href="../../css/checkout.css">
+    <script src="../../bootstrap/js/bootstrap.bundle.min.js"></script>
+</head>
+<body class="checkout-page">
+    <div class="outer">
+        <script src="component/header.js"></script>
+        <script src="component/nav.js"></script>
+
+    <main class="checkout-main">
+        <div class="checkout-container">
+            <div class="checkout-intro">
+            <nav class="checkout-breadcrumb" aria-label="Đường dẫn">
+                <a href="index.html">Trang chủ</a>
+                <span aria-hidden="true">/</span>
+                <a href="watches.html">Đồng hồ</a>
+                <span aria-hidden="true">/</span>
+                <span>Thanh toán</span>
+            </nav>
+
+            <header class="checkout-heading">
+                <p class="checkout-eyebrow">NGHIEPWATCH · ĐẶT HÀNG AN TOÀN</p>
+                <h1>Hoàn tất đơn hàng</h1>
+                <p>Kiểm tra giỏ hàng và điền thông tin giao hàng của bạn.</p>
+            </header>
+            </div>
+
+            <div class="checkout-layout">
+                <section class="checkout-card checkout-cart-card" aria-labelledby="cart-title">
+                    <div class="checkout-card-heading">
+                        <div>
+                            <h2 id="cart-title">Sản phẩm trong giỏ</h2>
+                        </div>
+                        <a class="checkout-continue" href="watches.html">
+                            <i class="fa fa-arrow-left" aria-hidden="true"></i> Tiếp tục mua sắm
+                        </a>
+                    </div>
+
+                    <div class="table-responsive checkout-table-wrap">
+                        <table class="table checkout-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Ảnh</th>
+                                    <th scope="col">Sản phẩm</th>
+                                    <th scope="col">Số lượng</th>
+                                    <th scope="col">Đơn giá</th>
+                                    <th scope="col"><span class="visually-hidden">Thao tác</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="cart"></tbody>
+                        </table>
+                    </div>
+                    <p id="checkout-status" class="checkout-status" role="status" aria-live="polite"></p>
+
+                    <div class="checkout-total-row">
+                        <span>Tạm tính</span>
+                        <strong id="total"></strong>
+                    </div>
+                    <p class="checkout-shipping-note">
+                        <i class="fa fa-truck" aria-hidden="true"></i>
+                        Phí giao hàng sẽ được xác nhận khi cửa hàng liên hệ với bạn.
+                    </p>
+                </section>
+
+                <section class="checkout-card checkout-form-card" aria-labelledby="shipping-title">
+                    <div class="checkout-card-heading">
+                        <div>
+                            <h2 id="shipping-title">Thông tin giao hàng</h2>
+                        </div>
+                        <span class="checkout-secure"><i class="fa fa-lock" aria-hidden="true"></i> Bảo mật</span>
+                    </div>
+
+                    <form id="checkout-form" class="checkout-form">
+                        <div class="checkout-field">
+                            <label for="name">Họ và tên</label>
+                            <input class="form-control" id="name" name="name" autocomplete="name"
+                                   maxlength="100" placeholder="Nguyễn Văn A" required>
+                        </div>
+                        <div class="checkout-field">
+                            <label for="phone">Số điện thoại</label>
+                            <input class="form-control" type="tel" id="phone" name="phone"
+                                   autocomplete="tel" inputmode="numeric" pattern="0[0-9]{9}"
+                                   title="Nhập 10 chữ số, bắt đầu bằng số 0" placeholder="0912345678" required>
+                        </div>
+                        <div class="checkout-field">
+                            <label for="address">Địa chỉ nhận hàng</label>
+                            <textarea class="form-control" id="address" name="address"
+                                      autocomplete="street-address" maxlength="255" rows="3"
+                                      placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố" required></textarea>
+                        </div>
+
+                        <div class="checkout-payment-note">
+                            <span class="checkout-payment-icon"><i class="fa fa-money-bill-wave" aria-hidden="true"></i></span>
+                            <span><strong>Thanh toán khi nhận hàng</strong><small>COD · Trả tiền trực tiếp khi nhận đồng hồ</small></span>
+                        </div>
+
+                        <button class="btn checkout-submit" type="submit" disabled>
+                            Đặt hàng <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                        <p class="checkout-terms">Bằng cách đặt hàng, bạn xác nhận thông tin giao hàng đã chính xác.</p>
+                    </form>
+                </section>
+            </div>
+        </div>
+        </main>
+
+        <script src="component/footer.js"></script>
+    </div>
+    <script src="../../js/customer/customer-api.js"></script>
+    <script src="../../js/customer/giohang.js"></script>
+    <script src="../../js/customer/ai-chat-widget.js"></script>
+    <script src="../../js/auth-demo.js"></script>
+</body>
+</html>

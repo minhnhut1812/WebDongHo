@@ -14,14 +14,6 @@ import java.math.BigDecimal;
 import java.security.Principal;
 import java.util.*;
 
-/**
- * REST API đặt hàng & thanh toán cho khách (Người 2).
- *  GET  /api/orders/checkout-info   thông tin điền sẵn (họ tên, SĐT, địa chỉ)
- *  POST /api/orders/preview         xác nhận đơn: kiểm tra tồn kho + tính tổng
- *  POST /api/orders                 đặt hàng (trừ kho)
- *  POST /api/orders/{id}/pay        thanh toán đơn (chuyển khoản)
- *  GET  /api/orders/{id}            kết quả đơn / thanh toán
- */
 @RestController
 @RequestMapping("/api/orders")
 @RequiredArgsConstructor
@@ -98,7 +90,7 @@ public class OrderApiController {
         return toDto(orderService.findMyOrder(id, principal.getName()));
     }
 
-    /** Gộp các dòng trùng sản phẩm. */
+    // gộp các dòng trùng sản phẩm
     private Map<Long, Integer> merge(List<LineRequest> items) {
         Map<Long, Integer> m = new LinkedHashMap<>();
         items.forEach(i -> m.merge(i.productId(), i.quantity(), Integer::sum));

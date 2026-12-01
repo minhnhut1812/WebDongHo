@@ -1,8 +1,5 @@
-/**
- * tracking.js - Theo dõi hành vi người dùng (chỉ lưu trên trình duyệt, phục vụ gợi ý sản phẩm).
- * Dùng ở các trang khác:  NWTrack.view(productId)  khi mở chi tiết sản phẩm
- *                         NWTrack.search("rolex")   khi người dùng tìm kiếm
- */
+// Lưu sản phẩm đã xem và từ khóa tìm kiếm vào localStorage để gợi ý sản phẩm.
+// Gọi NWTrack.view(id) ở trang chi tiết, NWTrack.search(tu_khoa) ở ô tìm kiếm.
 (function () {
   const KEY = "nw_track", MAX = 30;
   function read() { try { return JSON.parse(localStorage.getItem(KEY)) || { views: [], searches: [] }; } catch (e) { return { views: [], searches: [] }; } }

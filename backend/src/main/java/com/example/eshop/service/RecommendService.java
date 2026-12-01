@@ -11,10 +11,6 @@ import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/**
- * Gợi ý sản phẩm "Dành cho bạn" dựa trên hành vi theo dõi ở client
- * (sản phẩm đã xem, từ khóa đã tìm). Chấm điểm: cùng danh mục, khớp từ khóa, gần tầm giá.
- */
 @Service
 @RequiredArgsConstructor
 public class RecommendService {
@@ -27,7 +23,7 @@ public class RecommendService {
         List<Product> all = productRepository.findAllWithCategory();
         Set<Long> seen = viewed == null ? Set.of() : new HashSet<>(viewed);
 
-        // Hồ sơ sở thích: số lần xem theo danh mục + giá trung bình đã xem
+        // đếm số lần xem theo danh mục và tính giá trung bình
         Map<Long, Integer> catWeight = new HashMap<>();
         BigDecimal sum = BigDecimal.ZERO;
         int n = 0;
@@ -60,7 +56,7 @@ public class RecommendService {
             }
             scored.add(new Recommendation(p, s, reason));
         }
-        // Điểm cao trước; đồng điểm thì ưu tiên sản phẩm mới (id lớn)
+        // điểm cao xếp trước, bằng điểm thì lấy sản phẩm mới hơn
         scored.sort(Comparator.comparingDouble(Recommendation::score).reversed()
                 .thenComparing(r -> r.product().getId(), Comparator.reverseOrder()));
         return scored.stream().limit(limit).toList();

@@ -72,7 +72,7 @@ public class OrderService {
         return orderRepository.save(order);
     }
 
-    /** Đặt hàng từ danh sách {productId, quantity} do client gửi (giá luôn lấy từ DB). */
+    // đặt hàng theo danh sách productId + số lượng, giá lấy từ DB
     @Transactional
     public Order placeOrderFromLines(CheckoutForm form, Map<Long, Integer> lines, String username) {
         if (lines == null || lines.isEmpty()) throw new IllegalStateException("Giỏ hàng đang trống");
@@ -106,7 +106,7 @@ public class OrderService {
         return orderRepository.save(order);
     }
 
-    /** Thanh toán đơn của chính khách (mô phỏng cổng thanh toán). */
+    // thanh toán đơn (giả lập, chưa nối cổng thanh toán)
     @Transactional
     public Order payOrder(Long id, String username) {
         Order o = orderRepository.findByIdAndUsernameWithDetails(id, username)
@@ -117,12 +117,12 @@ public class OrderService {
         return o;
     }
 
-    /** Một dòng khi xem xác nhận đơn: product = null nếu sản phẩm không còn tồn tại. */
+    // product = null nghĩa là sản phẩm không còn
     public record StockLine(Long productId, Product product, int quantity) {
         public boolean enough() { return product != null && product.getQuantity() >= quantity; }
     }
 
-    /** Kiểm tra tồn kho cho từng dòng {productId, quantity}. */
+    // kiểm tra tồn kho từng dòng
     @Transactional(readOnly = true)
     public List<StockLine> checkStock(Map<Long, Integer> lines) {
         return lines.entrySet().stream()
@@ -130,7 +130,7 @@ public class OrderService {
                 .toList();
     }
 
-    /** Lấy đơn của chính khách đang đăng nhập. */
+    // chỉ lấy đơn của chính khách đang đăng nhập
     @Transactional(readOnly = true)
     public Order findMyOrder(Long id, String username) {
         return orderRepository.findByIdAndUsernameWithDetails(id, username)

@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** GET /api/recommend?viewed=1&viewed=2&keywords=rolex  → danh sách sản phẩm "Dành cho bạn". */
 @RestController
 @RequestMapping("/api/recommend")
 @RequiredArgsConstructor

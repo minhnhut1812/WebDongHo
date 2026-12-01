@@ -1,8 +1,4 @@
-/**
- * checkout.js - Đặt hàng & thanh toán (Người 2)
- * Giỏ hàng (Người 1) lưu ở localStorage key "nw_cart": [{productId,name,imageUrl,price,quantity}]
- * Giá/tồn kho luôn được server kiểm tra lại, client chỉ gửi productId + quantity.
- */
+// Trang thanh toán. Giỏ hàng lưu trong localStorage (key nw_cart), server tự kiểm tra lại giá và tồn kho.
 (function () {
   const API = window.NW_API_BASE || "http://localhost:8090/api";
   const CART_KEY = "nw_cart";
@@ -37,7 +33,7 @@
     el.classList.toggle("hide", !text);
   }
 
-  // 1. Xem thông tin xác nhận đặt hàng (kiểm tra tồn kho)
+  // xem đơn hàng + kiểm tra tồn kho
   async function loadPreview() {
     if (!readCart().length) { $("lines").innerHTML = '<p class="text-muted">Giỏ hàng trống. <a href="Index.html">Tiếp tục mua sắm</a></p>'; $("btnOrder").disabled = true; return; }
     preview = await api("/orders/preview", { method: "POST", body: JSON.stringify({ items: items() }) });
@@ -62,7 +58,7 @@
     } catch (e) { if (e.auth) msg(e.message, false); }
   }
 
-  // 2. Validate thông tin giao hàng
+  // kiểm tra thông tin giao hàng
   function validate() {
     const name = $("name").value.trim(), phone = $("phone").value.trim(), address = $("address").value.trim();
     if (!name) return "Vui lòng nhập họ tên";
@@ -72,7 +68,7 @@
   }
   const method = () => document.querySelector('input[name="pm"]:checked').value;
 
-  // 3. Xác nhận đặt hàng
+  // bấm xác nhận đặt hàng
   async function placeOrder() {
     msg("");
     const err = validate();
@@ -87,7 +83,7 @@
     } catch (e) { msg(e.message, false); $("btnOrder").disabled = false; if (!e.auth) loadPreview().catch(() => {}); }
   }
 
-  // 4. Kết quả đặt hàng + xử lý thanh toán
+  // hiện kết quả, nếu chuyển khoản thì cho bấm thanh toán
   function renderResult(o) {
     show("step-result");
     const needPay = o.paymentMethod === "BANKING" && !o.paid;

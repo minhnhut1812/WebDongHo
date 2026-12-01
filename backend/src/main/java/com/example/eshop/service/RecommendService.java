@@ -6,10 +6,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -20,45 +19,60 @@ public class RecommendService {
 
     @Transactional(readOnly = true)
     public List<Recommendation> recommend(List<Long> viewed, List<String> keywords, int limit) {
+        if (viewed == null) viewed = new ArrayList<>();
+        if (keywords == null) keywords = new ArrayList<>();
         List<Product> all = productRepository.findAllWithCategory();
-        Set<Long> seen = viewed == null ? Set.of() : new HashSet<>(viewed);
 
-        // đếm số lần xem theo danh mục và tính giá trung bình
-        Map<Long, Integer> catWeight = new HashMap<>();
-        BigDecimal sum = BigDecimal.ZERO;
-        int n = 0;
-        if (viewed != null) {
-            Map<Long, Product> byId = all.stream().collect(Collectors.toMap(Product::getId, p -> p));
-            for (Long id : viewed) {
-                Product p = byId.get(id);
-                if (p == null) continue;
-                catWeight.merge(p.getCategory().getId(), 1, Integer::sum);
-                sum = sum.add(p.getPrice());
-                n++;
-            }
-        }
-        BigDecimal avg = n > 0 ? sum.divide(BigDecimal.valueOf(n), 2, RoundingMode.HALF_UP) : null;
-        List<String> kws = keywords == null ? List.of()
-                : keywords.stream().map(k -> k.trim().toLowerCase()).filter(k -> k.length() >= 2).toList();
-
-        List<Recommendation> scored = new ArrayList<>();
+        // danh mục của các sản phẩm đã xem và giá trung bình
+        List<Long> viewedCategories = new ArrayList<>();
+        double sum = 0;
         for (Product p : all) {
-            if (seen.contains(p.getId()) || p.getQuantity() == null || p.getQuantity() <= 0) continue;
-            double s = 0;
-            String reason = "Đang được quan tâm";
-            Integer w = catWeight.get(p.getCategory().getId());
-            if (w != null) { s += 3.0 * w; reason = "Vì bạn đã xem " + p.getCategory().getName(); }
-            String text = (p.getName() + " " + (p.getDescription() == null ? "" : p.getDescription())).toLowerCase();
-            for (String k : kws) if (text.contains(k)) { s += 2; reason = "Khớp từ khóa \"" + k + "\""; }
-            if (avg != null && avg.signum() > 0) {
-                double ratio = p.getPrice().doubleValue() / avg.doubleValue();
-                if (ratio >= 0.6 && ratio <= 1.5) s += 1.5;
+            if (viewed.contains(p.getId())) {
+                viewedCategories.add(p.getCategory().getId());
+                sum += p.getPrice().doubleValue();
             }
-            scored.add(new Recommendation(p, s, reason));
         }
-        // điểm cao xếp trước, bằng điểm thì lấy sản phẩm mới hơn
-        scored.sort(Comparator.comparingDouble(Recommendation::score).reversed()
-                .thenComparing(r -> r.product().getId(), Comparator.reverseOrder()));
-        return scored.stream().limit(limit).toList();
+        double avg = viewedCategories.isEmpty() ? 0 : sum / viewedCategories.size();
+
+        List<Recommendation> result = new ArrayList<>();
+        for (Product p : all) {
+            // bỏ sản phẩm đã xem và sản phẩm hết hàng
+            if (viewed.contains(p.getId()) || p.getQuantity() <= 0) continue;
+
+            double score = 0;
+            String reason = "Đang được quan tâm";
+
+            // cùng danh mục với sản phẩm đã xem
+            int times = Collections.frequency(viewedCategories, p.getCategory().getId());
+            if (times > 0) {
+                score += 3 * times;
+                reason = "Vì bạn đã xem " + p.getCategory().getName();
+            }
+
+            // tên hoặc mô tả có chứa từ khóa đã tìm
+            String text = p.getName().toLowerCase();
+            if (p.getDescription() != null) text += " " + p.getDescription().toLowerCase();
+            for (String kw : keywords) {
+                String k = kw.trim().toLowerCase();
+                if (k.length() >= 2 && text.contains(k)) {
+                    score += 2;
+                    reason = "Khớp từ khóa \"" + k + "\"";
+                }
+            }
+
+            // giá gần với giá trung bình đã xem
+            double price = p.getPrice().doubleValue();
+            if (avg > 0 && price >= avg * 0.6 && price <= avg * 1.5) score += 1.5;
+
+            result.add(new Recommendation(p, score, reason));
+        }
+
+        // điểm cao xếp trước, bằng điểm thì sản phẩm mới hơn xếp trước
+        result.sort((a, b) -> {
+            if (a.score() != b.score()) return Double.compare(b.score(), a.score());
+            return Long.compare(b.product().getId(), a.product().getId());
+        });
+        if (result.size() > limit) return result.subList(0, limit);
+        return result;
     }
 }

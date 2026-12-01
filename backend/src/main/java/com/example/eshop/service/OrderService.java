@@ -117,6 +117,26 @@ public class OrderService {
         return o;
     }
 
+    /** Một dòng khi xem xác nhận đơn: product = null nếu sản phẩm không còn tồn tại. */
+    public record StockLine(Long productId, Product product, int quantity) {
+        public boolean enough() { return product != null && product.getQuantity() >= quantity; }
+    }
+
+    /** Kiểm tra tồn kho cho từng dòng {productId, quantity}. */
+    @Transactional(readOnly = true)
+    public List<StockLine> checkStock(Map<Long, Integer> lines) {
+        return lines.entrySet().stream()
+                .map(e -> new StockLine(e.getKey(), productRepository.findById(e.getKey()).orElse(null), e.getValue()))
+                .toList();
+    }
+
+    /** Lấy đơn của chính khách đang đăng nhập. */
+    @Transactional(readOnly = true)
+    public Order findMyOrder(Long id, String username) {
+        return orderRepository.findByIdAndUsernameWithDetails(id, username)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy đơn hàng #" + id));
+    }
+
     public Order findById(Long id) {
         return orderRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy đơn hàng #" + id));

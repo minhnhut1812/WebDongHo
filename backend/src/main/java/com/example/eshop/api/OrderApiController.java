@@ -2,11 +2,8 @@ package com.example.eshop.api;
 
 import com.example.eshop.dto.CheckoutForm;
 import com.example.eshop.entity.*;
-import com.example.eshop.exception.NotFoundException;
-import com.example.eshop.repository.OrderRepository;
-import com.example.eshop.repository.ProductRepository;
-import com.example.eshop.repository.UserRepository;
 import com.example.eshop.service.OrderService;
+import com.example.eshop.service.UserService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.RequiredArgsConstructor;
@@ -30,9 +27,7 @@ import java.util.*;
 @RequiredArgsConstructor
 public class OrderApiController {
     private final OrderService orderService;
-    private final OrderRepository orderRepository;
-    private final ProductRepository productRepository;
-    private final UserRepository userRepository;
+    private final UserService userService;
 
     public record LineRequest(@NotNull Long productId, @NotNull @Min(1) Integer quantity) {}
     public record PreviewRequest(@NotEmpty List<@Valid LineRequest> items) {}
@@ -55,7 +50,7 @@ public class OrderApiController {
 
     @GetMapping("/checkout-info")
     public CheckoutInfoDto checkoutInfo(Principal principal) {
-        User u = userRepository.findByUsername(principal.getName()).orElseThrow();
+        User u = userService.findByUsername(principal.getName());
         return new CheckoutInfoDto(u.getFullName(), u.getPhone(), u.getAddress());
     }
 
@@ -64,20 +59,18 @@ public class OrderApiController {
         List<LineDto> lines = new ArrayList<>();
         BigDecimal total = BigDecimal.ZERO;
         boolean ok = true;
-        for (Map.Entry<Long, Integer> e : merge(req.items()).entrySet()) {
-            Optional<Product> op = productRepository.findById(e.getKey());
-            if (op.isEmpty()) {
-                lines.add(new LineDto(e.getKey(), "Sản phẩm không tồn tại", null, BigDecimal.ZERO, e.getValue(),
+        for (OrderService.StockLine l : orderService.checkStock(merge(req.items()))) {
+            if (l.product() == null) {
+                lines.add(new LineDto(l.productId(), "Sản phẩm không tồn tại", null, BigDecimal.ZERO, l.quantity(),
                         BigDecimal.ZERO, 0, false, "Sản phẩm không còn tồn tại"));
                 ok = false;
                 continue;
             }
-            Product p = op.get();
-            boolean lineOk = p.getQuantity() >= e.getValue();
-            BigDecimal sub = p.getPrice().multiply(BigDecimal.valueOf(e.getValue()));
-            lines.add(new LineDto(p.getId(), p.getName(), p.getImageUrl(), p.getPrice(), e.getValue(), sub,
-                    p.getQuantity(), lineOk, lineOk ? null : "Chỉ còn " + p.getQuantity() + " sản phẩm"));
-            if (lineOk) total = total.add(sub); else ok = false;
+            Product p = l.product();
+            BigDecimal sub = p.getPrice().multiply(BigDecimal.valueOf(l.quantity()));
+            lines.add(new LineDto(p.getId(), p.getName(), p.getImageUrl(), p.getPrice(), l.quantity(), sub,
+                    p.getQuantity(), l.enough(), l.enough() ? null : "Chỉ còn " + p.getQuantity() + " sản phẩm"));
+            if (l.enough()) total = total.add(sub); else ok = false;
         }
         return new PreviewDto(lines, total, ok);
     }
@@ -102,9 +95,7 @@ public class OrderApiController {
 
     @GetMapping("/{id}")
     public OrderDto get(@PathVariable Long id, Principal principal) {
-        Order o = orderRepository.findByIdAndUsernameWithDetails(id, principal.getName())
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy đơn hàng #" + id));
-        return toDto(o);
+        return toDto(orderService.findMyOrder(id, principal.getName()));
     }
 
     /** Gộp các dòng trùng sản phẩm. */

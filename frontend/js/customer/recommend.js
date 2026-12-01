@@ -2,7 +2,10 @@
   const API = window.NW_API_BASE || "http://localhost:8090/api";
   const $ = (id) => document.getElementById(id);
   const vnd = (n) => Number(n || 0).toLocaleString("vi-VN") + " ₫";
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function esc(s) {
+    if (s == null) return "";
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
   async function load() {
     const t = NWTrack.get();
     const q = new URLSearchParams({ limit: 8 });

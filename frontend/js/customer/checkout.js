@@ -4,16 +4,20 @@
   const CART_KEY = "nw_cart";
   const $ = (id) => document.getElementById(id);
   const vnd = (n) => Number(n || 0).toLocaleString("vi-VN") + " ₫";
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function esc(s) {
+    if (s == null) return "";
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
 
   const token = () => sessionStorage.getItem("ACCESS_TOKEN") || localStorage.getItem("ACCESS_TOKEN") || "";
-  const readCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; } };
+  function readCart() {
+    const text = localStorage.getItem(CART_KEY);
+    return text ? JSON.parse(text) : [];
+  }
 
   async function api(path, opts = {}) {
-    const res = await fetch(API + path, {
-      ...opts,
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token(), ...(opts.headers || {}) },
-    });
+    opts.headers = { "Content-Type": "application/json", Authorization: "Bearer " + token() };
+    const res = await fetch(API + path, opts);
     const data = await res.json().catch(() => ({}));
     if (res.status === 401 || res.status === 403) { const e = new Error("Vui lòng đăng nhập tài khoản khách hàng để đặt hàng"); e.auth = true; throw e; }
     if (!res.ok) throw new Error(data.error || "Có lỗi xảy ra (" + res.status + ")");

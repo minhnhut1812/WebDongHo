@@ -15,6 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 
 @Service
 @RequiredArgsConstructor
@@ -68,6 +70,51 @@ public class OrderService {
 
         order.setTotalAmount(total);
         return orderRepository.save(order);
+    }
+
+    /** Đặt hàng từ danh sách {productId, quantity} do client gửi (giá luôn lấy từ DB). */
+    @Transactional
+    public Order placeOrderFromLines(CheckoutForm form, Map<Long, Integer> lines, String username) {
+        if (lines == null || lines.isEmpty()) throw new IllegalStateException("Giỏ hàng đang trống");
+        Order order = new Order();
+        order.setCustomerName(form.getCustomerName());
+        order.setPhone(form.getPhone());
+        order.setAddress(form.getAddress());
+        order.setNote(form.getNote());
+        order.setPaymentMethod(form.getPaymentMethod());
+        order.setStatus(OrderStatus.NEW);
+        order.setUser(userRepository.findByUsername(username).orElse(null));
+
+        BigDecimal total = BigDecimal.ZERO;
+        for (Map.Entry<Long, Integer> e : lines.entrySet()) {
+            int qty = e.getValue() == null ? 0 : e.getValue();
+            if (qty < 1) throw new IllegalStateException("Số lượng không hợp lệ");
+            Product p = productRepository.findById(e.getKey())
+                    .orElseThrow(() -> new IllegalStateException("Sản phẩm không tồn tại"));
+            if (p.getQuantity() < qty) {
+                throw new IllegalStateException("\"" + p.getName() + "\" chỉ còn " + p.getQuantity() + " sản phẩm");
+            }
+            p.setQuantity(p.getQuantity() - qty);
+            OrderDetail d = new OrderDetail();
+            d.setProduct(p);
+            d.setQuantity(qty);
+            d.setUnitPrice(p.getPrice());
+            order.addDetail(d);
+            total = total.add(d.getSubtotal());
+        }
+        order.setTotalAmount(total);
+        return orderRepository.save(order);
+    }
+
+    /** Thanh toán đơn của chính khách (mô phỏng cổng thanh toán). */
+    @Transactional
+    public Order payOrder(Long id, String username) {
+        Order o = orderRepository.findByIdAndUsernameWithDetails(id, username)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy đơn hàng #" + id));
+        if (o.getStatus() == OrderStatus.CANCELLED) throw new IllegalStateException("Đơn hàng đã bị hủy");
+        if (o.getStatus() != OrderStatus.NEW) throw new IllegalStateException("Đơn hàng đã được thanh toán");
+        o.setStatus(OrderStatus.PAID);
+        return o;
     }
 
     public Order findById(Long id) {

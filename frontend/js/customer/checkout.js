@@ -24,7 +24,12 @@
     return data;
   }
 
-  const items = () => readCart().map((c) => ({ productId: c.productId, quantity: c.quantity }));
+  // items gửi lên dạng { maSanPham: soLuong }
+  function items() {
+    const result = {};
+    readCart().forEach((c) => { result[c.productId] = (result[c.productId] || 0) + c.quantity; });
+    return result;
+  }
   let preview = null;
 
   function show(step) {
@@ -79,9 +84,11 @@
     if (err) return msg(err, false);
     $("btnOrder").disabled = true;
     try {
-      const order = await api("/orders", { method: "POST", body: JSON.stringify({
-        items: items(), customerName: $("name").value.trim(), phone: $("phone").value.trim(),
-        address: $("address").value.trim(), note: $("note").value.trim(), paymentMethod: method() }) });
+      const receipt = await api("/orders", { method: "POST", body: JSON.stringify({
+        shipping: { customerName: $("name").value.trim(), phone: $("phone").value.trim(),
+          address: $("address").value.trim(), note: $("note").value.trim(), paymentMethod: method() },
+        items: items() }) });
+      const order = await api("/orders/" + receipt.id);
       localStorage.removeItem(CART_KEY);
       renderResult(order);
     } catch (e) { msg(e.message, false); $("btnOrder").disabled = false; if (!e.auth) loadPreview().catch(() => {}); }

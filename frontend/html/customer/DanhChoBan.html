@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dành cho bạn - NghiepWatch</title>
+  <link rel="stylesheet" href="../../bootstrap/css/bootstrap.min.css">
+  <style>
+    body{background:#f5f6fa}
+    .rec-card{background:#fff;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.08);height:100%;padding:14px;display:flex;flex-direction:column}
+    .rec-card img{width:100%;height:170px;object-fit:contain}
+    .rec-reason{font-size:.78rem;color:#0d6efd}
+    .rec-price{color:#c0392b;font-weight:700}
+  </style>
+</head>
+<body>
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Dành cho bạn</h3>
+    <button id="btnClear" class="btn btn-sm btn-outline-secondary">Xóa lịch sử theo dõi</button>
+  </div>
+  <p id="hint" class="text-muted"></p>
+  <div id="list" class="row g-3"></div>
+</div>
+<script src="../../js/tracking.js"></script>
+<script>
+(function () {
+  const API = window.NW_API_BASE || "http://localhost:8090/api";
+  const $ = (id) => document.getElementById(id);
+  const vnd = (n) => Number(n || 0).toLocaleString("vi-VN") + " ₫";
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  async function load() {
+    const t = NWTrack.get();
+    const q = new URLSearchParams({ limit: 8 });
+    t.views.slice(0, 15).forEach((v) => q.append("viewed", v));
+    t.searches.slice(0, 5).forEach((k) => q.append("keywords", k));
+    $("hint").textContent = t.views.length || t.searches.length
+      ? "Gợi ý dựa trên " + t.views.length + " sản phẩm bạn đã xem và " + t.searches.length + " từ khóa đã tìm."
+      : "Bạn chưa xem sản phẩm nào – đây là các sản phẩm nổi bật.";
+    try {
+      const res = await fetch(API + "/recommend?" + q);
+      if (!res.ok) throw new Error();
+      const items = await res.json();
+      $("list").innerHTML = items.length ? items.map((p) => `
+        <div class="col-6 col-md-3"><div class="rec-card">
+          <img src="${esc(p.imageUrl || "")}" alt="">
+          <div class="rec-reason mt-2">${esc(p.reason)}</div>
+          <b>${esc(p.name)}</b>
+          <div class="rec-price mt-auto">${vnd(p.price)}</div>
+        </div></div>`).join("") : '<p class="text-muted">Chưa có sản phẩm để gợi ý.</p>';
+    } catch (e) { $("list").innerHTML = '<p class="text-danger">Không tải được gợi ý. Hãy kiểm tra backend.</p>'; }
+  }
+  $("btnClear").onclick = () => { NWTrack.clear(); load(); };
+  load();
+})();
+</script>
+</body>
+</html>

@@ -111,6 +111,7 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
             .anonymous(a -> a.authorities("ROLE_GUEST"))
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/frontend/**", "/index.html", "/admin.html").permitAll()
                 .requestMatchers("/css/**", "/js/**", "/images/**", "/img/**", "/favicon.ico", "/error", "/403").permitAll()
                 .requestMatchers("/", "/products", "/products/**", "/login", "/logout").permitAll()
                 .requestMatchers("/register").hasRole("GUEST")

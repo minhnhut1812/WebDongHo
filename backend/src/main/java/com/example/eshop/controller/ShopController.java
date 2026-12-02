@@ -13,7 +13,12 @@ public class ShopController {
     private final ProductService productService;
     private final CategoryService categoryService;
 
-    @GetMapping({"/", "/products"})
+    @GetMapping("/")
+    public String home() {
+        return "redirect:/frontend/html/customer/index.html";
+    }
+
+    @GetMapping("/products")
     public String index(@RequestParam(required = false) String keyword,
                         @RequestParam(required = false) Long categoryId,
                         @RequestParam(defaultValue = "0") int page,

@@ -4,6 +4,10 @@ node_modules/
 # IDE / Editors
 .idea/
 .vscode/
+.settings/
+.project
+.classpath
+.factorypath
 *.iml
 
 # Build / Output

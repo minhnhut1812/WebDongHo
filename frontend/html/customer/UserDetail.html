@@ -1047,8 +1047,8 @@
         (() => {
             const apiBase = (() => {
                 if (window.NW_API_BASE) return `${window.NW_API_BASE.replace(/\/$/, "")}/customer`;
-                const base = new URL("/api/customer", location.protocol === "file:" ? "http://localhost:8090" : location.href);
-                base.port = "8090";
+                const base = new URL("/api/customer", location.protocol === "file:" ? "http://localhost:8086" : location.href);
+                base.port = "8086";
                 return base.toString();
             })();
             const token = sessionStorage.getItem("nghiepwatch_customer_token")

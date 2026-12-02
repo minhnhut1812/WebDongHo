@@ -1,7 +1,7 @@
 // Tập hợp các hàm dùng chung để gọi backend, lưu token và đọc/ghi giỏ hàng.
 const CustomerApi = (() => {
-  const base = new URL("/api/", location.protocol === "file:" ? "http://localhost:8090" : location.href);
-  base.port = "8090";
+  const base = new URL("/api/", location.protocol === "file:" ? "http://localhost:8086" : location.href);
+  base.port = "8086";
   const tokenKey = "nghiepwatch_customer_token";
   const compatTokenKey = "ACCESS_TOKEN";
   const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });

@@ -1,5 +1,5 @@
 (function () {
-  const API = window.NW_API_BASE || "http://localhost:8090/api";
+  const API = window.NW_API_BASE || "http://localhost:8086/api";
   const $ = (id) => document.getElementById(id);
   const vnd = (n) => Number(n || 0).toLocaleString("vi-VN") + " ₫";
   function esc(s) {

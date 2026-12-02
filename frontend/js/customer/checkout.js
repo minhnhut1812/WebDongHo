@@ -1,6 +1,6 @@
 // Trang thanh toán. Giỏ hàng lưu trong localStorage (key nw_cart), server tự kiểm tra lại giá và tồn kho.
 (function () {
-  const API = window.NW_API_BASE || "http://localhost:8090/api";
+  const API = window.NW_API_BASE || "http://localhost:8086/api";
   const CART_KEY = "nw_cart";
   const BAO_CART_KEY = "nghiepwatch_customer_cart";
   const $ = (id) => document.getElementById(id);

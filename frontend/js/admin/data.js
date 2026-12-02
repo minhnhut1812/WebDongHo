@@ -203,103 +203,153 @@ const AdminDB = (function () {
     return getProducts().find(p => p.id === id);
   }
 
-  function addProduct(product) {
-    const db = getDB();
-    if (!product.id) {
-      product.id = "dh_" + Date.now();
-    }
-    if (!product.sku) {
-      product.sku = "DH-" + Math.floor(1000 + Math.random() * 9000);
-    }
-    product.sold = product.sold || 0;
-    product.stock = Number(product.stock) || 0;
-    product.status = product.stock <= 0 ? "out_of_stock" : (product.stock <= 5 ? "low_stock" : "in_stock");
-    product.createdAt = new Date().toISOString().split("T")[0];
-
-    db.products.unshift(product);
-    saveDB(db);
-
-    // Gửi lưu trực tiếp vào CSDL Spring Boot MariaDB
-    if (window.AdminApi && window.AdminApi.isOnline()) {
-      const catId = Number(product.categoryId || product.category_id) || getCategoryIdByBrand(product.brand, product.typeName) || 1;
-      const reqBody = {
-        name: product.name,
-        description: product.describe || product.description || product.name,
-        price: Number(product.price) || 0,
-        quantity: Number(product.stock !== undefined ? product.stock : product.quantity) || 0,
-        imageUrl: product.image || product.imageUrl || "../../img/dh1.png",
-        categoryId: catId
-      };
-      window.AdminApi.createProduct(reqBody)
-        .then(saved => {
-          console.log("✅ Đã lưu sản phẩm mới vào CSDL MariaDB:", saved);
-          if (saved && saved.id) {
-            product.backendId = saved.id;
-            saveDB(db);
-          }
-        })
-        .catch(err => console.error("❌ Lỗi khi lưu sản phẩm vào CSDL:", err.message));
-    }
-    return product;
+  function mapBackendProduct(saved, fallback = {}) {
+    const catId = saved.categoryId || fallback.categoryId || 1;
+    const catObj = getCategoryById(catId);
+    const catName = saved.categoryName || (catObj ? catObj.name : fallback.categoryName || "Đồng hồ nam");
+    const priceNum = Number(saved.price !== undefined ? saved.price : fallback.price) || 0;
+    const qty = Number(saved.quantity !== undefined ? saved.quantity : fallback.stock) || 0;
+    return {
+      id: "dh" + saved.id,
+      backendId: saved.id,
+      sku: saved.sku || ("DH-" + String(saved.id).padStart(4, "0")),
+      name: saved.name,
+      categoryId: catId,
+      category_id: catId,
+      categoryName: catName,
+      brand: extractBrandFromName(saved.name),
+      type: getCategoryTypeCode(catName),
+      typeName: catName,
+      segment: priceNum >= 10000000 ? "caocap" : (priceNum >= 3000000 ? "tamtrung" : "phothong"),
+      segmentName: priceNum >= 10000000 ? "Cao cấp" : (priceNum >= 3000000 ? "Tầm trung" : "Phổ thông"),
+      price: priceNum,
+      priceFormatted: formatVND(priceNum),
+      stock: qty,
+      quantity: qty,
+      sold: fallback.sold || 0,
+      image: (saved.imageUrl && saved.imageUrl.trim()) ? saved.imageUrl : "../../img/dh1.png",
+      imageUrl: (saved.imageUrl && saved.imageUrl.trim()) ? saved.imageUrl : "../../img/dh1.png",
+      status: qty <= 0 ? "out_of_stock" : (qty <= 5 ? "low_stock" : "in_stock"),
+      describe: saved.description || "",
+      description: saved.description || "",
+      createdAt: saved.createdAt ? String(saved.createdAt).substring(0, 10) : new Date().toISOString().split("T")[0]
+    };
   }
 
-  function updateProduct(id, updatedFields) {
-    const db = getDB();
-    const index = db.products.findIndex(p => p.id === id);
-    if (index === -1) return null;
+  async function addProduct(product) {
+    const catId = Number(product.categoryId || product.category_id) || getCategoryIdByBrand(product.brand, product.typeName) || 1;
+    const reqBody = {
+      name: (product.name || "").trim(),
+      description: (product.describe || product.description || product.name || "").trim(),
+      price: Number(product.price) || 0,
+      quantity: Number(product.stock !== undefined ? product.stock : product.quantity) || 0,
+      imageUrl: (product.image || product.imageUrl || "../../img/dh1.png").trim(),
+      categoryId: catId
+    };
 
-    if (updatedFields.stock !== undefined) {
-      updatedFields.stock = Number(updatedFields.stock);
-      updatedFields.status = updatedFields.stock <= 0 ? "out_of_stock" : (updatedFields.stock <= 5 ? "low_stock" : "in_stock");
-    }
-
-    db.products[index] = { ...db.products[index], ...updatedFields };
-    saveDB(db);
-
-    // Gửi cập nhật trực tiếp vào CSDL Spring Boot MariaDB
-    if (window.AdminApi && window.AdminApi.isOnline()) {
-      const prod = db.products[index];
-      const beId = prod.backendId || extractNumericId(id);
-
-      if (beId) {
-        if (Object.keys(updatedFields).length === 1 && updatedFields.stock !== undefined) {
-          window.AdminApi.updateStock(beId, null, Number(updatedFields.stock))
-            .then(res => console.log("✅ Đã cập nhật tồn kho vào CSDL MariaDB:", res))
-            .catch(err => console.error("❌ Lỗi cập nhật tồn kho:", err.message));
-        } else {
-          const catId = Number(prod.categoryId || prod.category_id) || getCategoryIdByBrand(prod.brand, prod.typeName) || 1;
-          const reqBody = {
-            name: prod.name,
-            description: prod.describe || prod.description || prod.name,
-            price: Number(prod.price) || 0,
-            quantity: Number(prod.stock !== undefined ? prod.stock : prod.quantity) || 0,
-            imageUrl: prod.image || prod.imageUrl || "../../img/dh1.png",
-            categoryId: catId
-          };
-          window.AdminApi.updateProduct(beId, reqBody)
-            .then(res => console.log("✅ Đã cập nhật sản phẩm vào CSDL MariaDB:", res))
-            .catch(err => console.error("❌ Lỗi cập nhật sản phẩm:", err.message));
+    if (window.AdminApi) {
+      try {
+        const saved = await window.AdminApi.createProduct(reqBody);
+        if (saved && saved.id !== undefined) {
+          const mapped = mapBackendProduct(saved, product);
+          const db = getDB();
+          db.products = (db.products || []).filter(p => p.id !== mapped.id && Number(p.backendId) !== Number(saved.id));
+          db.products.unshift(mapped);
+          saveDB(db);
+          return { ok: true, savedToDb: true, data: mapped };
         }
+      } catch (err) {
+        if (err && err.status) throw err;
+        console.warn("⚠️ Backend chưa chạy, tạm lưu sản phẩm vào LocalStorage:", err.message || err);
       }
     }
-    return db.products[index];
+
+    const db = getDB();
+    if (!product.id) product.id = "dh_" + Date.now();
+    if (!product.sku) product.sku = "DH-" + Math.floor(1000 + Math.random() * 9000);
+    product.sold = product.sold || 0;
+    product.stock = reqBody.quantity;
+    product.status = product.stock <= 0 ? "out_of_stock" : (product.stock <= 5 ? "low_stock" : "in_stock");
+    product.createdAt = new Date().toISOString().split("T")[0];
+    db.products.unshift(product);
+    saveDB(db);
+    return { ok: true, savedToDb: false, data: product };
   }
 
-  function deleteProduct(id) {
+  async function updateProduct(id, updatedFields) {
+    const db = getDB();
+    const index = db.products.findIndex(p => p.id === id);
+    if (index === -1) return { ok: false, savedToDb: false, data: null };
+
+    const existing = db.products[index];
+    const merged = { ...existing, ...updatedFields };
+    if (updatedFields.stock !== undefined) {
+      merged.stock = Number(updatedFields.stock);
+      merged.quantity = merged.stock;
+      merged.status = merged.stock <= 0 ? "out_of_stock" : (merged.stock <= 5 ? "low_stock" : "in_stock");
+    }
+
+    const beId = existing.backendId || extractNumericId(id);
+
+    if (window.AdminApi && beId) {
+      try {
+        let saved;
+        if (Object.keys(updatedFields).length === 1 && updatedFields.stock !== undefined) {
+          saved = await window.AdminApi.updateStock(beId, null, Number(updatedFields.stock));
+        } else {
+          const catId = Number(merged.categoryId || merged.category_id) || getCategoryIdByBrand(merged.brand, merged.typeName) || 1;
+          const reqBody = {
+            name: (merged.name || "").trim(),
+            description: (merged.describe || merged.description || merged.name || "").trim(),
+            price: Number(merged.price) || 0,
+            quantity: Number(merged.stock !== undefined ? merged.stock : merged.quantity) || 0,
+            imageUrl: (merged.image || merged.imageUrl || "../../img/dh1.png").trim(),
+            categoryId: catId
+          };
+          saved = await window.AdminApi.updateProduct(beId, reqBody);
+        }
+
+        if (saved && saved.id !== undefined) {
+          const mapped = mapBackendProduct(saved, merged);
+          const freshDb = getDB();
+          const idx = freshDb.products.findIndex(p => p.id === id || Number(p.backendId) === Number(saved.id));
+          if (idx !== -1) freshDb.products[idx] = mapped;
+          else freshDb.products.unshift(mapped);
+          saveDB(freshDb);
+          return { ok: true, savedToDb: true, data: mapped };
+        }
+      } catch (err) {
+        if (err && err.status) throw err;
+        console.warn("⚠️ Backend chưa chạy, tạm cập nhật sản phẩm trên LocalStorage:", err.message || err);
+      }
+    }
+
+    db.products[index] = merged;
+    saveDB(db);
+    return { ok: true, savedToDb: false, data: merged };
+  }
+
+  async function deleteProduct(id) {
     const db = getDB();
     const prod = db.products.find(p => p.id === id);
     const beId = prod ? (prod.backendId || extractNumericId(id)) : extractNumericId(id);
 
+    if (window.AdminApi && beId) {
+      try {
+        await window.AdminApi.deleteProduct(beId);
+        const freshDb = getDB();
+        freshDb.products = (freshDb.products || []).filter(p => p.id !== id && Number(p.backendId) !== Number(beId));
+        saveDB(freshDb);
+        return { ok: true, savedToDb: true };
+      } catch (err) {
+        if (err && err.status) throw err;
+        console.warn("⚠️ Backend chưa chạy, tạm xóa sản phẩm trên LocalStorage:", err.message || err);
+      }
+    }
+
     db.products = db.products.filter(p => p.id !== id);
     saveDB(db);
-
-    // Gửi xóa trực tiếp khỏi CSDL MariaDB
-    if (window.AdminApi && window.AdminApi.isOnline() && beId) {
-      window.AdminApi.deleteProduct(beId)
-        .then(() => console.log("✅ Đã xóa sản phẩm khỏi CSDL MariaDB (ID: " + beId + ")"))
-        .catch(err => console.error("❌ Lỗi khi xóa sản phẩm trong CSDL:", err.message));
-    }
-    return true;
+    return { ok: true, savedToDb: false };
   }
 
   // Bảng tra chuẩn 5 trạng thái đơn hàng (Khớp 1:1 giữa Backend & Frontend)
@@ -445,50 +495,156 @@ const AdminDB = (function () {
     return getCustomers().find(c => c.id === id);
   }
 
-  function addCustomer(customer) {
+  function mapBackendCustomer(c) {
+    return {
+      id: "CUST-" + c.id,
+      backendId: c.id,
+      name: c.fullName || c.username,
+      fullname: c.fullName || c.username,
+      username: c.username,
+      phone: c.phone || "",
+      email: c.email || "",
+      address: c.address || "",
+      totalOrders: c.orderCount || 0,
+      totalSpent: Number(c.totalSpent) || 0,
+      totalSpentFormatted: formatVND(c.totalSpent),
+      status: c.enabled ? "active" : "locked",
+      registeredDate: c.createdAt ? String(c.createdAt).substring(0, 10) : new Date().toISOString().split("T")[0]
+    };
+  }
+
+  async function addCustomer(customer) {
+    const req = {
+      username: (customer.username || "").trim(),
+      password: (customer.password || "123456").trim(),
+      fullName: (customer.fullname || customer.fullName || customer.name || "").trim(),
+      email: (customer.email || "").trim(),
+      phone: (customer.phone || "").trim(),
+      address: (customer.address || "").trim(),
+      enabled: (customer.status || "active") === "active"
+    };
+
+    if (window.AdminApi) {
+      try {
+        const saved = await window.AdminApi.createCustomer(req);
+        if (saved && saved.id !== undefined) {
+          const mapped = mapBackendCustomer(saved);
+          const db = getDB();
+          db.customers = (db.customers || []).filter(c => c.id !== mapped.id && Number(c.backendId) !== Number(saved.id));
+          db.customers.unshift(mapped);
+          saveDB(db);
+          return { ok: true, savedToDb: true, data: mapped };
+        }
+      } catch (err) {
+        if (err && err.status) throw err;
+        console.warn("⚠️ Backend chưa chạy, tạm lưu khách hàng vào LocalStorage:", err.message || err);
+      }
+    }
+
     const db = getDB();
     if (!customer.id) {
-      customer.id = "KH" + String(db.customers.length + 1).padStart(3, '0');
+      customer.id = "CUST-" + Date.now();
     }
     customer.password = customer.password || "123456";
     customer.totalSpent = Number(customer.totalSpent) || 0;
     customer.totalOrders = Number(customer.totalOrders) || 0;
     customer.status = customer.status || "active";
     customer.registeredDate = customer.registeredDate || new Date().toISOString().split("T")[0];
-
     db.customers.unshift(customer);
     saveDB(db);
-    return customer;
+    return { ok: true, savedToDb: false, data: customer };
   }
 
-  function updateCustomer(id, updatedFields) {
+  async function updateCustomer(id, updatedFields) {
     const db = getDB();
     const index = db.customers.findIndex(c => c.id === id);
-    if (index === -1) return null;
+    if (index === -1) return { ok: false, savedToDb: false, data: null };
 
-    db.customers[index] = { ...db.customers[index], ...updatedFields };
+    const existing = db.customers[index];
+    const merged = { ...existing, ...updatedFields };
+    const beId = existing.backendId || extractNumericId(id);
+
+    if (window.AdminApi && beId) {
+      try {
+        const req = {
+          username: (merged.username || existing.username || "").trim(),
+          password: updatedFields.password ? String(updatedFields.password).trim() : null,
+          fullName: (merged.fullname || merged.fullName || merged.name || "").trim(),
+          email: (merged.email || "").trim(),
+          phone: (merged.phone || "").trim(),
+          address: (merged.address || "").trim(),
+          enabled: (merged.status || "active") === "active"
+        };
+        const saved = await window.AdminApi.updateCustomer(beId, req);
+        if (saved && saved.id !== undefined) {
+          const mapped = mapBackendCustomer(saved);
+          const freshDb = getDB();
+          const idx = freshDb.customers.findIndex(c => c.id === id || Number(c.backendId) === Number(saved.id));
+          if (idx !== -1) freshDb.customers[idx] = mapped;
+          else freshDb.customers.unshift(mapped);
+          saveDB(freshDb);
+          return { ok: true, savedToDb: true, data: mapped };
+        }
+      } catch (err) {
+        if (err && err.status) throw err;
+        console.warn("⚠️ Backend chưa chạy, tạm cập nhật khách hàng trên LocalStorage:", err.message || err);
+      }
+    }
+
+    db.customers[index] = merged;
     saveDB(db);
-    return db.customers[index];
+    return { ok: true, savedToDb: false, data: merged };
   }
 
-  function toggleCustomerStatus(id) {
+  async function toggleCustomerStatus(id) {
     const db = getDB();
     const customer = db.customers.find(c => c.id === id);
-    if (!customer) return null;
+    if (!customer) return { ok: false, savedToDb: false, data: null };
+
+    const beId = customer.backendId || extractNumericId(id);
+    if (window.AdminApi && beId) {
+      try {
+        const saved = await window.AdminApi.toggleCustomerStatus(beId);
+        if (saved && saved.id !== undefined) {
+          const mapped = mapBackendCustomer(saved);
+          const freshDb = getDB();
+          const idx = freshDb.customers.findIndex(c => c.id === id || Number(c.backendId) === Number(saved.id));
+          if (idx !== -1) freshDb.customers[idx] = mapped;
+          saveDB(freshDb);
+          return { ok: true, savedToDb: true, data: mapped };
+        }
+      } catch (err) {
+        if (err && err.status) throw err;
+        console.warn("⚠️ Backend chưa chạy, tạm khóa/mở khách hàng trên LocalStorage:", err.message || err);
+      }
+    }
 
     customer.status = customer.status === "active" ? "locked" : "active";
     saveDB(db);
+    return { ok: true, savedToDb: false, data: customer };
+  }
 
-    // Gửi cập nhật trạng thái khóa/mở vào CSDL
-    if (window.AdminApi && window.AdminApi.isOnline()) {
-      const beId = customer.backendId || extractNumericId(id);
-      if (beId) {
-        window.AdminApi.toggleCustomerStatus(beId)
-          .then(res => console.log("✅ Đã cập nhật trạng thái khách hàng trong CSDL:", res))
-          .catch(err => console.error("❌ Lỗi cập nhật trạng thái khách hàng:", err.message));
+  async function deleteCustomer(id) {
+    const db = getDB();
+    const customer = db.customers.find(c => c.id === id);
+    const beId = customer ? (customer.backendId || extractNumericId(id)) : extractNumericId(id);
+
+    if (window.AdminApi && beId) {
+      try {
+        await window.AdminApi.deleteCustomer(beId);
+        const freshDb = getDB();
+        freshDb.customers = (freshDb.customers || []).filter(c => c.id !== id && Number(c.backendId) !== Number(beId));
+        saveDB(freshDb);
+        return { ok: true, savedToDb: true };
+      } catch (err) {
+        if (err && err.status) throw err;
+        console.warn("⚠️ Backend chưa chạy, tạm xóa khách hàng trên LocalStorage:", err.message || err);
       }
     }
-    return customer;
+
+    db.customers = db.customers.filter(c => c.id !== id);
+    saveDB(db);
+    return { ok: true, savedToDb: false };
   }
 
   // --- CÁC HÀM QUẢN LÝ NHÂN VIÊN ---
@@ -500,12 +656,56 @@ const AdminDB = (function () {
     return getStaff().find(s => s.id === id);
   }
 
-  function addStaff(staffMember) {
-    const db = getDB();
-    if (!staffMember.id) {
-      staffMember.id = "STAFF-" + Date.now();
+  function mapBackendStaff(s) {
+    return {
+      id: "STAFF-" + s.id,
+      backendId: s.id,
+      name: s.fullName || s.username,
+      fullname: s.fullName || s.username,
+      username: s.username,
+      email: s.email || "",
+      phone: s.phone || "",
+      address: s.address || "",
+      role: s.role || "ROLE_SELLER",
+      roleName: "Quản trị viên / Bán hàng",
+      status: s.enabled ? "active" : "inactive",
+      enabled: !!s.enabled,
+      joinedDate: s.createdAt ? String(s.createdAt).substring(0, 10) : new Date().toISOString().split("T")[0]
+    };
+  }
+
+  async function addStaff(staffMember) {
+    const fullName = (staffMember.fullName || staffMember.fullname || staffMember.name || "Nhân viên mới").trim();
+    const req = {
+      username: (staffMember.username || ("staff_" + Date.now())).trim(),
+      password: (staffMember.password || "Watch1234").trim(),
+      fullName: fullName,
+      email: (staffMember.email || (staffMember.username + "@nghiepwatch.com")).trim(),
+      phone: (staffMember.phone || "").trim(),
+      address: (staffMember.address || "").trim(),
+      role: "ROLE_SELLER",
+      enabled: (staffMember.status || "active") === "active"
+    };
+
+    if (window.AdminApi) {
+      try {
+        const saved = await window.AdminApi.createStaff(req);
+        if (saved && saved.id !== undefined) {
+          const mapped = mapBackendStaff(saved);
+          const db = getDB();
+          db.staff = (db.staff || []).filter(s => s.id !== mapped.id && Number(s.backendId) !== Number(saved.id));
+          db.staff.unshift(mapped);
+          saveDB(db);
+          return { ok: true, savedToDb: true, data: mapped };
+        }
+      } catch (err) {
+        if (err && err.status) throw err;
+        console.warn("⚠️ Backend chưa chạy, tạm lưu nhân sự vào LocalStorage:", err.message || err);
+      }
     }
-    const fullName = staffMember.fullName || staffMember.fullname || staffMember.name || "Nhân viên mới";
+
+    const db = getDB();
+    if (!staffMember.id) staffMember.id = "STAFF-" + Date.now();
     staffMember.name = fullName;
     staffMember.fullname = fullName;
     staffMember.role = staffMember.role || "ROLE_SELLER";
@@ -513,92 +713,79 @@ const AdminDB = (function () {
     staffMember.status = staffMember.status || "active";
     staffMember.enabled = staffMember.status === "active";
     staffMember.joinedDate = staffMember.joinedDate || new Date().toISOString().split("T")[0];
-
     db.staff.unshift(staffMember);
     saveDB(db);
-
-    // Gửi lưu nhân sự mới vào CSDL Spring Boot MariaDB
-    if (window.AdminApi && window.AdminApi.isOnline()) {
-      const req = {
-        username: staffMember.username || ("staff_" + Date.now()),
-        password: staffMember.password || "Watch1234",
-        fullName: fullName,
-        email: staffMember.email || (staffMember.username + "@nghiepwatch.com"),
-        phone: staffMember.phone || "",
-        address: staffMember.address || "",
-        role: "ROLE_SELLER",
-        enabled: staffMember.status === "active"
-      };
-      window.AdminApi.createStaff(req)
-        .then(saved => {
-          console.log("✅ Đã lưu nhân viên mới vào CSDL MariaDB:", saved);
-          if (saved && saved.id) {
-            staffMember.backendId = saved.id;
-            saveDB(db);
-          }
-        })
-        .catch(err => console.error("❌ Lỗi lưu nhân sự:", err.message));
-    }
-    return staffMember;
+    return { ok: true, savedToDb: false, data: staffMember };
   }
 
-  function updateStaff(id, updatedFields) {
+  async function updateStaff(id, updatedFields) {
     const db = getDB();
     const index = db.staff.findIndex(s => s.id === id);
-    if (index === -1) return null;
+    if (index === -1) return { ok: false, savedToDb: false, data: null };
 
-    if (updatedFields.fullname && !updatedFields.name) {
-      updatedFields.name = updatedFields.fullname;
-    }
-    if (updatedFields.name && !updatedFields.fullname) {
-      updatedFields.fullname = updatedFields.name;
-    }
-    if (updatedFields.status) {
-      updatedFields.enabled = updatedFields.status === "active";
-    }
+    const existing = db.staff[index];
+    if (updatedFields.fullname && !updatedFields.name) updatedFields.name = updatedFields.fullname;
+    if (updatedFields.name && !updatedFields.fullname) updatedFields.fullname = updatedFields.name;
+    if (updatedFields.status) updatedFields.enabled = updatedFields.status === "active";
 
-    db.staff[index] = { ...db.staff[index], ...updatedFields };
-    saveDB(db);
+    const merged = { ...existing, ...updatedFields };
+    const beId = existing.backendId || extractNumericId(id);
 
-    // Gửi cập nhật thông tin nhân viên vào CSDL
-    if (window.AdminApi && window.AdminApi.isOnline()) {
-      const s = db.staff[index];
-      const beId = s.backendId || extractNumericId(id);
-      if (beId) {
+    if (window.AdminApi && beId) {
+      try {
         const req = {
           id: beId,
-          username: s.username,
-          password: updatedFields.password || null,
-          fullName: s.name || s.fullname,
-          email: s.email,
-          phone: s.phone || "",
-          address: s.address || "",
+          username: (merged.username || existing.username || "").trim(),
+          password: updatedFields.password ? String(updatedFields.password).trim() : null,
+          fullName: (merged.name || merged.fullname || "").trim(),
+          email: (merged.email || "").trim(),
+          phone: (merged.phone || "").trim(),
+          address: (merged.address || "").trim(),
           role: "ROLE_SELLER",
-          enabled: s.status === "active"
+          enabled: merged.status === "active"
         };
-        window.AdminApi.updateStaff(beId, req)
-          .then(res => console.log("✅ Đã cập nhật nhân viên vào CSDL:", res))
-          .catch(err => console.error("❌ Lỗi cập nhật nhân viên:", err.message));
+        const saved = await window.AdminApi.updateStaff(beId, req);
+        if (saved && saved.id !== undefined) {
+          const mapped = mapBackendStaff(saved);
+          const freshDb = getDB();
+          const idx = freshDb.staff.findIndex(s => s.id === id || Number(s.backendId) === Number(saved.id));
+          if (idx !== -1) freshDb.staff[idx] = mapped;
+          else freshDb.staff.unshift(mapped);
+          saveDB(freshDb);
+          return { ok: true, savedToDb: true, data: mapped };
+        }
+      } catch (err) {
+        if (err && err.status) throw err;
+        console.warn("⚠️ Backend chưa chạy, tạm cập nhật nhân viên trên LocalStorage:", err.message || err);
       }
     }
-    return db.staff[index];
+
+    db.staff[index] = merged;
+    saveDB(db);
+    return { ok: true, savedToDb: false, data: merged };
   }
 
-  function deleteStaff(id) {
+  async function deleteStaff(id) {
     const db = getDB();
     const s = db.staff.find(staff => staff.id === id);
     const beId = s ? (s.backendId || extractNumericId(id)) : extractNumericId(id);
 
+    if (window.AdminApi && beId) {
+      try {
+        await window.AdminApi.deleteStaff(beId);
+        const freshDb = getDB();
+        freshDb.staff = (freshDb.staff || []).filter(staff => staff.id !== id && Number(staff.backendId) !== Number(beId));
+        saveDB(freshDb);
+        return { ok: true, savedToDb: true };
+      } catch (err) {
+        if (err && err.status) throw err;
+        console.warn("⚠️ Backend chưa chạy, tạm xóa nhân viên trên LocalStorage:", err.message || err);
+      }
+    }
+
     db.staff = db.staff.filter(staff => staff.id !== id);
     saveDB(db);
-
-    // Gửi xóa nhân sự khỏi CSDL
-    if (window.AdminApi && window.AdminApi.isOnline() && beId) {
-      window.AdminApi.deleteStaff(beId)
-        .then(() => console.log("✅ Đã xóa nhân viên khỏi CSDL MariaDB (ID: " + beId + ")"))
-        .catch(err => console.error("❌ Lỗi xóa nhân sự:", err.message));
-    }
-    return true;
+    return { ok: true, savedToDb: false };
   }
 
   // --- QUẢN LÝ DANH MỤC (Categories) ---
@@ -615,7 +802,38 @@ const AdminDB = (function () {
     return cats.find(c => Number(c.id) === Number(id)) || null;
   }
 
-  function addCategory(cat) {
+  async function addCategory(cat) {
+    const payload = {
+      name: (cat.name || "").trim(),
+      description: (cat.description || "").trim()
+    };
+
+    if (window.AdminApi) {
+      try {
+        const saved = await window.AdminApi.createCategory(payload);
+        if (saved && saved.id !== undefined) {
+          const db = getDB();
+          if (!Array.isArray(db.categories)) db.categories = [];
+          const syncedCat = {
+            id: saved.id,
+            name: saved.name,
+            description: saved.description || ""
+          };
+          db.categories = db.categories.filter(c => Number(c.id) !== Number(syncedCat.id));
+          db.categories.push(syncedCat);
+          db.categories.sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+          saveDB(db);
+          return { ok: true, savedToDb: true, data: syncedCat };
+        }
+      } catch (err) {
+        // Nếu Backend trả về mã lỗi HTTP (400 trùng tên, 401/403 quyền, 409, 500...) -> ném lỗi để UI báo ngay
+        if (err && err.status) {
+          throw err;
+        }
+        console.warn("⚠️ Backend chưa chạy, tạm lưu danh mục vào LocalStorage:", err.message || err);
+      }
+    }
+
     const db = getDB();
     if (!Array.isArray(db.categories) || db.categories.length === 0) {
       db.categories = JSON.parse(JSON.stringify(DB_CATEGORIES));
@@ -623,57 +841,88 @@ const AdminDB = (function () {
     const maxId = db.categories.reduce((max, c) => Math.max(max, Number(c.id) || 0), 0);
     const newCat = {
       id: cat.id || (maxId + 1),
-      name: (cat.name || "").trim(),
-      description: (cat.description || "").trim()
+      name: payload.name,
+      description: payload.description
     };
     db.categories.push(newCat);
     saveDB(db);
+    return { ok: true, savedToDb: false, data: newCat };
+  }
 
-    if (window.AdminApi && window.AdminApi.isOnline()) {
-      window.AdminApi.createCategory({ name: newCat.name, description: newCat.description })
-        .then(saved => {
-          if (saved && saved.id) {
-            newCat.id = saved.id;
-            saveDB(db);
+  async function updateCategory(id, updatedFields) {
+    const numId = Number(id);
+    const payload = {
+      name: (updatedFields.name || "").trim(),
+      description: (updatedFields.description || "").trim()
+    };
+
+    if (window.AdminApi) {
+      try {
+        const saved = await window.AdminApi.updateCategory(numId, payload);
+        if (saved && saved.id !== undefined) {
+          const db = getDB();
+          if (!Array.isArray(db.categories)) db.categories = [];
+          const syncedCat = {
+            id: saved.id,
+            name: saved.name,
+            description: saved.description || ""
+          };
+          const idx = db.categories.findIndex(c => Number(c.id) === Number(syncedCat.id));
+          if (idx !== -1) {
+            db.categories[idx] = syncedCat;
+          } else {
+            db.categories.push(syncedCat);
           }
-        })
-        .catch(err => console.error("Lỗi thêm danh mục vào CSDL:", err.message));
+          db.categories.sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+          saveDB(db);
+          return { ok: true, savedToDb: true, data: syncedCat };
+        }
+      } catch (err) {
+        if (err && err.status) {
+          throw err;
+        }
+        console.warn("⚠️ Backend chưa chạy, tạm cập nhật danh mục trên LocalStorage:", err.message || err);
+      }
     }
-    return newCat;
-  }
 
-  function updateCategory(id, updatedFields) {
     const db = getDB();
     if (!Array.isArray(db.categories) || db.categories.length === 0) {
       db.categories = JSON.parse(JSON.stringify(DB_CATEGORIES));
     }
-    const idx = db.categories.findIndex(c => Number(c.id) === Number(id));
-    if (idx === -1) return null;
-    db.categories[idx] = { ...db.categories[idx], ...updatedFields };
+    const idx = db.categories.findIndex(c => Number(c.id) === numId);
+    if (idx === -1) return { ok: false, savedToDb: false, data: null };
+    db.categories[idx] = { ...db.categories[idx], ...payload };
     saveDB(db);
-
-    if (window.AdminApi && window.AdminApi.isOnline()) {
-      window.AdminApi.updateCategory(id, {
-        name: db.categories[idx].name,
-        description: db.categories[idx].description
-      }).catch(err => console.error("Lỗi cập nhật danh mục vào CSDL:", err.message));
-    }
-    return db.categories[idx];
+    return { ok: true, savedToDb: false, data: db.categories[idx] };
   }
 
-  function deleteCategory(id) {
+  async function deleteCategory(id) {
+    const numId = Number(id);
+
+    if (window.AdminApi) {
+      try {
+        await window.AdminApi.deleteCategory(numId);
+        const db = getDB();
+        if (Array.isArray(db.categories)) {
+          db.categories = db.categories.filter(c => Number(c.id) !== numId);
+          saveDB(db);
+        }
+        return { ok: true, savedToDb: true };
+      } catch (err) {
+        if (err && err.status) {
+          throw err;
+        }
+        console.warn("⚠️ Backend chưa chạy, tạm xóa danh mục trên LocalStorage:", err.message || err);
+      }
+    }
+
     const db = getDB();
     if (!Array.isArray(db.categories) || db.categories.length === 0) {
       db.categories = JSON.parse(JSON.stringify(DB_CATEGORIES));
     }
-    db.categories = db.categories.filter(c => Number(c.id) !== Number(id));
+    db.categories = db.categories.filter(c => Number(c.id) !== numId);
     saveDB(db);
-
-    if (window.AdminApi && window.AdminApi.isOnline()) {
-      window.AdminApi.deleteCategory(id)
-        .catch(err => console.error("Lỗi xóa danh mục khỏi CSDL:", err.message));
-    }
-    return true;
+    return { ok: true, savedToDb: false };
   }
 
   // --- THỐNG KÊ TỔNG HỢP (KPI & Analytics) ---
@@ -868,6 +1117,7 @@ const AdminDB = (function () {
             paymentStatus: (o.status === "PAID" || o.status === "DONE") ? "paid" : "pending",
             orderStatus: o.status === "NEW" ? "pending" : (o.status === "PAID" ? "processing" : (o.status === "DONE" ? "completed" : (o.status === "CANCELLED" ? "cancelled" : "shipping"))),
             orderStatusText: o.status === "NEW" ? "Chờ xác nhận" : (o.status === "PAID" ? "Đã thanh toán" : (o.status === "SHIPPING" ? "Đang giao hàng" : (o.status === "DONE" ? "Hoàn tất đơn hàng" : (o.status === "CANCELLED" ? "Đã hủy" : "Chờ xác nhận")))),
+            orderDateRaw: o.orderDate || "",
             orderDate: o.orderDate ? new Date(o.orderDate).toLocaleString("vi-VN") : new Date().toLocaleString("vi-VN"),
             notes: o.note || "",
             items: (o.items || []).map(i => ({
@@ -937,6 +1187,7 @@ const AdminDB = (function () {
             username: c.username,
             phone: c.phone || "",
             email: c.email || "",
+            address: c.address || "",
             totalOrders: c.orderCount || 0,
             totalSpent: Number(c.totalSpent) || 0,
             totalSpentFormatted: formatVND(c.totalSpent),
@@ -1007,6 +1258,7 @@ const AdminDB = (function () {
     getCustomerById,
     addCustomer,
     updateCustomer,
+    deleteCustomer,
     toggleCustomerStatus,
     getStaff,
     getStaffById,

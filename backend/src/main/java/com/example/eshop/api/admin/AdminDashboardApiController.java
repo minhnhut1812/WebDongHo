@@ -32,7 +32,7 @@ import java.util.*;
  */
 @RestController
 @RequestMapping("/api/admin/dashboard")
-@CrossOrigin(origins = "*")
+@CrossOrigin(originPatterns = "*")
 @RequiredArgsConstructor
 public class AdminDashboardApiController {
 

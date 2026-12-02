@@ -16,7 +16,7 @@ public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
 
-    public List<Category> findAll() { return categoryRepository.findAllByOrderByNameAsc(); }
+    public List<Category> findAll() { return categoryRepository.findAllByOrderByIdAsc(); }
 
     public Category findById(Long id) {
         return categoryRepository.findById(id)
@@ -24,10 +24,29 @@ public class CategoryService {
     }
 
     @PreAuthorize("hasRole('SELLER')")
-    public Category save(Category category) { return categoryRepository.save(category); }
+    public Category save(Category category) {
+        String cleanName = category.getName() != null ? category.getName().trim() : "";
+        category.setName(cleanName);
+        if (category.getDescription() != null) {
+            category.setDescription(category.getDescription().trim());
+        }
+        if (category.getId() == null) {
+            if (categoryRepository.existsByNameIgnoreCase(cleanName)) {
+                throw new IllegalArgumentException("Tên danh mục \"" + cleanName + "\" đã tồn tại trong CSDL");
+            }
+        } else {
+            if (categoryRepository.existsByNameIgnoreCaseAndIdNot(cleanName, category.getId())) {
+                throw new IllegalArgumentException("Tên danh mục \"" + cleanName + "\" đã tồn tại trong CSDL");
+            }
+        }
+        return categoryRepository.save(category);
+    }
 
     @PreAuthorize("hasRole('SELLER')")
     public void delete(Long id) {
+        if (!categoryRepository.existsById(id)) {
+            throw new NotFoundException("Không tìm thấy danh mục id = " + id);
+        }
         if (productRepository.existsByCategoryId(id)) {
             throw new IllegalStateException("Danh mục đang có sản phẩm, không thể xoá");
         }

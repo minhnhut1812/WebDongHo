@@ -434,6 +434,14 @@
                     <option value="low_stock">Sắp hết (&lt;=3)</option>
                     <option value="out_of_stock">Hết hàng (0)</option>
                   </select>
+
+                  <select class="filter-select" id="product-sort-select" title="Sắp xếp sản phẩm">
+                    <option value="default">-- Sắp xếp: Mặc định --</option>
+                    <option value="price_asc">Đơn giá: Thấp &rarr; Cao</option>
+                    <option value="price_desc">Đơn giá: Cao &rarr; Thấp</option>
+                    <option value="stock_asc">Tồn kho: Thấp &rarr; Cao</option>
+                    <option value="stock_desc">Tồn kho: Cao &rarr; Thấp</option>
+                  </select>
                 </div>
               </div>
 
@@ -561,11 +569,15 @@
 
                   <select class="filter-select" id="order-filter-payment">
                     <option value="all">-- Phương thức thanh toán --</option>
-                    <option value="Vietcombank">Vietcombank</option>
-                    <option value="MoMo">Ví MoMo</option>
+                    <option value="Chuyển khoản">Chuyển khoản (BANKING)</option>
                     <option value="Tiền mặt">Tiền mặt (COD)</option>
-                    <option value="Agribank">Agribank</option>
-                    <option value="MBBank">MBBank</option>
+                  </select>
+
+                  <select class="filter-select" id="order-sort-select" title="Sắp xếp hóa đơn">
+                    <option value="date_desc">Ngày đặt: Mới nhất</option>
+                    <option value="date_asc">Ngày đặt: Cũ nhất</option>
+                    <option value="total_desc">Tổng tiền: Cao &rarr; Thấp</option>
+                    <option value="total_asc">Tổng tiền: Thấp &rarr; Cao</option>
                   </select>
                 </div>
               </div>
@@ -630,6 +642,14 @@
                     <option value="all">-- Trạng thái tài khoản --</option>
                     <option value="active">Đang hoạt động</option>
                     <option value="locked">Đã bị khóa</option>
+                  </select>
+
+                  <select class="filter-select" id="customer-sort-select" title="Sắp xếp khách hàng">
+                    <option value="id_asc">Mã KH: Tăng dần (Mặc định)</option>
+                    <option value="spent_desc">Tổng tiền: Cao &rarr; Thấp</option>
+                    <option value="spent_asc">Tổng tiền: Thấp &rarr; Cao</option>
+                    <option value="orders_desc">Số đơn: Nhiều nhất</option>
+                    <option value="orders_asc">Số đơn: Ít nhất</option>
                   </select>
                 </div>
               </div>
@@ -957,9 +977,6 @@
           <!-- Nạp động qua js/admin/orders.js -->
         </div>
         <div class="modal-footer dark-modal-footer">
-          <button type="button" class="btn btn-outline-info" id="btn-modal-change-status">
-            <i class="fa fa-exchange-alt me-1"></i> Đổi Trạng Thái
-          </button>
           <button type="button" class="btn btn-outline-warning" id="btn-modal-print-invoice">
             <i class="fa fa-print me-1"></i> In Hóa Đơn Này
           </button>
@@ -986,56 +1003,6 @@
             <i class="fa fa-print me-1"></i> In Ngay (Print)
           </button>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: ĐỔI TRẠNG THÁI ĐƠN HÀNG -->
-  <div class="modal fade" id="modalChangeOrderStatus" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
-      <div class="modal-content dark-modal">
-        <div class="modal-header dark-modal-header">
-          <h5 class="modal-title">
-            <i class="fa fa-exchange-alt text-warning me-2"></i>Đổi Trạng Thái Đơn Hàng
-          </h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <form id="form-change-order-status">
-          <div class="modal-body dark-modal-body">
-            <input type="hidden" id="change-status-order-id">
-            <div class="p-3 mb-3 rounded" style="background: rgba(255,255,255,0.03); border: 1px solid var(--admin-border-color);">
-              <div class="d-flex justify-content-between align-items-center mb-1">
-                <span class="text-muted">Mã hóa đơn:</span>
-                <strong class="text-warning fs-6" id="change-status-order-code">#HD-001</strong>
-              </div>
-              <div class="d-flex justify-content-between align-items-center mb-1">
-                <span class="text-muted">Khách hàng:</span>
-                <strong class="text-white" id="change-status-customer-name">Nguyễn Văn A</strong>
-              </div>
-              <div class="d-flex justify-content-between align-items-center">
-                <span class="text-muted">Tổng tiền:</span>
-                <span class="text-warning fw-bold" id="change-status-total">0 VNĐ</span>
-              </div>
-            </div>
-
-            <div class="admin-form-group">
-              <label for="change-status-select" class="fw-bold text-white mb-2">Trạng thái mới</label>
-              <select class="admin-form-control" id="change-status-select" style="font-size: 0.95rem; padding: 10px;">
-                <option value="pending">🟡 Chờ xác nhận (NEW)</option>
-                <option value="processing">🔵 Đã thanh toán (PAID)</option>
-                <option value="shipping">🚚 Đang giao hàng (SHIPPING)</option>
-                <option value="completed">🟢 Hoàn tất đơn hàng (DONE)</option>
-                <option value="cancelled">🔴 Hủy đơn hàng (CANCELLED)</option>
-              </select>
-            </div>
-          </div>
-          <div class="modal-footer dark-modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-            <button type="submit" class="btn btn-warning text-dark fw-bold">
-              <i class="fa fa-check me-1"></i> Lưu Trạng Thái
-            </button>
-          </div>
-        </form>
       </div>
     </div>
   </div>

@@ -7,6 +7,7 @@
   let productFilterType = "all";
   let productFilterStatus = "all";
   let productSearchQuery = "";
+  let productSortBy = "default";
 
   function populateFilterDropdowns(allProducts) {
     if (!allProducts || allProducts.length === 0) return;
@@ -87,6 +88,17 @@
 
     if (productFilterStatus !== "all") {
       products = products.filter(p => p.status === productFilterStatus);
+    }
+
+    // Sắp xếp sản phẩm theo Đơn giá hoặc Tồn kho
+    if (productSortBy === "price_asc") {
+      products.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+    } else if (productSortBy === "price_desc") {
+      products.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+    } else if (productSortBy === "stock_asc") {
+      products.sort((a, b) => (Number(a.stock) || 0) - (Number(b.stock) || 0));
+    } else if (productSortBy === "stock_desc") {
+      products.sort((a, b) => (Number(b.stock) || 0) - (Number(a.stock) || 0));
     }
 
     if (countDisplay) {
@@ -177,24 +189,44 @@
     modal.show();
   }
 
-  function confirmDelete(id, name) {
+  async function confirmDelete(id, name) {
     if (confirm("Bạn có chắc chắn muốn xóa sản phẩm '" + name + "' khỏi danh mục?")) {
-      AdminDB.deleteProduct(id);
-      if (window.AdminApp) {
-        window.AdminApp.showToast("Đã xóa sản phẩm '" + name + "'", "info");
-        window.AdminApp.initQuickStatsBadges();
+      try {
+        const res = await AdminDB.deleteProduct(id);
+        if (window.AdminApp) {
+          if (res && res.savedToDb) {
+            window.AdminApp.showToast("Đã xóa sản phẩm '" + name + "' khỏi CSDL MariaDB!", "success");
+          } else {
+            window.AdminApp.showToast("Backend chưa chạy — chỉ xóa tạm trên LocalStorage!", "warning");
+          }
+          window.AdminApp.initQuickStatsBadges();
+        }
+        renderProducts();
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : "Không thể xóa sản phẩm trong CSDL!";
+        if (window.AdminApp) window.AdminApp.showToast("Lỗi xóa sản phẩm: " + msg, "danger");
+        else alert("Lỗi xóa sản phẩm: " + msg);
       }
-      renderProducts();
     }
   }
 
-  function quickUpdateStock(id, delta) {
+  async function quickUpdateStock(id, delta) {
     const p = AdminDB.getProductById(id);
     if (!p) return;
     const newStock = Math.max(0, (p.stock || 0) + delta);
-    AdminDB.updateProduct(id, { stock: newStock });
-    renderProducts();
-    if (window.AdminApp) window.AdminApp.initQuickStatsBadges();
+    try {
+      const res = await AdminDB.updateProduct(id, { stock: newStock });
+      renderProducts();
+      if (window.AdminApp) {
+        window.AdminApp.initQuickStatsBadges();
+        if (res && res.savedToDb) {
+          window.AdminApp.showToast(`Đã cập nhật tồn kho "${p.name}" = ${newStock} vào CSDL MariaDB!`, "success");
+        }
+      }
+    } catch (err) {
+      const msg = (err && err.message) ? err.message : "Không thể cập nhật tồn kho!";
+      if (window.AdminApp) window.AdminApp.showToast("Lỗi cập nhật tồn kho: " + msg, "danger");
+    }
   }
 
   // Khởi tạo các sự kiện cho form & filters
@@ -231,6 +263,14 @@
       });
     }
 
+    const selectProductSort = document.getElementById("product-sort-select");
+    if (selectProductSort) {
+      selectProductSort.addEventListener("change", function () {
+        productSortBy = this.value;
+        renderProducts();
+      });
+    }
+
     const btnOpenAddProduct = document.getElementById("btn-open-add-product");
     if (btnOpenAddProduct) {
       btnOpenAddProduct.addEventListener("click", openAddModal);
@@ -238,24 +278,19 @@
 
     const productForm = document.getElementById("form-product-modal");
     if (productForm) {
-      productForm.addEventListener("submit", function (e) {
+      productForm.addEventListener("submit", async function (e) {
         e.preventDefault();
+        const submitBtn = productForm.querySelector('button[type="submit"]');
         const id = document.getElementById("product-modal-id").value;
         const name = document.getElementById("product-modal-name").value.trim();
         const categoryId = Number(document.getElementById("product-modal-category").value) || 1;
         const price = Number(document.getElementById("product-modal-price").value) || 0;
         const stock = Number(document.getElementById("product-modal-stock").value) || 0;
-        const image = document.getElementById("product-modal-image").value.trim() || "../../img/nghieplogo.png";
+        const image = document.getElementById("product-modal-image").value.trim() || "../../img/dh1.png";
         const describe = document.getElementById("product-modal-describe").value.trim();
 
-        const CATEGORY_NAMES = {
-          1: "Đồng hồ nam", 2: "Đồng hồ nữ", 3: "Đồng hồ đôi", 4: "Đồng hồ trẻ em",
-          5: "Đồng hồ thông minh", 6: "Đồng hồ thể thao", 7: "Đồng hồ cơ",
-          8: "Đồng hồ pin Quartz", 9: "Đồng hồ điện tử", 10: "Đồng hồ thời trang",
-          11: "Đồng hồ cao cấp", 12: "Đồng hồ dây da", 13: "Đồng hồ dây kim loại",
-          14: "Đồng hồ dây silicone", 15: "Phụ kiện đồng hồ"
-        };
-        const categoryName = CATEGORY_NAMES[categoryId] || "Đồng hồ";
+        const catObj = AdminDB.getCategoryById ? AdminDB.getCategoryById(categoryId) : null;
+        const categoryName = (catObj && catObj.name) ? catObj.name : "Đồng hồ";
 
         const productPayload = {
           name,
@@ -273,20 +308,44 @@
           description: describe
         };
 
-        if (id) {
-          AdminDB.updateProduct(id, productPayload);
-          if (window.AdminApp) window.AdminApp.showToast("Cập nhật sản phẩm '" + name + "' thành công!", "success");
-        } else {
-          AdminDB.addProduct(productPayload);
-          if (window.AdminApp) window.AdminApp.showToast("Đã thêm mới sản phẩm '" + name + "'!", "success");
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+          let res;
+          if (id) {
+            res = await AdminDB.updateProduct(id, productPayload);
+            if (window.AdminApp) {
+              window.AdminApp.showToast(
+                res && res.savedToDb
+                  ? "Đã cập nhật sản phẩm '" + name + "' vào CSDL MariaDB!"
+                  : "Backend chưa chạy — chỉ cập nhật tạm LocalStorage!",
+                res && res.savedToDb ? "success" : "warning"
+              );
+            }
+          } else {
+            res = await AdminDB.addProduct(productPayload);
+            if (window.AdminApp) {
+              window.AdminApp.showToast(
+                res && res.savedToDb
+                  ? "Đã thêm mới sản phẩm '" + name + "' vào CSDL MariaDB!"
+                  : "Backend chưa chạy — chỉ lưu tạm LocalStorage!",
+                res && res.savedToDb ? "success" : "warning"
+              );
+            }
+          }
+
+          const modalEl = document.getElementById("modalProduct");
+          const modalInstance = bootstrap.Modal.getInstance(modalEl);
+          if (modalInstance) modalInstance.hide();
+
+          if (window.AdminApp) window.AdminApp.initQuickStatsBadges();
+          renderProducts();
+        } catch (err) {
+          const msg = (err && err.message) ? err.message : "Không thể lưu sản phẩm vào CSDL!";
+          if (window.AdminApp) window.AdminApp.showToast("Lỗi lưu sản phẩm: " + msg, "danger");
+          else alert("Lỗi lưu sản phẩm: " + msg);
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
         }
-
-        const modalEl = document.getElementById("modalProduct");
-        const modalInstance = bootstrap.Modal.getInstance(modalEl);
-        if (modalInstance) modalInstance.hide();
-
-        if (window.AdminApp) window.AdminApp.initQuickStatsBadges();
-        renderProducts();
       });
     }
 

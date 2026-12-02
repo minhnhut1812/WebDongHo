@@ -6,9 +6,12 @@ import com.example.eshop.entity.Order;
 import com.example.eshop.entity.OrderDetail;
 import com.example.eshop.entity.OrderStatus;
 import com.example.eshop.entity.Product;
+import com.example.eshop.entity.Role;
+import com.example.eshop.entity.User;
 import com.example.eshop.exception.NotFoundException;
 import com.example.eshop.repository.OrderRepository;
 import com.example.eshop.repository.ProductRepository;
+import com.example.eshop.repository.UserRepository;
 import com.example.eshop.service.OrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -31,13 +34,14 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/admin/orders")
-@CrossOrigin(origins = "*")
+@CrossOrigin(originPatterns = "*")
 @RequiredArgsConstructor
 public class AdminOrderApiController {
 
     private final OrderService orderService;
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
+    private final UserRepository userRepository;
 
     public record StatusUpdateRequest(OrderStatus status) {}
 
@@ -110,6 +114,15 @@ public class AdminOrderApiController {
         order.setPaymentMethod(req.paymentMethod());
         order.setStatus(req.status() != null ? req.status() : OrderStatus.DONE); // Mặc định DONE nếu đơn đã thu tiền tại quầy
 
+        // Tự động gắn tài khoản khách hàng nếu SĐT trùng với khách hàng đã tồn tại
+        String normalizedPhone = normalizePhone(req.phone());
+        if (!normalizedPhone.isEmpty()) {
+            userRepository.findAll().stream()
+                    .filter(u -> u.getRole() == Role.ROLE_CUSTOMER && normalizedPhone.equals(normalizePhone(u.getPhone())))
+                    .findFirst()
+                    .ifPresent(order::setUser);
+        }
+
         BigDecimal total = BigDecimal.ZERO;
         for (CreateDirectOrderRequest.ItemRequest item : req.items()) {
             Product p = productRepository.findById(item.productId())
@@ -146,5 +159,9 @@ public class AdminOrderApiController {
     @PreAuthorize("hasRole('SELLER')")
     public void delete(@PathVariable Long id) {
         orderService.delete(id);
+    }
+
+    private String normalizePhone(String phone) {
+        return phone == null ? "" : phone.replaceAll("[^0-9]", "");
     }
 }

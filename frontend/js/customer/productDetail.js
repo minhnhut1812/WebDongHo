@@ -19,16 +19,34 @@
 
   // Cộng số lượng đã chọn vào giỏ hiện tại. Chỉ lưu nếu tổng mới nằm trong tồn kho.
   function addToCart() {
+    if (!product || !Number.isInteger(Number(product.id))) {
+      status.textContent = "Chưa tải được sản phẩm. Vui lòng tải lại trang.";
+      return false;
+    }
+    const amount = Number(quantity.value);
     const cart = CustomerApi.readCart();
-    const total = (cart[product.id] || 0) + Number(quantity.value);
-    if (total > product.quantity) {
+    const total = Number(cart[product.id] || 0) + amount;
+    if (!Number.isInteger(amount) || amount < 1) {
+      status.textContent = "Vui lòng chọn số lượng hợp lệ.";
+      return false;
+    }
+    if (total > Number(product.quantity)) {
       status.textContent = "Số lượng trong giỏ vượt quá tồn kho.";
       return false;
     }
-    cart[product.id] = total;
-    CustomerApi.writeCart(cart);
-    status.textContent = "Đã thêm sản phẩm vào giỏ hàng.";
-    return true;
+    try {
+      cart[product.id] = total;
+      CustomerApi.writeCart(cart);
+      const savedCart = CustomerApi.readCart();
+      const savedQuantity = Number(savedCart[product.id] || 0);
+      if (savedQuantity !== total) throw new Error("Cart was not saved");
+      const cartQuantity = Object.values(savedCart).reduce((sum, itemQuantity) => sum + Number(itemQuantity || 0), 0);
+      status.textContent = `Đã thêm sản phẩm vào giỏ hàng.\nSản phẩm này hiện có ${savedQuantity} trong giỏ hàng.\nTổng số lượng trong giỏ hàng: ${cartQuantity}.`;
+      return true;
+    } catch {
+      status.textContent = "Không lưu được giỏ hàng trên trình duyệt. Vui lòng thử lại.";
+      return false;
+    }
   }
 
   addButton.addEventListener("click", addToCart);

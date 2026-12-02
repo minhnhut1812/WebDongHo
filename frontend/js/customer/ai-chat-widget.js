@@ -76,12 +76,23 @@
             <button class="ai-chat__icon-button" id="ai-chat-new" type="button" title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện mới">
               ${ICONS.refresh}
             </button>
+            <button class="ai-chat__icon-button ai-chat__history-toggle" id="ai-chat-history-toggle" type="button" title="Phiên chat" aria-label="Hiện danh sách phiên chat" aria-expanded="false">
+              <span aria-hidden="true">☷</span>
+            </button>
             <button class="ai-chat__icon-button" id="ai-chat-close" type="button" title="Đóng cửa sổ" aria-label="Đóng cửa sổ">
               ${ICONS.close}
             </button>
           </div>
         </header>
 
+        <div class="ai-chat__workspace">
+          <aside class="ai-chat__sessions" aria-label="Quản lý phiên chat">
+            <div class="ai-chat__sessions-heading">
+              <strong>Phiên chat</strong>
+              <button type="button" id="ai-chat-sessions-refresh" aria-label="Tải lại danh sách phiên">↻</button>
+            </div>
+            <div class="ai-chat__sessions-list" id="ai-chat-sessions-list" aria-live="polite"></div>
+          </aside>
           <div class="ai-chat__messages" id="ai-chat-messages" role="log" aria-label="Tin nhắn tư vấn">
             <div class="ai-chat__welcome" id="ai-chat-welcome">
               <div class="ai-chat__welcome-icon">${ICONS.watch}</div>
@@ -104,6 +115,7 @@
               </div>
             </div>
           </div>
+        </div>
 
         <form class="ai-chat__composer" id="ai-chat-form">
             <textarea
@@ -132,6 +144,9 @@
     const greeting = document.getElementById("ai-chat-greeting");
     const closeBtn = document.getElementById("ai-chat-close");
     const newChatBtn = document.getElementById("ai-chat-new");
+    const historyToggle = document.getElementById("ai-chat-history-toggle");
+    const sessionsList = document.getElementById("ai-chat-sessions-list");
+    const sessionsRefresh = document.getElementById("ai-chat-sessions-refresh");
     const form = document.getElementById("ai-chat-form");
     const input = document.getElementById("ai-chat-input");
     const sendBtn = document.getElementById("ai-chat-send");
@@ -144,6 +159,91 @@
     let sessionId;
     let history = [];
     let conversation = 0;
+    let activeSessionId = null;
+
+    function renderSessions(sessions) {
+      sessionsList.replaceChildren();
+      if (!CustomerApi.token()) {
+        sessionsList.textContent = "Đăng nhập để lưu và xem lại phiên chat.";
+        return;
+      }
+      if (!sessions.length) {
+        sessionsList.textContent = "Chưa có phiên chat.";
+        return;
+      }
+      sessions.forEach((session) => {
+        const row = document.createElement("div");
+        row.className = "ai-chat__session-row" + (session.id === activeSessionId ? " is-active" : "");
+        const select = document.createElement("button");
+        select.type = "button";
+        select.className = "ai-chat__session-select";
+        select.textContent = session.title || "Cuộc trò chuyện";
+        select.title = `${session.title || "Cuộc trò chuyện"} · ${session.messageCount || 0} tin nhắn`;
+        select.addEventListener("click", () => openSession(session.id));
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "ai-chat__session-delete";
+        remove.textContent = "×";
+        remove.title = "Xóa phiên chat";
+        remove.setAttribute("aria-label", `Xóa phiên ${session.title || "chat"}`);
+        remove.addEventListener("click", () => deleteSession(session.id));
+        row.append(select, remove);
+        sessionsList.appendChild(row);
+      });
+    }
+
+    async function loadSessions() {
+      if (!CustomerApi.token()) {
+        renderSessions([]);
+        return;
+      }
+      sessionsList.textContent = "Đang tải phiên chat…";
+      try {
+        renderSessions(await CustomerApi.request("chat/sessions"));
+      } catch {
+        sessionsList.textContent = "Không tải được danh sách phiên.";
+      }
+    }
+
+    async function openSession(id) {
+      if (isWaiting) return;
+      try {
+        const items = await CustomerApi.request(`chat/sessions/${encodeURIComponent(id)}/messages`);
+        conversation++;
+        activeSessionId = id;
+        sessionId = id;
+        history = items.map(({ role, content }) => ({ role, content })).slice(-8);
+        messages.replaceChildren();
+        if (items.length) {
+          items.forEach(({ role, content }) => appendMessage(content, role === "user"));
+          welcome.hidden = true;
+        } else {
+          welcome.hidden = false;
+          messages.appendChild(welcome);
+        }
+        loadSessions();
+      } catch {
+        sessionsList.textContent = "Không mở được phiên chat này.";
+      }
+    }
+
+    async function deleteSession(id) {
+      try {
+        await CustomerApi.request(`chat/sessions/${encodeURIComponent(id)}`, null, "DELETE");
+        if (activeSessionId === id) {
+          conversation++;
+          activeSessionId = null;
+          sessionId = undefined;
+          history = [];
+          messages.replaceChildren();
+          welcome.hidden = false;
+          messages.appendChild(welcome);
+        }
+        await loadSessions();
+      } catch {
+        sessionsList.textContent = "Không xóa được phiên chat.";
+      }
+    }
 
     // Toggle chat panel
     // Cập nhật trạng thái mở. Khi mở, đưa tiêu điểm tới ô nhập và cuộn xuống tin cuối.
@@ -154,17 +254,25 @@
       if (isOpen) {
         input.focus();
         scrollToLatest();
+        loadSessions();
       }
     }
 
     launcher.addEventListener("click", () => setOpen(panel.hidden));
     if (closeBtn) closeBtn.addEventListener("click", () => setOpen(false));
+    if (historyToggle) historyToggle.addEventListener("click", () => {
+      const expanded = panel.classList.toggle("ai-chat__panel--sessions-open");
+      historyToggle.setAttribute("aria-expanded", String(expanded));
+      if (expanded) loadSessions();
+    });
+    if (sessionsRefresh) sessionsRefresh.addEventListener("click", loadSessions);
 
     // Cuộc trò chuyện mới
     if (newChatBtn) {
       newChatBtn.addEventListener("click", () => {
         conversation++;
         sessionId = undefined;
+        activeSessionId = null;
         history = [];
         isWaiting = false;
         messages.replaceChildren();
@@ -172,6 +280,7 @@
           welcome.hidden = false;
           messages.appendChild(welcome);
         }
+        loadSessions();
         input.value = "";
         input.style.height = "auto";
         input.focus();
@@ -273,15 +382,25 @@
       showTypingIndicator();
 
       try {
-        const result = await CustomerApi.request("chat", { message: content, sessionId, history });
+        const result = await CustomerApi.request("chat", {
+          message: content,
+          sessionId,
+          history,
+          cartItems: CustomerApi.readCart()
+        });
         if (current !== conversation) return;
         if (typeof result?.reply !== "string" || !result.reply.trim()) {
           throw new Error("Máy chủ không trả về câu trả lời.");
         }
+        if (result.cartItems && typeof result.cartItems === "object") {
+          CustomerApi.writeCart(result.cartItems);
+        }
         sessionId = result.sessionId;
+        activeSessionId = result.sessionId || activeSessionId;
         history = [...history, { role: "user", content }, { role: "bot", content: result.reply }].slice(-8);
         removeTypingIndicator();
         appendMessage(result.reply, false);
+        if (result.sessionId) loadSessions();
       } catch (error) {
         if (current !== conversation) return;
         removeTypingIndicator();

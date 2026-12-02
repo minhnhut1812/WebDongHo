@@ -1,7 +1,10 @@
 package com.example.eshop.ai;
 
 import com.example.eshop.cart.Cart;
+import com.example.eshop.cart.CartItem;
 import com.example.eshop.entity.ChatSession;
+import com.example.eshop.entity.Product;
+import com.example.eshop.repository.ProductRepository;
 import com.example.eshop.service.ChatHistoryService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -30,13 +33,15 @@ public class ChatController {
     private final ShopAssistant assistant;
     private final ChatHistoryService chatHistoryService;
     private final Cart cart;
+    private final ProductRepository productRepository;
 
     public record MessageItem(String role, String content) {}
 
     public record ChatRequest(
             @NotBlank @Size(max = 500) String message,
             String sessionId,
-            List<MessageItem> history
+            List<MessageItem> history,
+            Map<Long, Integer> cartItems
     ) {}
 
     public record CreateSessionRequest(String title) {}
@@ -92,6 +97,7 @@ public class ChatController {
         String username = getUsername(principal);
         Map<String, Object> resp = new HashMap<>();
         try {
+            syncCart(req.cartItems());
             if (username != null) {
                 ChatSession session = chatHistoryService.getOrCreateSession(username, req.sessionId());
                 List<MessageItem> history = chatHistoryService.getRecentHistory(session, 8);
@@ -104,11 +110,13 @@ public class ChatController {
                 resp.put("sessionId", session.getId());
                 resp.put("title", session.getTitle());
                 resp.put("cartCount", cart.getTotalQuantity());
+                resp.put("cartItems", cart.toQuantityMap());
                 return ResponseEntity.ok(resp);
             } else {
                 String reply = assistant.ask(req.message(), req.history(), null);
                 resp.put("reply", reply);
                 resp.put("cartCount", cart.getTotalQuantity());
+                resp.put("cartItems", cart.toQuantityMap());
                 return ResponseEntity.ok(resp);
             }
         } catch (ResponseStatusException error) {
@@ -118,6 +126,22 @@ public class ChatController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("error", "Không xử lý được tin nhắn. Vui lòng thử lại sau."));
         }
+    }
+
+    private void syncCart(Map<Long, Integer> requestedItems) {
+        if (requestedItems == null) return;
+        List<CartItem> items = requestedItems.entrySet().stream()
+                .filter(entry -> entry.getKey() != null && entry.getValue() != null && entry.getValue() > 0)
+                .map(entry -> productRepository.findById(entry.getKey())
+                        .map(product -> toCartItem(product, entry.getValue()))
+                        .orElse(null))
+                .filter(item -> item != null)
+                .toList();
+        cart.replaceItems(items);
+    }
+
+    private CartItem toCartItem(Product product, int quantity) {
+        return new CartItem(product.getId(), product.getName(), product.getImageUrl(), product.getPrice(), quantity);
     }
 
     private String getUsername(Principal principal) {

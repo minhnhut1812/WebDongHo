@@ -447,7 +447,25 @@ const AdminDB = (function () {
     const invoice = db.invoices.find(inv => inv.id === id);
     if (!invoice) return null;
 
-    invoice.orderStatus = newStatus;
+    const current = String(invoice.orderStatus || "pending").toLowerCase();
+    const target = String(newStatus || "").toLowerCase();
+
+    if (current === target) return invoice;
+
+    // Kiểm tra quy tắc nghiệp vụ chuyển trạng thái ngay phía client (khớp 1:1 với OrderService)
+    if (current === "completed" || current === "done") {
+      throw new Error(`Đơn hàng ${id} đã hoàn tất, không thể hủy hoặc thay đổi trạng thái.`);
+    }
+    if (current === "cancelled" || current === "canceled") {
+      throw new Error(`Đơn hàng ${id} đã bị hủy, không thể thay đổi trạng thái.`);
+    }
+    if (current === "shipping" && target !== "completed") {
+      throw new Error(`Đơn hàng ${id} đang giao hàng, chỉ có thể chuyển sang Hoàn tất đơn hàng (không thể hủy hay lùi trạng thái).`);
+    }
+    if ((current === "processing" || current === "paid") && target === "pending") {
+      throw new Error(`Đơn hàng ${id} đã thanh toán, không thể quay ngược về Chờ xác nhận.`);
+    }
+
     const statusTextMap = {
       pending: "Chờ xác nhận",
       processing: "Đã thanh toán",
@@ -455,15 +473,8 @@ const AdminDB = (function () {
       completed: "Hoàn tất đơn hàng",
       cancelled: "Đã hủy"
     };
-    invoice.orderStatusText = statusTextMap[newStatus] || "Chờ xác nhận";
 
-    if (newStatus === "completed" || newStatus === "processing") {
-      invoice.paymentStatus = "paid";
-    }
-
-    saveDB(db);
-
-    // Gửi cập nhật trạng thái đơn hàng vào CSDL Spring Boot
+    // Gọi Backend Spring Boot TRƯỚC — nếu Backend từ chối (HTTP 4xx/5xx) thì ném lỗi, KHÔNG ghi đè localStorage
     if (window.AdminApi) {
       const beId = invoice.backendId || extractNumericId(id);
       if (beId) {
@@ -474,15 +485,31 @@ const AdminDB = (function () {
           completed: "DONE",
           cancelled: "CANCELLED"
         };
-        const beStatus = beStatusMap[newStatus] || "NEW";
+        const beStatus = beStatusMap[target] || "NEW";
         try {
           const res = await window.AdminApi.updateOrderStatus(beId, beStatus);
           console.log("✅ Đã cập nhật trạng thái đơn hàng vào CSDL MariaDB:", res);
         } catch (err) {
-          console.warn("⚠️ Cập nhật trạng thái đơn hàng lên CSDL không thành công:", err.message);
+          if (err && err.status) {
+            throw err;
+          }
+          console.warn("⚠️ Backend chưa chạy, tạm cập nhật trạng thái đơn trên LocalStorage:", err.message || err);
         }
       }
     }
+
+    invoice.orderStatus = target;
+    invoice.orderStatusText = statusTextMap[target] || "Chờ xác nhận";
+    if (target === "completed" || target === "processing") {
+      invoice.paymentStatus = "paid";
+    }
+    saveDB(db);
+
+    // Nếu hủy đơn thành công trên Backend, đồng bộ lại tồn kho sản phẩm đã được hoàn
+    if (target === "cancelled" && window.AdminApi && window.AdminApi.isOnline()) {
+      syncFromBackend().catch(() => {});
+    }
+
     return invoice;
   }
 

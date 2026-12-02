@@ -16,7 +16,6 @@
 
                     <a href="about.html" class="list-group-item list-group-item-action">Giới
                         thiệu</a>
-                    <a href="sitemap.html" class="list-group-item list-group-item-action">Sitemap</a>
                     </div>
 
             </div>

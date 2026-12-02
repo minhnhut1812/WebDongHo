@@ -1029,10 +1029,14 @@
               <div class="col-md-6">
                 <div class="admin-form-group">
                   <label for="create-order-customer-phone">Số điện thoại <span class="text-danger">*</span></label>
-                  <input type="tel" inputmode="numeric" class="admin-form-control" id="create-order-customer-phone" placeholder="0901234567 (đủ 10 chữ số)" maxlength="10" pattern="[0-9]{10}" title="Số điện thoại phải gồm đúng 10 chữ số" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" required>
+                  <input type="tel" inputmode="numeric" class="admin-form-control" id="create-order-customer-phone" list="create-order-phone-datalist" autocomplete="off" placeholder="0901234567 (đủ 10 chữ số)" maxlength="10" pattern="[0-9]{10}" title="Số điện thoại phải gồm đúng 10 chữ số" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" required>
+                  <datalist id="create-order-phone-datalist"></datalist>
                 </div>
               </div>
             </div>
+
+            <!-- GỢI Ý & XÁC NHẬN SĐT ĐÃ TỒN TẠI -->
+            <div id="create-order-phone-hint" class="mb-3 d-none" style="font-size: 0.83rem;"></div>
 
             <div class="admin-form-group">
               <label for="create-order-customer-address">Địa chỉ giao nhận</label>

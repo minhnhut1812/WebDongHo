@@ -154,9 +154,44 @@ public class OrderService {
     @PreAuthorize("hasRole('SELLER')")
     @Transactional
     public void updateStatus(Long id, OrderStatus status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Trạng thái đơn hàng không hợp lệ");
+        }
         Order o = findById(id);
-        if (status == OrderStatus.CANCELLED && o.getStatus() != OrderStatus.CANCELLED) {
-            o.getDetails().forEach(d -> d.getProduct().setQuantity(d.getProduct().getQuantity() + d.getQuantity()));
+        OrderStatus current = o.getStatus();
+
+        if (current == status) {
+            return;
+        }
+
+        // Nghiệp vụ chuẩn: Đơn đã hoàn tất (DONE) hoặc đã hủy (CANCELLED) là trạng thái kết thúc
+        if (current == OrderStatus.DONE) {
+            throw new IllegalStateException("Đơn hàng #" + id + " đã hoàn tất, không thể hủy hoặc thay đổi trạng thái.");
+        }
+        if (current == OrderStatus.CANCELLED) {
+            throw new IllegalStateException("Đơn hàng #" + id + " đã bị hủy, không thể khôi phục hay đổi trạng thái.");
+        }
+
+        // Không cho phép hủy đơn đang giao hàng (SHIPPING)
+        if (current == OrderStatus.SHIPPING && status == OrderStatus.CANCELLED) {
+            throw new IllegalStateException("Đơn hàng #" + id + " đang giao hàng, không thể hủy.");
+        }
+
+        // Không cho phép chuyển lùi trạng thái (PAID -> NEW, SHIPPING -> NEW/PAID)
+        if (current == OrderStatus.PAID && status == OrderStatus.NEW) {
+            throw new IllegalStateException("Đơn hàng #" + id + " đã thanh toán, không thể quay ngược về Chờ xác nhận.");
+        }
+        if (current == OrderStatus.SHIPPING && (status == OrderStatus.NEW || status == OrderStatus.PAID)) {
+            throw new IllegalStateException("Đơn hàng #" + id + " đang giao hàng, chỉ có thể chuyển sang Hoàn tất đơn hàng.");
+        }
+
+        // Chỉ hoàn lại tồn kho khi hủy đơn từ NEW hoặc PAID
+        if (status == OrderStatus.CANCELLED) {
+            o.getDetails().forEach(d -> {
+                if (d.getProduct() != null) {
+                    d.getProduct().setQuantity(d.getProduct().getQuantity() + d.getQuantity());
+                }
+            });
         }
         o.setStatus(status);
     }

@@ -203,8 +203,12 @@
 
   function logout() {
     if (typeof CustomerApi !== "undefined") CustomerApi.saveToken(null);
+    localStorage.removeItem("nghiepwatch_customer_token");
+    sessionStorage.removeItem("nghiepwatch_customer_token");
     localStorage.removeItem(CURRENT_USER_KEY);
     sessionStorage.removeItem(CURRENT_USER_KEY);
+    localStorage.removeItem("ACCESS_TOKEN");
+    sessionStorage.removeItem("ACCESS_TOKEN");
     window.location.href = getResolvedPath("customer", "login.html");
   }
 
@@ -231,6 +235,13 @@
     const adminPath = getResolvedPath("admin", "index.html");
     const loginPath = getResolvedPath("customer", "login.html");
     const registerPath = getResolvedPath("customer", "register.html");
+    const accountPath = getResolvedPath("customer", "UserDetail.html");
+    const hasBackendToken = Boolean(
+      sessionStorage.getItem("nghiepwatch_customer_token") ||
+      localStorage.getItem("nghiepwatch_customer_token") ||
+      sessionStorage.getItem("ACCESS_TOKEN") ||
+      localStorage.getItem("ACCESS_TOKEN")
+    );
 
     loginBoxes.forEach(box => {
       if (!user) {
@@ -262,6 +273,7 @@
           </div>
           <div style="font-size: 11px; margin-top: 3px;">
             <span class="badge bg-secondary" style="font-size: 10px;">Khách hàng</span>
+            ${hasBackendToken ? `<a href="${accountPath}" style="margin-left: 4px; text-decoration: underline;">Tài khoản</a>` : ""}
             <a href="javascript:void(0)" onclick="window.NghiepAuth.logout()" style="color: #ef4444; margin-left: 4px; text-decoration: underline;" title="Đăng xuất">Thoát</a>
           </div>
         `;

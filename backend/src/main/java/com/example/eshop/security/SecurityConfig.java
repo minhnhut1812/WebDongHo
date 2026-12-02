@@ -93,6 +93,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/recommend/**").permitAll()
                 .requestMatchers("/api/chat", "/api/chat/**").permitAll()
                 .requestMatchers("/api/orders/**").hasRole("CUSTOMER")
+                .requestMatchers("/api/customer/**").hasRole("CUSTOMER")
                 .requestMatchers("/api/admin/**").hasRole("SELLER")
                 .anyRequest().hasRole("SELLER"))
             .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))

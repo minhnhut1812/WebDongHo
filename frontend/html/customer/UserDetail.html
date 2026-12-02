@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tài khoản của tôi - NghiepWatch</title>
+    <link rel="shortcut icon" href="../../img/nghieplogo.png">
+    <link rel="stylesheet" href="../../fontawesome-free-5.15.4-web/css/all.css">
+    <link rel="stylesheet" href="../../bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../../css/product.css">
+    <link rel="stylesheet" href="../../css/ai-chat-demo.css">
+    <script src="../../bootstrap/js/bootstrap.bundle.min.js"></script>
+    <style>
+        :root {
+            --account-ink: #172554;
+            --account-blue: #1d4ed8;
+            --account-muted: #64748b;
+            --account-border: #dbe3ee;
+            --account-surface: #f1f5f9;
+        }
+
+        html,
+        body {
+            width: 100%;
+            min-height: 100%;
+            margin: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--account-surface);
+            color: var(--account-ink);
+            font-family: system-ui, sans-serif;
+        }
+
+        .outer {
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        #nav {
+            left: 0;
+            right: 0;
+            width: 100%;
+            height: 82px;
+            position: fixed;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            min-height: 82px;
+            padding: 8px 20px;
+            gap: 12px;
+            background: rgba(255, 255, 255, .97);
+            border-bottom: 1px solid var(--account-border);
+            backdrop-filter: blur(10px);
+        }
+
+        #nav .logo {
+            display: flex;
+            align-items: center;
+            flex: 0 0 16%;
+            width: 16%;
+            min-width: 130px;
+            height: 66px;
+        }
+
+        #nav .logo #logo2 {
+            display: block;
+            width: auto;
+            height: 100%;
+            max-width: 100%;
+            position: static;
+            object-fit: contain;
+        }
+
+        #nav .menu {
+            width: auto;
+            flex: 1;
+            position: static;
+            height: auto;
+        }
+
+        #nav .menu ul {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin: 0;
+            padding: 0;
+        }
+
+        #nav .menu ul li {
+            margin: 0;
+        }
+
+        #nav .menu a,
+        #nav .login a,
+        #nav .giohang a {
+            color: var(--account-ink);
+            font-size: 15px;
+            text-decoration: none;
+        }
+
+        #nav .menu a {
+            display: block;
+            padding: 10px 12px;
+            border-radius: 8px;
+        }
+
+        #nav .menu a:hover,
+        #nav .login a:hover,
+        #nav .giohang a:hover {
+            color: var(--account-blue);
+            background: #eff6ff;
+        }
+
+        #nav .timkiem {
+            display: none;
+        }
+
+        #nav .giohang {
+            width: auto;
+            position: static;
+            margin: 0 16px;
+            text-align: center;
+        }
+
+        #nav .login {
+            display: flex;
+            flex: 0 0 44px;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            top: auto;
+            width: 44px;
+            height: 44px;
+            float: none;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .account-menu-toggle {
+            display: grid;
+            width: 44px;
+            height: 44px;
+            place-items: center;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: var(--account-blue);
+            cursor: pointer;
+        }
+
+        .account-menu-toggle:hover,
+        .account-menu-toggle:focus-visible {
+            background: #eff6ff;
+            color: var(--account-blue);
+        }
+
+        #nav .login .account-menu-toggle i {
+            position: static;
+            color: inherit;
+            font-size: 28px;
+        }
+
+        .account-dropdown {
+            width: max-content;
+            min-width: 260px;
+            max-width: calc(100vw - 24px);
+            padding: 8px;
+            border-color: var(--account-border);
+            border-radius: 10px;
+            box-shadow: 0 12px 30px rgba(23, 37, 84, .14);
+        }
+
+        .account-dropdown__identity {
+            padding: 9px 12px;
+            color: var(--account-ink);
+            font-weight: 650;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .account-dropdown .dropdown-item {
+            border-radius: 7px;
+        }
+
+        .account-main {
+            width: min(1180px, calc(100% - 32px));
+            min-height: 70vh;
+            margin: 0 auto;
+            padding: 118px 0 56px;
+            background: transparent;
+        }
+
+        .account-heading {
+            margin-bottom: 24px;
+        }
+
+        .account-heading h1 {
+            margin-bottom: 6px;
+            font-size: clamp(26px, 4vw, 36px);
+            font-weight: 750;
+        }
+
+        .account-heading p {
+            color: var(--account-muted);
+        }
+
+        .account-layout {
+            display: grid;
+            grid-template-columns: 250px minmax(0, 1fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .account-card,
+        .account-sidebar {
+            overflow: hidden;
+            border: 1px solid var(--account-border);
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 8px 24px rgba(23, 37, 84, .05);
+        }
+
+        .account-sidebar {
+            padding: 16px;
+        }
+
+        .account-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 4px 18px;
+            border-bottom: 1px solid var(--account-border);
+        }
+
+        .account-avatar {
+            display: grid;
+            width: 44px;
+            height: 44px;
+            place-items: center;
+            border-radius: 50%;
+            background: #dbeafe;
+            color: var(--account-blue);
+            font-size: 20px;
+        }
+
+        .account-user strong,
+        .account-user small {
+            display: block;
+            overflow-wrap: anywhere;
+        }
+
+        .account-user small {
+            margin-top: 3px;
+            color: var(--account-muted);
+        }
+
+        .account-nav {
+            display: grid;
+            gap: 6px;
+            margin-top: 14px;
+            position: static;
+            top: auto;
+            z-index: auto;
+            width: auto;
+            height: auto;
+        }
+
+        .account-nav button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 12px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--account-ink);
+            text-align: left;
+        }
+
+        .account-nav button:hover,
+        .account-nav button.active {
+            background: #eff6ff;
+            color: var(--account-blue);
+        }
+
+        .account-card {
+            padding: 24px;
+        }
+
+        .account-panel[hidden] {
+            display: none !important;
+        }
+
+        .panel-heading {
+            margin-bottom: 20px;
+        }
+
+        .panel-heading h2 {
+            margin-bottom: 5px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .panel-heading p {
+            margin: 0;
+            color: var(--account-muted);
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .profile-grid .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            font-weight: 650;
+        }
+
+        .form-control {
+            min-height: 44px;
+            border-color: var(--account-border);
+            border-radius: 8px;
+        }
+
+        textarea.form-control {
+            min-height: 92px;
+        }
+
+        .btn-primary {
+            border-color: var(--account-blue);
+            background: var(--account-blue);
+        }
+
+        .orders-table th {
+            white-space: nowrap;
+            color: var(--account-muted);
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .orders-filter-summary {
+            display: flex;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 18px 0 12px;
+            color: var(--account-muted);
+            font-size: 14px;
+        }
+
+        .orders-filter-summary > strong {
+            color: var(--account-ink);
+            white-space: nowrap;
+        }
+
+        .orders-filter-chips {
+            display: flex;
+            flex: 1 1 260px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .orders-filter-empty {
+            color: var(--account-muted);
+        }
+
+        .orders-filter-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 100%;
+            padding: 5px 9px;
+            border: 1px solid #bfdbfe;
+            border-radius: 999px;
+            background: #eff6ff;
+            color: #1e40af;
+            font-size: 12px;
+        }
+
+        .orders-filter-chip button {
+            display: inline-grid;
+            width: 18px;
+            height: 18px;
+            place-items: center;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: inherit;
+        }
+
+        .orders-search {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .orders-search label {
+            margin: 0;
+            font-weight: 650;
+        }
+
+        .orders-search .form-control {
+            min-width: 0;
+        }
+
+        .orders-table th .column-heading {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .column-filter-button {
+            display: inline-grid;
+            width: 27px;
+            height: 27px;
+            place-items: center;
+            padding: 0;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--account-muted);
+        }
+
+        .column-filter-button:hover,
+        .column-filter-button[aria-expanded="true"] {
+            border-color: var(--account-border);
+            background: #eff6ff;
+            color: var(--account-blue);
+        }
+
+        .column-filter-button.has-filter {
+            border-color: #bfdbfe;
+            background: #dbeafe;
+            color: var(--account-blue);
+        }
+
+        #orders-filter-popover {
+            position: fixed;
+            z-index: 1100;
+            width: min(320px, calc(100vw - 24px));
+            padding: 16px;
+            border: 1px solid var(--account-border);
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 16px 40px rgba(23, 37, 84, .2);
+        }
+
+        #orders-filter-popover[hidden],
+        #orders-filter-popover [hidden] {
+            display: none !important;
+        }
+
+        .orders-filter-popover-heading {
+            margin-bottom: 12px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .orders-filter-fields {
+            display: grid;
+            gap: 10px;
+        }
+
+        .orders-filter-fields label {
+            display: grid;
+            gap: 5px;
+            margin: 0;
+            color: var(--account-muted);
+            font-size: 13px;
+        }
+
+        .orders-filter-fields .form-control,
+        .orders-filter-fields .form-select {
+            min-height: 38px;
+            font-size: 14px;
+        }
+
+        .orders-filter-error {
+            margin: 10px 0 0;
+            color: #b91c1c;
+            font-size: 13px;
+        }
+
+        .orders-filter-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .orders-table td {
+            vertical-align: middle;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-new { background: #fff7ed; color: #c2410c; }
+        .status-paid { background: #eff6ff; color: #1d4ed8; }
+        .status-shipping { background: #f5f3ff; color: #6d28d9; }
+        .status-done { background: #ecfdf5; color: #047857; }
+        .status-cancelled { background: #fef2f2; color: #b91c1c; }
+
+        .tracking-steps {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            margin: 18px 0;
+        }
+
+        .tracking-step {
+            padding-top: 10px;
+            border-top: 3px solid var(--account-border);
+            color: var(--account-muted);
+            font-size: 12px;
+        }
+
+        .tracking-step.complete {
+            border-color: #16a34a;
+            color: #166534;
+            font-weight: 650;
+        }
+
+        .order-detail-summary {
+            display: grid;
+            grid-template-columns: 220px max-content;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 16px;
+        }
+
+        .order-detail-date {
+            color: var(--account-ink);
+            font-weight: 600;
+        }
+
+        #order-detail-modal .modal-content {
+            overflow: hidden;
+            border: 0;
+            border-radius: 20px;
+            box-shadow: 0 24px 70px rgba(15, 23, 42, .24);
+        }
+
+        #order-detail-modal .modal-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--account-border);
+        }
+
+        #order-detail-modal .modal-body {
+            padding: 22px 24px;
+        }
+
+        #order-detail-modal .modal-body .bg-light {
+            border-radius: 12px !important;
+        }
+
+        .order-modal-exit {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 8px;
+        }
+
+        .order-item-image {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            background: var(--account-surface);
+            object-fit: contain;
+        }
+
+        #page-message {
+            display: none;
+        }
+
+        footer {
+            position: static;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            height: auto;
+            padding: 28px max(24px, calc((100% - 1180px) / 2));
+            background: #fff;
+            color: var(--account-ink);
+            border-top: 1px solid var(--account-border);
+        }
+
+        footer .logo {
+            flex: 0 0 220px;
+            width: 220px;
+            min-width: 120px;
+        }
+
+        footer .logo img {
+            width: 100%;
+            max-width: none;
+            max-height: none;
+            height: auto;
+            object-fit: contain;
+        }
+
+        footer .TC,
+        footer .DH,
+        footer .GT,
+        footer .LH {
+            flex: 1 1 170px;
+            min-width: 150px;
+        }
+
+        footer a {
+            color: var(--account-ink);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--account-blue);
+        }
+
+        footer img {
+            max-width: 48px;
+            max-height: 32px;
+            margin: 6px 8px 0 0;
+            object-fit: contain;
+        }
+
+        @media (max-width: 800px) {
+            #nav {
+                position: absolute;
+                flex-wrap: wrap;
+                gap: 8px;
+                height: auto;
+            }
+
+            #nav .logo {
+                flex: 0 0 auto;
+                width: auto;
+            }
+
+            #nav .menu {
+                order: 3;
+                flex-basis: 100%;
+            }
+
+            #nav .menu ul {
+                justify-content: center;
+            }
+
+            #nav .menu a {
+                padding: 7px;
+                font-size: 13px;
+            }
+
+            #nav .giohang {
+                margin-left: auto;
+            }
+
+            #nav .login {
+                flex: 0 0 44px;
+            }
+
+            .account-main {
+                padding-top: 150px;
+            }
+
+            .account-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .account-nav {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .account-nav button {
+                justify-content: center;
+                padding: 10px 6px;
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .account-main {
+                width: min(100% - 20px, 1180px);
+                padding-top: 165px;
+            }
+
+            .account-card {
+                padding: 17px;
+            }
+
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-grid .full-width {
+                grid-column: auto;
+            }
+
+            .account-nav button {
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .tracking-step {
+                font-size: 10px;
+            }
+
+            .order-detail-summary {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 8px;
+            }
+
+            .orders-search {
+                grid-template-columns: minmax(0, 1fr) auto;
+            }
+
+            .orders-search label {
+                grid-column: 1 / -1;
+            }
+
+            #order-detail-modal .modal-header,
+            #order-detail-modal .modal-body {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="outer">
+        <header id="nav">
+            <div class="logo">
+                <img src="../../img/logo-re.png" alt="NghiepWatch" id="logo2">
+            </div>
+            <div class="menu">
+                <ul>
+                    <li><a href="index.html">Trang chủ</a></li>
+                    <li><a href="watches.html">Đồng hồ</a></li>
+                    <li><a href="about.html">Giới thiệu</a></li>
+                    <li><a href="contact.html">Liên hệ</a></li>
+                </ul>
+            </div>
+            <div class="timkiem">
+                <input placeholder="Search" type="search" aria-label="Tìm kiếm">
+                <span><i class="fa fa-search" aria-hidden="true"></i></span>
+            </div>
+            <div class="giohang">
+                <a href="checkout.html" aria-label="Mở giỏ hàng"><i class="fa fa-cart-plus" aria-hidden="true"></i></a><br>
+                <a href="checkout.html">Giỏ hàng</a>
+            </div>
+            <div class="login dropdown">
+                <button class="account-menu-toggle" type="button" data-bs-toggle="dropdown"
+                    aria-expanded="false" aria-label="Mở menu tài khoản">
+                    <i class="fa fa-user-circle" aria-hidden="true"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end account-dropdown">
+                    <div class="account-dropdown__identity" id="account-dropdown-identity">Khách hàng</div>
+                    <button class="dropdown-item text-danger" type="button" id="account-logout">
+                        Đăng xuất
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="account-main">
+            <div class="account-heading">
+                <h1>Tài khoản của tôi</h1>
+                <p>Quản lý hồ sơ và theo dõi các đơn hàng bạn đã đặt.</p>
+            </div>
+            <div id="page-message" class="alert" role="status" aria-live="polite"></div>
+
+            <div class="account-layout">
+                <aside class="account-sidebar">
+                    <div class="account-user">
+                        <div class="account-avatar"><i class="fa fa-user" aria-hidden="true"></i></div>
+                        <div>
+                            <strong id="account-name">Khách hàng</strong>
+                            <small id="account-username"></small>
+                        </div>
+                    </div>
+                    <nav class="account-nav" aria-label="Quản lý tài khoản">
+                        <button type="button" class="active" data-panel-target="orders-panel">
+                            <i class="fa fa-box" aria-hidden="true"></i> Đơn hàng
+                        </button>
+                        <button type="button" data-panel-target="profile-panel">
+                            <i class="fa fa-user-edit" aria-hidden="true"></i> Hồ sơ
+                        </button>
+                        <button type="button" data-panel-target="password-panel">
+                            <i class="fa fa-lock" aria-hidden="true"></i> Đổi mật khẩu
+                        </button>
+                    </nav>
+                </aside>
+
+                <div class="account-card">
+                    <section class="account-panel" id="orders-panel">
+                        <div class="panel-heading">
+                            <h2>Lịch sử đặt hàng</h2>
+                            <p>Xem trạng thái và chi tiết từng đơn hàng.</p>
+                        </div>
+                        <div id="orders-message" class="alert" role="status" aria-live="polite" hidden></div>
+                        <div class="orders-filter-summary">
+                            <strong>Filter:</strong>
+                            <div id="orders-filter-chips" class="orders-filter-chips"></div>
+                        </div>
+                        <form id="orders-search-form" class="orders-search" role="search">
+                            <label for="orders-search-input">Search:</label>
+                            <input id="orders-search-input" class="form-control" type="search"
+                                placeholder="Tìm trong thông tin đơn hàng">
+                            <button class="btn btn-primary" type="submit">Tìm</button>
+                        </form>
+                        <div class="table-responsive">
+                            <table class="table orders-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">STT</th>
+                                        <th scope="col">Mã hóa đơn</th>
+                                        <th scope="col">
+                                            <div class="column-heading">
+                                                <span>Ngày đặt</span>
+                                                <button class="column-filter-button" type="button"
+                                                    data-filter-field="date" aria-expanded="false"
+                                                    aria-label="Lọc theo ngày đặt">
+                                                    <i class="fas fa-filter" aria-hidden="true"></i>
+                                                </button>
+                                            </div>
+                                        </th>
+                                        <th scope="col">
+                                            <div class="column-heading">
+                                                <span>Tổng tiền</span>
+                                                <button class="column-filter-button" type="button"
+                                                    data-filter-field="amount" aria-expanded="false"
+                                                    aria-label="Lọc theo tổng tiền">
+                                                    <i class="fas fa-filter" aria-hidden="true"></i>
+                                                </button>
+                                            </div>
+                                        </th>
+                                        <th scope="col">
+                                            <div class="column-heading">
+                                                <span>Trạng thái</span>
+                                                <button class="column-filter-button" type="button"
+                                                    data-filter-field="status" aria-expanded="false"
+                                                    aria-label="Lọc theo trạng thái">
+                                                    <i class="fas fa-filter" aria-hidden="true"></i>
+                                                </button>
+                                            </div>
+                                        </th>
+                                        <th scope="col" aria-label="Thao tác"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-list"></tbody>
+                            </table>
+                        </div>
+                        <div id="orders-filter-popover" role="dialog" aria-labelledby="orders-filter-title" hidden>
+                            <div class="orders-filter-popover-heading" id="orders-filter-title">Lọc đơn hàng</div>
+                            <form id="orders-column-filter-form">
+                                <div id="date-filter-fields" class="orders-filter-fields" hidden>
+                                    <label for="filter-date-from">
+                                        Từ ngày, giờ
+                                        <input id="filter-date-from" class="form-control" type="datetime-local">
+                                    </label>
+                                    <label for="filter-date-to">
+                                        Đến ngày, giờ
+                                        <input id="filter-date-to" class="form-control" type="datetime-local">
+                                    </label>
+                                </div>
+                                <div id="amount-filter-fields" class="orders-filter-fields" hidden>
+                                    <label for="filter-amount-min">
+                                        Từ số tiền
+                                        <input id="filter-amount-min" class="form-control" type="number" min="0"
+                                            step="0.01" inputmode="decimal" placeholder="Không giới hạn">
+                                    </label>
+                                    <label for="filter-amount-max">
+                                        Đến số tiền
+                                        <input id="filter-amount-max" class="form-control" type="number" min="0"
+                                            step="0.01" inputmode="decimal" placeholder="Không giới hạn">
+                                    </label>
+                                </div>
+                                <div id="status-filter-fields" class="orders-filter-fields" hidden>
+                                    <label for="filter-order-status">
+                                        Trạng thái đơn hàng
+                                        <select id="filter-order-status" class="form-select">
+                                            <option value="">Tất cả trạng thái</option>
+                                            <option value="NEW">Chờ xác nhận</option>
+                                            <option value="PAID">Đã thanh toán</option>
+                                            <option value="SHIPPING">Đang giao</option>
+                                            <option value="DONE">Đã giao</option>
+                                            <option value="CANCELLED">Đã hủy</option>
+                                        </select>
+                                    </label>
+                                </div>
+                                <div id="column-filter-error" class="orders-filter-error" role="alert" hidden></div>
+                                <div class="orders-filter-actions">
+                                    <button class="btn btn-sm btn-outline-secondary" type="button"
+                                        id="clear-column-filter">Xóa lọc</button>
+                                    <button class="btn btn-sm btn-primary" type="submit">Áp dụng</button>
+                                </div>
+                            </form>
+                        </div>
+                    </section>
+
+                    <section class="account-panel" id="profile-panel" hidden>
+                        <div class="panel-heading">
+                            <h2>Thông tin cá nhân</h2>
+                            <p>Cập nhật tên, email, số điện thoại và địa chỉ của bạn.</p>
+                        </div>
+                        <div id="profile-message" class="alert" role="status" aria-live="polite" hidden></div>
+                        <form id="profile-form">
+                            <div class="profile-grid">
+                                <div>
+                                    <label class="form-label" for="profile-username">Tên đăng nhập</label>
+                                    <input class="form-control" id="profile-username" readonly>
+                                </div>
+                                <div>
+                                    <label class="form-label" for="profile-full-name">Họ và tên</label>
+                                    <input class="form-control" id="profile-full-name" maxlength="100" required>
+                                </div>
+                                <div>
+                                    <label class="form-label" for="profile-email">Email</label>
+                                    <input class="form-control" id="profile-email" type="email" maxlength="100" required>
+                                </div>
+                                <div>
+                                    <label class="form-label" for="profile-phone">Số điện thoại</label>
+                                    <input class="form-control" id="profile-phone" type="tel" inputmode="numeric"
+                                        pattern="0[0-9]{9}" maxlength="10" placeholder="10 số, bắt đầu bằng 0">
+                                </div>
+                                <div class="full-width">
+                                    <label class="form-label" for="profile-address">Địa chỉ</label>
+                                    <textarea class="form-control" id="profile-address" maxlength="255"></textarea>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary mt-4" type="submit">
+                                <i class="fa fa-save me-1" aria-hidden="true"></i> Lưu thay đổi
+                            </button>
+                        </form>
+                    </section>
+
+                    <section class="account-panel" id="password-panel" hidden>
+                        <div class="panel-heading">
+                            <h2>Đổi mật khẩu</h2>
+                            <p>Mật khẩu mới cần có ít nhất 6 ký tự.</p>
+                        </div>
+                        <div id="password-message" class="alert" role="status" aria-live="polite" hidden></div>
+                        <form id="password-form" class="profile-grid">
+                            <div class="full-width">
+                                <label class="form-label" for="current-password">Mật khẩu hiện tại</label>
+                                <input class="form-control" id="current-password" type="password"
+                                    autocomplete="current-password" required>
+                            </div>
+                            <div>
+                                <label class="form-label" for="new-password">Mật khẩu mới</label>
+                                <input class="form-control" id="new-password" type="password" minlength="6"
+                                    maxlength="50" autocomplete="new-password" required>
+                            </div>
+                            <div>
+                                <label class="form-label" for="confirm-password">Nhập lại mật khẩu mới</label>
+                                <input class="form-control" id="confirm-password" type="password" minlength="6"
+                                    maxlength="50" autocomplete="new-password" required>
+                            </div>
+                            <div class="full-width">
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="fa fa-key me-1" aria-hidden="true"></i> Cập nhật mật khẩu
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+                </div>
+            </div>
+        </main>
+
+        <div class="modal fade" id="order-detail-modal" tabindex="-1" aria-labelledby="order-modal-title"
+            aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="order-modal-title">Chi tiết đơn hàng</h2>
+                        <button type="button" class="btn btn-outline-secondary btn-sm order-modal-exit"
+                            data-bs-dismiss="modal">
+                            <i class="fas fa-times" aria-hidden="true"></i> Thoát
+                        </button>
+                    </div>
+                    <div class="modal-body" id="order-detail-content"></div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="logo">
+                <img src="../../img/nghieplogo.png" alt="NghiepWatch">
+            </div>
+            <div class="TC">
+                <a href="index.html"><b>TRANG CHỦ</b></a><br><br><br>
+                <b>Phương thức thanh toán:</b><br>
+                <span>
+                    <img src="../../img/vietinbank-removebg-preview.png" alt="VietinBank">
+                    <img src="../../img/agribank-removebg-preview.png" alt="Agribank">
+                    <img src="../../img/MBBank-removebg-preview.png" alt="MB Bank">
+                    <img src="../../img/BIDN-removebg-preview.png" alt="BIDV">
+                    <img src="../../img/vietcombank-removebg-preview.png" alt="Vietcombank">
+                </span>
+            </div>
+            <div class="DH">
+                <b><a href="watches.html">ĐỒNG HỒ</a></b><br>
+                <a href="watches.html">Đồng hồ thông minh</a><br>
+                <a href="watches.html">Đồng hồ cơ</a><br>
+                <a href="watches.html">Đồng hồ điện tử</a>
+            </div>
+            <div class="GT">
+                <a href="about.html"><b>GIỚI THIỆU</b></a><br>
+                <a href="about.html">Giới thiệu NghiepWatch</a>
+            </div>
+            <div class="LH">
+                <a href="contact.html"><b>LIÊN HỆ</b></a>
+                <p>Hotline tư vấn: 0300111122</p>
+                <p>Email: nghiepwatch.com</p>
+                <p>Địa chỉ: 12 Nguyễn Văn Bảo, Phường 4, Gò Vấp, TPHCM.</p>
+                <ul class="nav">
+                    <li><a href="#" aria-label="Facebook"><i class="fa fa-facebook"></i></a></li>
+                    <li><a href="#" aria-label="Twitter"><i class="fa fa-twitter"></i></a></li>
+                    <li><a href="#" aria-label="Instagram"><i class="fa fa-instagram"></i></a></li>
+                </ul>
+            </div>
+        </footer>
+    </div>
+
+    <script src="../../js/auth-demo.js"></script>
+    <script>
+        (() => {
+            const apiBase = (() => {
+                if (window.NW_API_BASE) return `${window.NW_API_BASE.replace(/\/$/, "")}/customer`;
+                const base = new URL("/api/customer", location.protocol === "file:" ? "http://localhost:8090" : location.href);
+                base.port = "8090";
+                return base.toString();
+            })();
+            const token = sessionStorage.getItem("nghiepwatch_customer_token")
+                || localStorage.getItem("nghiepwatch_customer_token")
+                || sessionStorage.getItem("ACCESS_TOKEN")
+                || localStorage.getItem("ACCESS_TOKEN");
+            let accountProfile = null;
+            const orderStatuses = ["NEW", "PAID", "SHIPPING", "DONE"];
+            const statusLabels = {
+                NEW: "Chờ xác nhận",
+                PAID: "Đã thanh toán",
+                SHIPPING: "Đang giao",
+                DONE: "Đã giao",
+                CANCELLED: "Đã hủy"
+            };
+            const selectedOrderFilters = {
+                from: "",
+                to: "",
+                minAmount: "",
+                maxAmount: "",
+                status: ""
+            };
+            let activeFilterField = null;
+            const pageMessage = document.getElementById("page-message");
+            const detailModal = bootstrap.Modal.getOrCreateInstance(
+                document.getElementById("order-detail-modal")
+            );
+            const filterPopover = document.getElementById("orders-filter-popover");
+            const filterForm = document.getElementById("orders-column-filter-form");
+            const filterError = document.getElementById("column-filter-error");
+
+            function updateAccountIdentity(profile = accountProfile || {}) {
+                const user = window.NghiepAuth?.getCurrentUser?.() || {};
+                const role = user.roleName ||
+                    (window.NghiepAuth?.isAdmin?.(user.role) ? "Quản trị viên" : "Khách hàng");
+                const name = profile.fullName || profile.fullname ||
+                    user.fullname || user.fullName || user.username || "Khách hàng";
+                const identity = document.getElementById("account-dropdown-identity");
+                if (identity) identity.textContent = `${role}: ${name}`;
+            }
+
+            function setupAccountDropdown() {
+                const accountMenu = document.querySelector("#nav .login");
+                if (!accountMenu) return;
+
+                accountMenu.className = "login dropdown";
+                accountMenu.innerHTML = `
+                    <button class="account-menu-toggle" type="button" data-bs-toggle="dropdown"
+                        aria-expanded="false" aria-label="Mở menu tài khoản">
+                        <i class="fa fa-user-circle" aria-hidden="true"></i>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end account-dropdown">
+                        <div class="account-dropdown__identity" id="account-dropdown-identity"></div>
+                        <button class="dropdown-item text-danger" type="button" id="account-logout">
+                            Đăng xuất
+                        </button>
+                    </div>
+                `;
+                updateAccountIdentity();
+                accountMenu.querySelector("#account-logout").addEventListener("click", () => {
+                    window.NghiepAuth.logout();
+                });
+            }
+
+            document.addEventListener("DOMContentLoaded", setupAccountDropdown, { once: true });
+
+            function showMessage(element, message, isError) {
+                element.textContent = message;
+                element.className = `alert ${isError ? "alert-danger" : "alert-success"}`;
+                element.hidden = false;
+                element.style.display = "block";
+            }
+
+            function clearMessage(element) {
+                element.textContent = "";
+                element.hidden = true;
+                element.style.display = "none";
+            }
+
+            function formatDate(value) {
+                if (!value) return "—";
+                const date = new Date(value);
+                return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("vi-VN");
+            }
+
+            function formatMoney(value) {
+                return new Intl.NumberFormat("vi-VN", {
+                    style: "currency",
+                    currency: "VND",
+                    maximumFractionDigits: 0
+                }).format(Number(value) || 0);
+            }
+
+            function createElement(tag, className, text) {
+                const element = document.createElement(tag);
+                if (className) element.className = className;
+                if (text !== undefined) element.textContent = text;
+                return element;
+            }
+
+            function statusBadge(status) {
+                const normalized = String(status || "").toUpperCase();
+                const badge = createElement(
+                    "span",
+                    `status-badge status-${normalized.toLowerCase()}`,
+                    statusLabels[normalized] || normalized || "Chưa rõ"
+                );
+                return badge;
+            }
+
+            function clearFilterValues(field) {
+                if (field === "date") {
+                    selectedOrderFilters.from = "";
+                    selectedOrderFilters.to = "";
+                    document.getElementById("filter-date-from").value = "";
+                    document.getElementById("filter-date-to").value = "";
+                } else if (field === "amount") {
+                    selectedOrderFilters.minAmount = "";
+                    selectedOrderFilters.maxAmount = "";
+                    document.getElementById("filter-amount-min").value = "";
+                    document.getElementById("filter-amount-max").value = "";
+                } else if (field === "status") {
+                    selectedOrderFilters.status = "";
+                    document.getElementById("filter-order-status").value = "";
+                }
+                filterError.hidden = true;
+                filterError.textContent = "";
+            }
+
+            function renderFilterSummary() {
+                const chips = document.getElementById("orders-filter-chips");
+                chips.replaceChildren();
+
+                const entries = [];
+                if (selectedOrderFilters.from || selectedOrderFilters.to) {
+                    const from = selectedOrderFilters.from.replace("T", " ");
+                    const to = selectedOrderFilters.to.replace("T", " ");
+                    entries.push({
+                        field: "date",
+                        label: `Ngày đặt: ${from || "bất kỳ"} – ${to || "bất kỳ"}`
+                    });
+                }
+                if (selectedOrderFilters.minAmount || selectedOrderFilters.maxAmount) {
+                    const min = selectedOrderFilters.minAmount
+                        ? formatMoney(selectedOrderFilters.minAmount)
+                        : "bất kỳ";
+                    const max = selectedOrderFilters.maxAmount
+                        ? formatMoney(selectedOrderFilters.maxAmount)
+                        : "bất kỳ";
+                    entries.push({ field: "amount", label: `Tổng tiền: ${min} – ${max}` });
+                }
+                if (selectedOrderFilters.status) {
+                    entries.push({
+                        field: "status",
+                        label: `Trạng thái: ${statusLabels[selectedOrderFilters.status]}`
+                    });
+                }
+
+                if (entries.length === 0) {
+                    chips.append(createElement(
+                        "span",
+                        "orders-filter-empty",
+                        "không có (hiển thị tất cả hóa đơn theo ngày mua gần nhất)"
+                    ));
+                }
+
+                entries.forEach(entry => {
+                    const chip = createElement("span", "orders-filter-chip");
+                    chip.append(createElement("span", "", entry.label));
+                    const remove = createElement("button", "", "");
+                    remove.type = "button";
+                    remove.setAttribute("aria-label", `Xóa lọc ${entry.label}`);
+                    remove.innerHTML = '<i class="fas fa-times" aria-hidden="true"></i>';
+                    remove.addEventListener("click", () => {
+                        clearFilterValues(entry.field);
+                        renderFilterSummary();
+                    });
+                    chip.append(remove);
+                    chips.append(chip);
+                });
+
+                document.querySelectorAll(".column-filter-button").forEach(button => {
+                    const field = button.dataset.filterField;
+                    const hasFilter = field === "date"
+                        ? Boolean(selectedOrderFilters.from || selectedOrderFilters.to)
+                        : field === "amount"
+                            ? Boolean(selectedOrderFilters.minAmount || selectedOrderFilters.maxAmount)
+                            : Boolean(selectedOrderFilters.status);
+                    button.classList.toggle("has-filter", hasFilter);
+                });
+            }
+
+            function closeColumnFilter() {
+                filterPopover.hidden = true;
+                activeFilterField = null;
+                document.querySelectorAll(".column-filter-button").forEach(button => {
+                    button.setAttribute("aria-expanded", "false");
+                });
+            }
+
+            function positionColumnFilter(button) {
+                const trigger = button.getBoundingClientRect();
+                const popover = filterPopover.getBoundingClientRect();
+                const margin = 12;
+                const left = Math.min(
+                    Math.max(margin, trigger.left),
+                    window.innerWidth - popover.width - margin
+                );
+                let top = trigger.bottom + 8;
+                if (top + popover.height > window.innerHeight - margin) {
+                    top = Math.max(margin, trigger.top - popover.height - 8);
+                }
+                filterPopover.style.left = `${left}px`;
+                filterPopover.style.top = `${top}px`;
+            }
+
+            function openColumnFilter(button) {
+                const field = button.dataset.filterField;
+                if (activeFilterField === field && !filterPopover.hidden) {
+                    closeColumnFilter();
+                    return;
+                }
+
+                activeFilterField = field;
+                document.getElementById("orders-filter-title").textContent =
+                    field === "date" ? "Lọc theo ngày đặt"
+                        : field === "amount" ? "Lọc theo tổng tiền"
+                            : "Lọc theo trạng thái";
+                document.getElementById("date-filter-fields").hidden = field !== "date";
+                document.getElementById("amount-filter-fields").hidden = field !== "amount";
+                document.getElementById("status-filter-fields").hidden = field !== "status";
+                document.getElementById("filter-date-from").value = selectedOrderFilters.from;
+                document.getElementById("filter-date-to").value = selectedOrderFilters.to;
+                document.getElementById("filter-amount-min").value = selectedOrderFilters.minAmount;
+                document.getElementById("filter-amount-max").value = selectedOrderFilters.maxAmount;
+                document.getElementById("filter-order-status").value = selectedOrderFilters.status;
+                filterError.hidden = true;
+                filterError.textContent = "";
+                filterPopover.hidden = false;
+                document.querySelectorAll(".column-filter-button").forEach(item => {
+                    item.setAttribute("aria-expanded", String(item === button));
+                });
+                positionColumnFilter(button);
+            }
+
+            document.querySelectorAll(".column-filter-button").forEach(button => {
+                button.addEventListener("click", () => openColumnFilter(button));
+            });
+
+            filterForm.addEventListener("submit", event => {
+                event.preventDefault();
+                filterError.hidden = true;
+                filterError.textContent = "";
+
+                if (activeFilterField === "date") {
+                    const from = document.getElementById("filter-date-from").value;
+                    const to = document.getElementById("filter-date-to").value;
+                    if (from && to && new Date(from) > new Date(to)) {
+                        filterError.textContent = "Ngày bắt đầu phải trước ngày kết thúc.";
+                        filterError.hidden = false;
+                        return;
+                    }
+                    selectedOrderFilters.from = from;
+                    selectedOrderFilters.to = to;
+                } else if (activeFilterField === "amount") {
+                    const minAmount = document.getElementById("filter-amount-min").value;
+                    const maxAmount = document.getElementById("filter-amount-max").value;
+                    if (minAmount && maxAmount && Number(minAmount) > Number(maxAmount)) {
+                        filterError.textContent = "Số tiền tối thiểu phải nhỏ hơn hoặc bằng tối đa.";
+                        filterError.hidden = false;
+                        return;
+                    }
+                    selectedOrderFilters.minAmount = minAmount;
+                    selectedOrderFilters.maxAmount = maxAmount;
+                } else if (activeFilterField === "status") {
+                    selectedOrderFilters.status =
+                        document.getElementById("filter-order-status").value;
+                }
+
+                renderFilterSummary();
+                closeColumnFilter();
+            });
+
+            document.getElementById("clear-column-filter").addEventListener("click", () => {
+                if (!activeFilterField) return;
+                clearFilterValues(activeFilterField);
+                renderFilterSummary();
+            });
+
+            document.addEventListener("click", event => {
+                if (filterPopover.hidden) return;
+                if (filterPopover.contains(event.target) ||
+                    event.target.closest(".column-filter-button")) return;
+                closeColumnFilter();
+            });
+
+            document.addEventListener("keydown", event => {
+                if (event.key === "Escape" && !filterPopover.hidden) closeColumnFilter();
+            });
+
+            window.addEventListener("scroll", closeColumnFilter, true);
+
+            async function request(path, options = {}) {
+                if (!token) {
+                    window.location.replace("login.html");
+                    throw new Error("Bạn cần đăng nhập để xem thông tin tài khoản.");
+                }
+
+                const headers = new Headers(options.headers || {});
+                headers.set("Authorization", `Bearer ${token}`);
+                if (options.body) headers.set("Content-Type", "application/json");
+
+                const response = await fetch(`${apiBase}${path}`, { ...options, headers });
+                const contentType = response.headers.get("content-type") || "";
+                const data = contentType.includes("application/json") ? await response.json() : null;
+
+                if (response.status === 401) {
+                    window.location.replace("login.html");
+                    throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+                }
+                if (!response.ok) {
+                    throw new Error(data?.error || data?.message || `Lỗi HTTP ${response.status}`);
+                }
+                return data;
+            }
+
+            function setSubmitState(form, disabled) {
+                const button = form.querySelector('button[type="submit"]');
+                if (button) button.disabled = disabled;
+            }
+
+            async function loadProfile() {
+                const message = document.getElementById("profile-message");
+                try {
+                    const profile = await request("/profile");
+                    accountProfile = profile;
+                    document.getElementById("account-name").textContent = profile.fullName || profile.username;
+                    document.getElementById("account-username").textContent = `@${profile.username}`;
+                    updateAccountIdentity();
+                    document.getElementById("profile-username").value = profile.username || "";
+                    document.getElementById("profile-full-name").value = profile.fullName || "";
+                    document.getElementById("profile-email").value = profile.email || "";
+                    document.getElementById("profile-phone").value = profile.phone || "";
+                    document.getElementById("profile-address").value = profile.address || "";
+                } catch (error) {
+                    showMessage(message, error.message, true);
+                }
+            }
+
+            function renderOrders(orders) {
+                const list = document.getElementById("orders-list");
+                list.replaceChildren();
+
+                if (!orders.length) {
+                    const row = createElement("tr");
+                    const cell = createElement("td", "text-center text-muted py-4",
+                        "Bạn chưa có đơn hàng nào gắn với tài khoản này.");
+                    cell.colSpan = 6;
+                    row.append(cell);
+                    list.append(row);
+                    return;
+                }
+
+                orders.forEach((order, index) => {
+                    const row = createElement("tr");
+                    row.append(
+                        createElement("td", "text-muted", String(index + 1)),
+                        createElement("td", "fw-semibold", `#${order.id}`),
+                        createElement("td", "", formatDate(order.orderDate)),
+                        createElement("td", "fw-semibold", formatMoney(order.totalAmount))
+                    );
+                    const statusCell = createElement("td");
+                    statusCell.append(statusBadge(order.status));
+                    row.append(statusCell);
+
+                    const actionCell = createElement("td", "text-end");
+                    const button = createElement("button", "btn btn-sm btn-outline-primary", "Chi tiết");
+                    button.type = "button";
+                    button.addEventListener("click", () => loadOrderDetail(order.id));
+                    actionCell.append(button);
+                    row.append(actionCell);
+                    list.append(row);
+                });
+            }
+
+            async function loadOrders() {
+                const message = document.getElementById("orders-message");
+                const form = document.getElementById("orders-search-form");
+                const params = new URLSearchParams();
+                if (selectedOrderFilters.from) params.set("from", selectedOrderFilters.from);
+                if (selectedOrderFilters.to) params.set("to", selectedOrderFilters.to);
+                if (selectedOrderFilters.minAmount) {
+                    params.set("minAmount", selectedOrderFilters.minAmount);
+                }
+                if (selectedOrderFilters.maxAmount) {
+                    params.set("maxAmount", selectedOrderFilters.maxAmount);
+                }
+                if (selectedOrderFilters.status) params.set("status", selectedOrderFilters.status);
+                const search = document.getElementById("orders-search-input").value.trim();
+                if (search) params.set("search", search);
+                const query = params.toString();
+
+                clearMessage(message);
+                setSubmitState(form, true);
+                try {
+                    const orders = await request(`/orders${query ? `?${query}` : ""}`);
+                    renderOrders(orders);
+                } catch (error) {
+                    showMessage(message, error.message, true);
+                } finally {
+                    setSubmitState(form, false);
+                }
+            }
+
+            document.getElementById("orders-search-form").addEventListener("submit", event => {
+                event.preventDefault();
+                loadOrders();
+            });
+
+            function resolveImageUrl(imageUrl) {
+                if (!imageUrl) return "";
+                if (/^(https?:|data:)/i.test(imageUrl)) return imageUrl;
+                return `/${imageUrl.replace(/^(\.\.\/)+/, "").replace(/^\/+/, "")}`;
+            }
+
+            function renderTracking(status) {
+                const normalized = String(status || "").toUpperCase();
+                if (normalized === "CANCELLED") {
+                    return createElement("div", "alert alert-danger", "Đơn hàng này đã bị hủy.");
+                }
+
+                const currentStep = orderStatuses.indexOf(normalized);
+                const steps = createElement("div", "tracking-steps");
+                ["Đã đặt", "Đã thanh toán", "Đang giao", "Đã giao"].forEach((label, index) => {
+                    steps.append(createElement(
+                        "div",
+                        `tracking-step${currentStep >= index ? " complete" : ""}`,
+                        label
+                    ));
+                });
+                return steps;
+            }
+
+            function renderOrderDetail(order) {
+                const content = document.getElementById("order-detail-content");
+                content.replaceChildren();
+                document.getElementById("order-modal-title").textContent = `Đơn hàng #${order.id}`;
+
+                const summary = createElement("div", "order-detail-summary");
+                summary.append(
+                    createElement("span", "order-detail-date", `Ngày đặt: ${formatDate(order.orderDate)}`),
+                    statusBadge(order.status)
+                );
+                content.append(summary, renderTracking(order.status));
+
+                const customerInfo = createElement("div", "row g-2 mb-4");
+                [
+                    ["Người nhận", order.customerName],
+                    ["Điện thoại", order.phone],
+                    ["Địa chỉ", order.address],
+                    ["Thanh toán", order.paymentMethod === "BANKING" ? "Chuyển khoản" : "Thanh toán khi nhận hàng"],
+                    ["Ghi chú", order.note || "Không có"]
+                ].forEach(([label, value]) => {
+                    const column = createElement("div", "col-md-6");
+                    const info = createElement("div", "p-3 rounded border bg-light");
+                    info.append(createElement("small", "text-muted d-block", label));
+                    info.append(createElement("span", "fw-semibold", value || "—"));
+                    column.append(info);
+                    customerInfo.append(column);
+                });
+                content.append(customerInfo);
+
+                const table = createElement("table", "table align-middle");
+                const head = createElement("thead");
+                const headerRow = createElement("tr");
+                ["Sản phẩm", "Số lượng", "Đơn giá", "Thành tiền"].forEach(label => {
+                    headerRow.append(createElement("th", "", label));
+                });
+                head.append(headerRow);
+                table.append(head);
+
+                const body = createElement("tbody");
+                (order.items || []).forEach(item => {
+                    const row = createElement("tr");
+                    const productCell = createElement("td");
+                    const product = createElement("div", "d-flex align-items-center gap-2");
+                    if (item.imageUrl) {
+                        const image = createElement("img", "order-item-image");
+                        image.src = resolveImageUrl(item.imageUrl);
+                        image.alt = item.productName || "Sản phẩm";
+                        image.onerror = () => {
+                            image.onerror = null;
+                            image.src = "../../img/nghieplogo.png";
+                        };
+                        product.append(image);
+                    }
+                    product.append(createElement("span", "fw-semibold", item.productName || "Sản phẩm"));
+                    productCell.append(product);
+                    row.append(
+                        productCell,
+                        createElement("td", "", String(item.quantity ?? 0)),
+                        createElement("td", "", formatMoney(item.unitPrice)),
+                        createElement("td", "fw-semibold", formatMoney(item.subtotal))
+                    );
+                    body.append(row);
+                });
+                table.append(body);
+                content.append(table);
+                const total = createElement("div", "text-end fs-5 fw-bold",
+                    `Tổng cộng: ${formatMoney(order.totalAmount)}`);
+                content.append(total);
+            }
+
+            async function loadOrderDetail(id) {
+                const content = document.getElementById("order-detail-content");
+                content.textContent = "Đang tải chi tiết đơn hàng...";
+                detailModal.show();
+                try {
+                    renderOrderDetail(await request(`/orders/${encodeURIComponent(id)}`));
+                } catch (error) {
+                    content.textContent = error.message;
+                }
+            }
+
+            document.querySelectorAll("[data-panel-target]").forEach(button => {
+                button.addEventListener("click", () => {
+                    document.querySelectorAll("[data-panel-target]").forEach(item => {
+                        item.classList.toggle("active", item === button);
+                    });
+                    document.querySelectorAll(".account-panel").forEach(panel => {
+                        panel.hidden = panel.id !== button.dataset.panelTarget;
+                    });
+                });
+            });
+
+            document.getElementById("profile-form").addEventListener("submit", async event => {
+                event.preventDefault();
+                const form = event.currentTarget;
+                const message = document.getElementById("profile-message");
+                clearMessage(message);
+                setSubmitState(form, true);
+                try {
+                    const profile = await request("/profile", {
+                        method: "PUT",
+                        body: JSON.stringify({
+                            fullName: document.getElementById("profile-full-name").value,
+                            email: document.getElementById("profile-email").value,
+                            phone: document.getElementById("profile-phone").value,
+                            address: document.getElementById("profile-address").value
+                        })
+                    });
+                    accountProfile = profile;
+                    document.getElementById("account-name").textContent = profile.fullName || profile.username;
+                    updateAccountIdentity();
+                    showMessage(message, "Đã cập nhật thông tin cá nhân.", false);
+                } catch (error) {
+                    showMessage(message, error.message, true);
+                } finally {
+                    setSubmitState(form, false);
+                }
+            });
+
+            document.getElementById("password-form").addEventListener("submit", async event => {
+                event.preventDefault();
+                const form = event.currentTarget;
+                const message = document.getElementById("password-message");
+                clearMessage(message);
+                setSubmitState(form, true);
+                try {
+                    await request("/password", {
+                        method: "PUT",
+                        body: JSON.stringify({
+                            currentPassword: document.getElementById("current-password").value,
+                            newPassword: document.getElementById("new-password").value,
+                            confirmPassword: document.getElementById("confirm-password").value
+                        })
+                    });
+                    form.reset();
+                    showMessage(message, "Đổi mật khẩu thành công.", false);
+                } catch (error) {
+                    showMessage(message, error.message, true);
+                } finally {
+                    setSubmitState(form, false);
+                }
+            });
+
+            if (!token) {
+                showMessage(pageMessage, "Bạn cần đăng nhập bằng tài khoản khách hàng để xem trang này.", true);
+                window.setTimeout(() => window.location.replace("login.html"), 700);
+            } else {
+                renderFilterSummary();
+                Promise.all([loadProfile(), loadOrders()]);
+            }
+        })();
+    </script>
+</body>
+
+</html>

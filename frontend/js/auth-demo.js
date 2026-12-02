@@ -1,102 +1,65 @@
 /**
  * auth-demo.js
- * Quản lý Xác thực & Phân quyền Người Dùng NghiepWatch
- * Dùng chung một form Đăng nhập cho cả Khách hàng và Quản trị viên
+ * Quản lý Xác thực Người Dùng NghiepWatch
+ * Dùng chung một form Đăng nhập cho cả Khách hàng và Quản trị viên (1 cấp Admin duy nhất)
  * Tự động nhận biết vai trò (Role) để điều hướng vào UI tương ứng:
- *  - Khách hàng (customer) -> Trang chủ bán hàng (index.html)
- *  - Quản trị viên / Nhân viên (admin, manager, sales...) -> Trang Quản trị (Admin.html)
+ *  - Khách hàng (ROLE_CUSTOMER) -> Trang chủ bán hàng (index.html)
+ *  - Quản trị viên (ROLE_SELLER) -> Trang Quản trị (admin/index.html)
  */
 
 (function () {
   const USERS_KEY = "nghiepWatchDemoUsers";
   const CURRENT_USER_KEY = "nghiepWatchCurrentUser";
 
-  // Danh sách tài khoản mặc định được tích hợp sẵn
+  // Danh sách tài khoản mặc định đồng bộ với CSDL (chỉ 2 vai trò: ROLE_SELLER và ROLE_CUSTOMER)
   const DEFAULT_ACCOUNTS = [
-    // 1. Tài khoản Quản trị viên & Nhân viên (Admin / Staff)
+    // 1. Tài khoản Quản trị viên (ROLE_SELLER - 1 cấp duy nhất)
     {
       username: "admin_nghiep",
       password: "Watch1234",
       email: "nghiep.admin@nghiepwatch.com",
       fullname: "Nguyễn Văn Nghiệp",
       role: "ROLE_SELLER",
-      roleName: "Quản trị viên Hệ thống"
+      roleName: "Quản trị viên"
     },
     {
       username: "seller1",
       password: "123456",
-      email: "seller1@eshop.com",
-      fullname: "Người Bán (Tài khoản CSDL)",
+      email: "seller1@eshop.vn",
+      fullname: "Trần Văn Bán",
       role: "ROLE_SELLER",
-      roleName: "Quản trị viên Cửa hàng"
+      roleName: "Quản trị viên"
     },
     {
       username: "minhnhut1812",
       password: "Watch1234",
       email: "minhnhut1812@nghiepwatch.com",
-      fullname: "Minh Nhựt (Quản trị viên)",
+      fullname: "Minh Nhựt",
       role: "ROLE_SELLER",
-      roleName: "Quản trị viên Hệ thống"
-    },
-    {
-      username: "linh_bp",
-      password: "Watch1234",
-      email: "linh.bp@nghiepwatch.com",
-      fullname: "Bùi Phương Linh",
-      role: "manager",
-      roleName: "Quản lý Cửa hàng"
-    },
-    {
-      username: "duc_sales",
-      password: "Watch1234",
-      email: "duc.sales@nghiepwatch.com",
-      fullname: "Trần Hữu Đức",
-      role: "sales",
-      roleName: "Chuyên viên Bán hàng"
-    },
-    {
-      username: "mai_accountant",
-      password: "Watch1234",
-      email: "mai.kt@nghiepwatch.com",
-      fullname: "Ngô Thanh Mai",
-      role: "accountant",
-      roleName: "Kế toán & Thu ngân"
+      roleName: "Quản trị viên"
     },
 
-    // 2. Tài khoản Khách hàng (Customers)
+    // 2. Tài khoản Khách hàng (ROLE_CUSTOMER)
     {
       username: "demo01",
       password: "Watch1234",
       email: "demo@nghiepwatch.com",
       fullname: "Khách Hàng Demo",
-      role: "customer",
+      role: "ROLE_CUSTOMER",
       roleName: "Khách hàng"
     },
     {
       username: "customer1",
       password: "123456",
-      email: "customer1@eshop.com",
-      fullname: "Khách Hàng 1 (Tài khoản CSDL)",
-      role: "customer",
+      email: "customer1@gmail.com",
+      fullname: "Nguyễn Văn Mua",
+      role: "ROLE_CUSTOMER",
       roleName: "Khách hàng"
-    },
-    {
-      username: "minhquan92",
-      password: "Watch1234",
-      email: "minhquan@gmail.com",
-      fullname: "Trần Minh Quân",
-      role: "customer",
-      roleName: "Khách hàng"
-    },
-    {
-      username: "thaovy_le",
-      password: "Watch1234",
-      email: "thaovy.le@gmail.com",
-      fullname: "Lê Thị Thảo Vy",
-      role: "customer",
-      roleName: "Khách hàng VIP"
     }
   ];
+
+  // Các tài khoản demo giả cũ (không có trong CSDL) cần dọn nếu còn sót trong localStorage
+  const LEGACY_FAKE_USERNAMES = ["linh_bp", "duc_sales", "mai_accountant", "minhquan92", "thaovy_le"];
 
   function readUsers() {
     try {
@@ -111,7 +74,9 @@
         }
       }
 
-      // Đảm bảo các tài khoản mẫu chính luôn có trong danh sách và cập nhật role mới nhất
+      users = users.filter(u => u && u.username && !LEGACY_FAKE_USERNAMES.includes(String(u.username).toLowerCase()));
+
+      // Đảm bảo các tài khoản mặc định luôn đồng bộ với vai trò 1 cấp trong CSDL
       DEFAULT_ACCOUNTS.forEach(defAcc => {
         const idx = users.findIndex(u => u.username.toLowerCase() === defAcc.username.toLowerCase());
         if (idx === -1) {
@@ -133,8 +98,7 @@
   function isAdminRole(role) {
     if (!role) return false;
     const r = String(role).toLowerCase().trim().replace(/^role_/, "");
-    const adminRoles = ["admin", "super_admin", "manager", "sales", "accountant", "warehouse", "support", "seller"];
-    return adminRoles.includes(r) || r.includes("admin") || r.includes("seller");
+    return r === "seller" || r === "admin";
   }
 
   function getCurrentUser() {
@@ -708,10 +672,10 @@
         if (!user && (identity === "minhnhut1812" || identity.includes("minhnhut"))) {
           user = {
             username: "minhnhut1812",
-            fullname: "Minh Nhựt (Quản trị viên)",
+            fullname: "Minh Nhựt",
             email: "minhnhut1812@nghiepwatch.com",
             role: "ROLE_SELLER",
-            roleName: "Quản trị viên Hệ thống"
+            roleName: "Quản trị viên"
           };
         }
 

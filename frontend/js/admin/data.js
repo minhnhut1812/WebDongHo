@@ -694,7 +694,7 @@ const AdminDB = (function () {
       phone: s.phone || "",
       address: s.address || "",
       role: s.role || "ROLE_SELLER",
-      roleName: "Quản trị viên / Bán hàng",
+      roleName: "Quản trị viên",
       status: s.enabled ? "active" : "inactive",
       enabled: !!s.enabled,
       joinedDate: s.createdAt ? String(s.createdAt).substring(0, 10) : new Date().toISOString().split("T")[0]
@@ -736,7 +736,7 @@ const AdminDB = (function () {
     staffMember.name = fullName;
     staffMember.fullname = fullName;
     staffMember.role = staffMember.role || "ROLE_SELLER";
-    staffMember.roleName = "Quản trị viên / Bán hàng";
+    staffMember.roleName = "Quản trị viên";
     staffMember.status = staffMember.status || "active";
     staffMember.enabled = staffMember.status === "active";
     staffMember.joinedDate = staffMember.joinedDate || new Date().toISOString().split("T")[0];
@@ -1243,7 +1243,7 @@ const AdminDB = (function () {
             phone: s.phone || "",
             address: s.address || "",
             role: s.role || "ROLE_SELLER",
-            roleName: "Quản trị viên / Bán hàng",
+            roleName: "Quản trị viên",
             status: s.enabled ? "active" : "inactive",
             enabled: !!s.enabled,
             joinedDate: s.createdAt ? String(s.createdAt).substring(0, 10) : "2026-10-29"

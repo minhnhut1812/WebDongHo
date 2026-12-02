@@ -1,9 +1,8 @@
 /**
- * staff.js - Component Quản Lý Đội Ngũ Nhân Viên & Phân Quyền
+ * staff.js - Component Quản Lý Đội Ngũ Nhân Viên (Quản trị viên)
  */
 
 (function () {
-  let staffFilterRole = "all";
   let staffFilterStatus = "all";
   let staffSearchQuery = "";
 
@@ -25,10 +24,6 @@
       );
     }
 
-    if (staffFilterRole !== "all") {
-      staff = staff.filter(s => s.role === staffFilterRole);
-    }
-
     if (staffFilterStatus !== "all") {
       staff = staff.filter(s => s.status === staffFilterStatus);
     }
@@ -43,7 +38,7 @@
     }
 
     tbody.innerHTML = staff.map(s => {
-      const roleBadge = '<span class="badge bg-warning text-dark"><i class="fa fa-user-shield me-1"></i> Quản trị / Bán hàng</span>';
+      const roleBadge = '<span class="badge bg-warning text-dark"><i class="fa fa-user-shield me-1"></i> Quản trị viên</span>';
 
       const statusBadge = (s.status === "active" || s.enabled)
         ? '<span class="badge-status active"><i class="fa fa-circle"></i> Đang hoạt động</span>'
@@ -116,7 +111,8 @@
       userInput.value = s.username || "";
       userInput.readOnly = true;
     }
-    document.getElementById("staff-modal-role").value = s.role || "ROLE_SELLER";
+    const roleInput = document.getElementById("staff-modal-role");
+    if (roleInput) roleInput.value = s.role || "ROLE_SELLER";
     document.getElementById("staff-modal-email").value = (s.email && !s.email.endsWith("@noemail.local")) ? s.email : "";
     document.getElementById("staff-modal-phone").value = s.phone || "";
     document.getElementById("staff-modal-address").value = s.address || "";
@@ -169,14 +165,6 @@
       });
     }
 
-    const selectStaffRole = document.getElementById("staff-filter-role");
-    if (selectStaffRole) {
-      selectStaffRole.addEventListener("change", function () {
-        staffFilterRole = this.value;
-        renderStaff();
-      });
-    }
-
     const selectStaffStatus = document.getElementById("staff-filter-status");
     if (selectStaffStatus) {
       selectStaffStatus.addEventListener("change", function () {
@@ -200,7 +188,8 @@
         const username = document.getElementById("staff-modal-username").value.trim();
         const pwdInput = document.getElementById("staff-modal-password");
         const password = pwdInput ? pwdInput.value : "";
-        const role = document.getElementById("staff-modal-role").value || "ROLE_SELLER";
+        const roleInput = document.getElementById("staff-modal-role");
+        const role = (roleInput && roleInput.value) || "ROLE_SELLER";
         const emailInput = document.getElementById("staff-modal-email");
         const email = emailInput ? emailInput.value.trim() : "";
         const phoneInput = document.getElementById("staff-modal-phone");
@@ -225,7 +214,7 @@
           username,
           password: password || undefined,
           role,
-          roleName: "Quản trị viên / Bán hàng",
+          roleName: "Quản trị viên",
           email,
           phone,
           address,
@@ -268,7 +257,7 @@
               users[idx].fullname = fullname;
               users[idx].email = email;
               users[idx].role = "ROLE_SELLER";
-              users[idx].roleName = "Quản trị viên / Bán hàng";
+              users[idx].roleName = "Quản trị viên";
             } else {
               users.push({
                 username,
@@ -276,7 +265,7 @@
                 email,
                 fullname,
                 role: "ROLE_SELLER",
-                roleName: "Quản trị viên / Bán hàng"
+                roleName: "Quản trị viên"
               });
             }
             localStorage.setItem("nghiepWatchDemoUsers", JSON.stringify(users));

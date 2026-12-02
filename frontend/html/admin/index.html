@@ -34,9 +34,9 @@
           const defaultAdmin = {
             username: "admin_nghiep",
             fullname: "Nguyễn Văn Nghiệp",
-            role: "ROLE_ADMIN",
-            roleName: "Quản trị viên (Admin)",
-            email: "admin@eshop.vn"
+            role: "ROLE_SELLER",
+            roleName: "Quản trị viên",
+            email: "nghiep.admin@nghiepwatch.com"
           };
           sessionStorage.setItem("nghiepWatchCurrentUser", JSON.stringify(defaultAdmin));
         }
@@ -192,7 +192,7 @@
             <img src="../../img/dh1.png" alt="Admin Avatar" class="admin-user-avatar" onerror="this.onerror=null;this.src='../../img/dh1.png';">
             <div class="admin-user-info d-none d-sm-flex">
               <span class="admin-user-name" id="admin-topbar-fullname">Nguyễn Văn Nghiệp</span>
-              <span class="admin-user-role" id="admin-topbar-role">Quản Trị Viên (Admin)</span>
+              <span class="admin-user-role" id="admin-topbar-role">Quản trị viên</span>
             </div>
           </div>
 
@@ -683,7 +683,7 @@
           <div class="page-header">
             <div class="page-title-box">
               <h1>Quản Lý Đội Ngũ Nhân Viên</h1>
-              <p>Quản lý tài khoản nhân sự quản trị và bán hàng, phân quyền truy cập hệ thống theo CSDL.</p>
+              <p>Quản lý danh sách tài khoản quản trị viên của hệ thống.</p>
             </div>
             <div class="page-actions-box">
               <button class="btn-quick-action" id="btn-open-add-staff">
@@ -696,7 +696,7 @@
             <div class="admin-card-header">
               <div class="admin-card-title">
                 <i class="fa fa-id-card"></i>
-                <span>Danh Sách Nhân Sự & Phân Quyền</span>
+                <span>Danh Sách Tài Khoản Quản Trị</span>
                 <span class="badge bg-warning text-dark ms-2" id="staff-count-badge">0 nhân sự</span>
               </div>
             </div>
@@ -709,11 +709,6 @@
                 </div>
 
                 <div class="filter-group">
-                  <select class="filter-select" id="staff-filter-role">
-                    <option value="all">-- Tất cả Vai trò --</option>
-                    <option value="ROLE_SELLER">Quản trị viên / Bán hàng (ROLE_SELLER)</option>
-                  </select>
-
                   <select class="filter-select" id="staff-filter-status">
                     <option value="all">-- Tất cả Trạng thái --</option>
                     <option value="active">Đang hoạt động</option>
@@ -1289,24 +1284,14 @@
               </div>
             </div>
 
-            <div class="row g-3">
-              <div class="col-md-6">
-                <div class="admin-form-group">
-                  <label for="staff-modal-role">Vai trò & Phân quyền <span class="text-danger">*</span></label>
-                  <select class="admin-form-control" id="staff-modal-role">
-                    <option value="ROLE_SELLER">Quản trị viên / Bán hàng (ROLE_SELLER)</option>
-                  </select>
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="admin-form-group">
-                  <label for="staff-modal-status">Trạng thái tài khoản</label>
-                  <select class="admin-form-control" id="staff-modal-status">
-                    <option value="active">Đang hoạt động</option>
-                    <option value="inactive">Đã khóa / Tạm dừng</option>
-                  </select>
-                </div>
-              </div>
+            <input type="hidden" id="staff-modal-role" value="ROLE_SELLER">
+
+            <div class="admin-form-group">
+              <label for="staff-modal-status">Trạng thái tài khoản</label>
+              <select class="admin-form-control" id="staff-modal-status">
+                <option value="active">Đang hoạt động</option>
+                <option value="inactive">Đã khóa / Tạm dừng</option>
+              </select>
             </div>
 
             <div class="row g-3">

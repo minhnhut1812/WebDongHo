@@ -325,55 +325,13 @@ document.addEventListener("DOMContentLoaded", function () {
     const headerEl = document.getElementById("admin-dropdown-user-header");
 
     if (user) {
-      const displayName = user.fullname || user.fullName || user.name || user.username || "Nhân viên";
-      let displayRole = user.roleName;
-      if (!displayRole) {
-        const r = String(user.role || "").toUpperCase();
-        if (r.includes("SELLER") || user.username === "seller1") {
-          displayRole = "Nhân viên bán hàng (Seller)";
-        } else if (r.includes("ADMIN") || user.username === "admin_nghiep") {
-          displayRole = "Quản trị viên (Admin)";
-        } else {
-          displayRole = "Nhân viên hệ thống";
-        }
-      }
+      const displayName = user.fullname || user.fullName || user.name || user.username || "Quản trị viên";
+      const displayRole = "Quản trị viên";
 
       if (nameEl) nameEl.textContent = displayName;
       if (roleEl) roleEl.textContent = displayRole;
       if (headerEl) headerEl.textContent = `TÀI KHOẢN: ${displayName.toUpperCase()}`;
     }
-  }
-
-  function switchAccount(type) {
-    if (type === "seller") {
-      const sellerUser = {
-        username: "seller1",
-        fullname: "Người Bán (seller1)",
-        role: "ROLE_SELLER",
-        roleName: "Nhân viên bán hàng (Seller)",
-        email: "seller1@eshop.com"
-      };
-      sessionStorage.setItem("nghiepWatchCurrentUser", JSON.stringify(sellerUser));
-      sessionStorage.setItem("nghiepwatch_auth_current_user", JSON.stringify(sellerUser));
-      sessionStorage.removeItem("IS_LOGGED_OUT");
-      initAdminUserInfo();
-      showToast("Đã chuyển sang tài khoản: Người Bán (seller1) - ROLE_SELLER", "info");
-    } else {
-      const adminUser = {
-        username: "admin_nghiep",
-        fullname: "Nguyễn Văn Nghiệp",
-        role: "ROLE_ADMIN",
-        roleName: "Quản trị viên (Admin)",
-        email: "admin@eshop.vn"
-      };
-      sessionStorage.setItem("nghiepWatchCurrentUser", JSON.stringify(adminUser));
-      sessionStorage.setItem("nghiepwatch_auth_current_user", JSON.stringify(adminUser));
-      sessionStorage.removeItem("IS_LOGGED_OUT");
-      initAdminUserInfo();
-      showToast("Đã chuyển sang tài khoản: Nguyễn Văn Nghiệp - ROLE_ADMIN", "success");
-    }
-    const menu = document.getElementById("admin-user-dropdown-menu");
-    if (menu) menu.classList.remove("show");
   }
 
   function handleLogout() {
@@ -485,7 +443,6 @@ document.addEventListener("DOMContentLoaded", function () {
     renderCurrentView,
     initQuickStatsBadges,
     initAdminUserInfo,
-    switchAccount,
     showToast,
     getOrderStatusBadge,
     getProductStatusBadge,

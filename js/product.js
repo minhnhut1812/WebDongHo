@@ -1,181 +1,120 @@
+const BACKEND_URL = "http://localhost:8090/api";
 let list = document.getElementById("list");
 let filter = document.getElementById("filter");
 let count = document.getElementById("count");
+
+// Fallback mẫu khi Backend chưa bật (đường dẫn ảnh chuẩn ../../img/)
 let listproducts = [
   {
-    id: "dh1",
-    image: "../img/dh1.png",
-    name: "INTEGRATED TOURBILLON FULL BLUE SAPPHIRE",
-    price: "527.000,00 $",
-    brand: "Hublot",
-    type: "dhco",
-    segment: "caocap",
-    describe:"Thiết kế này quả thật là một siêu phẩm và tất nhiên cũng phải có mức giá tương xứng. Toàn bộ vỏ đồng hồ và cả sợi dây được chế tác từ chất liệu Sapphire trong suốt, có độ cứng rất cao. Cái gì cứng quá thì sẽ giòn và dễ vỡ, do đó việc chế tác trên Sapphire không hề đơn giản. Để tạo ra từng chi tiết vỏ hay từng mắt dây nhỏ bé, những người nghệ nhân của Hublot phải thực hiện trong nhiều ngày, nhiều tháng.",
-    
-  },
-  {
-    id: "dh2",
-    image: "../img/dh2.png",
-    name: "UNICO TITANIUM CERAMIC",
-    price: "346.000.000 VND",
-    brand: "Hublot",
-    type: "dhco",
-    segment: "caocap",
-    describe:"Big Bang Unico là một trong những bộ sưu tập làm nên niềm tự hào cho thương hiệu Hublot với thiết kế Big Bang kinh điển, cùng với bộ máy Unico được nghiên cứu và sản xuất in-house. Ngoài ra, thiết kế thể thao và mạnh mẽ thì nhất hẳn sẽ khó có cỗ máy nào bì được với chiếc đồng hồ Big Bang Unico.",
-    
-  },
-  {
-    id: "dh3",
-    image: "../img/dh3.png",
-    name: "SQUARE BANG 821.NM.0170.RX",
-    price: "654,800,000 VNĐ",
-    brand: "Hublot",
-    type: "dhco",
-    segment: "caocap",
-    describe:"Đồng hồ Hublot Square Bang Unico 821.CI.0170.RX 821CI0170RX là mẫu đồng hồ đến từ thương hiệu Hublot, có kích cỡ mặt số 42 mm dành cho các quý ông lịch lãm. Chiếc đồng hồ sử dụng bộ máy tự động có xuất xứ Thụy Sĩ, đồng hồ có thể vận hành trong thời gian dài, có độ bền và giá trị sưu tầm cao. Chất liệu vỏ được chế tác từ Ceramic có độ bóng cao, khả năng chống xước hoàn hảo, đem lại vẻ ngoài sang trọng! Đồng hồ được trang bị dây cao su bền bỉ, trẻ trung năng động. Chất liệu kính làm từ Sapphire đem lại khả năng chống xước, chống lóa tuyệt vời.",
-
-    
-  },
-  {
-    id: "dh4",
-    image: "../img/dh6.png",
-    name: "ROLEX SUBMARINER DATE",
-    price: "614,250,000 VNĐ",
+    id: 39,
+    image: "../../img/dh7.png",
+    name: "Rolex Oyster Perpetual 36",
+    price: "155.000.000 VNĐ",
     brand: "Rolex",
-    type: "dhco",
+    type: "Đồng hồ cao cấp",
     segment: "caocap",
-    describe:"Là chuẩn mực trong số những chiếc đồng hồ dành cho thợ lặn, Oyster Perpetual Submariner là hiện thân của mối liên hệ lịch sử giữa Rolex với thế giới dưới nước. Nó tích hợp một vành đồng hồ xoay 1 chiều với dây đeo Oyster có mối nối cố định. Đồng hồ Submariner và Submariner Date thế hệ mới nhất vẫn trung thành với hình mẫu ban đầu ra mắt từ năm 1953. Trong công nghệ chế tác đồng hồ, Submariner đại diện cho một bước ngoặt lịch sử; đặt ra tiêu chuẩn riêng cho đồng hồ dành cho thợ lặn.",
-    
-  },
-  {
-    id: "dh5",
-    image: "../img/dh7.png",
-    name: "OYSTER PERPETUAL Day‑Date 36",
-    price: "1.661.800.000 VND",
-    brand: "Rolex",
-    type: "dhco",
-    segment: "caocap",
-    describe:"Day-Date luôn thể hiện sự uy tín và đổi mới. Được làm hoàn toàn từ kim loại quý, nó là chiếc đồng hồ đeo tay có lịch đầu tiên cho biết, và ghi rõ các thứ trong tuần trong một cửa sổ trên mặt số. Rolex ra mắt Oyster Perpetual Day-Date 40 phiên bản bạch kim 950 – có thể dễ dàng nhận biết nhờ mặt số màu xanh băng – lần đầu tiên có vành khía. Là nền tảng trong di sản thẩm mỹ của Rolex, bộ phận nổi bật này, vốn chỉ có trên một số mẫu đồng hồ Cổ điển trong bộ sưu tập Oyster Perpetual và cho đến nay chỉ được làm từ vàng 18 ct, hiện đã có phiên bản làm bằng kim loại quý giá nhất – bạch kim. ",
-    
-  },
-
-  {
-    id: "dh6",
-    image: "../img/dong-ho-apple-watch-s7-removebg-preview.png",
-    name: "Apple Watch Series 7",
-    price: "9.990.000 VND",
-    brand: "Apple",
-    type: "dhthongminh",
-    segment: "tamtrung",
-    describe:"Apple Watch S7 LTE 41 mm viền thép có thiết kế tươi trẻ, hiện đại. Khung viền thép bền bỉ, cứng cáp cùng mặt kính Sapphire giúp bảo vệ an toàn cho đồng hồ trước những va đập không mong muốn. Màn hình OLED 1.61 inch hiển thị hình ảnh sống động, sắc nét, dây đeo silicone êm nhẹ, không thấm nước, cho bạn cảm giác dễ chịu suốt ngày dài.",
-    
-  },
-  {
-    id: "dh7",
-    image: "../img/redmi-watch-3-thumb-600x600-removebg-preview.png",
-    name: "Xiaomi Redmi Watch 3",
-    price: "2.790.000 VND",
-    brand: "Xiaomi",
-    type: "dhthongminh",
-    segment: "tamtrung",
-    describe:"Tầm giá chưa đến 3 triệu đồng thì một chiếc smartwatch vừa có nghe gọi vừa được trang bị GPS độc lập khá hiếm thấy nhưng gần đây Xiaomi đã cho ra mắt sản phẩm đồng hồ thông minh Xiaomi Redmi Watch 3 có cả hai tính năng trên. Bên cạnh đó còn được trang bị nhiều tính năng hỗ trợ theo dõi sức khỏe và luyện tập phục vụ cho người dùng.",
-    
-  },
-  {
-    id: "dh8",
-    image: "../img/amazfit-gts-4-day-nylon.png",
-    name: "Amazfit GTS 4",
-    price: "950.000 VNĐ",
-    brand: "Amazfit",
-    type: "dhthongminh",
-    segment: "giare",
-    describe:"Nhìn sơ thì thiết kế bên ngoài của Amazfit GTS 4 này không có gì quá khác biệt so với các dòng đồng hồ thông minh trên thị trường hiện nay. Nhưng so với những thế hệ trước của hãng thì đã có nhiều sự thay đổi, tiêu biểu là phần viền được làm mỏng hơn cho cảm giác xem không bị giới hạn.",
-    
-  },
-  {
-    id: "dh9",
-    image: "../img/samsung-galaxy-watch-4-removebg-preview.png",
-    name: "Samsung Galaxy Watch4",
-    price: "4.990.000 VNĐ",
-    brand: "SamSung",
-    type: "dhthongminh",
-    segment: "tamtrung",
-    describe:"Phiên bản đồng hồ Samsung Galaxy Watch 4 này được thiết kế đơn giản với mặt đồng hồ dạng tròn có đường kính 40 mm thường thấy ở đồng hồ thông minh tạo nên phong cách năng động, cuốn hút. Khung viền đồng hồ được làm từ chất liệu nhôm bền chắc, khối lượng nhẹ. Bên cạnh đó dây đeo silicone êm ái, không gây khó chịu khi đeo suốt ngày dài, kể cả khi người dùng vận động, tập thể thao ra nhiều mồ hôi tay.",
-    
-  },
-  {
-    id: "dh10",
-    image: "../img/apple-watch-ultra-trail-m-l-den-removebg-preview.png",
-    name: "Apple Watch Ultra LTE",
-    price: "19.990.000 VND",
-    brand: "Apple",
-    type: "dhthongminh",
-    segment: "tamtrung",
-    describe:"Apple Watch Ultra là chiếc đồng hồ thông minh cao cấp hiện đại nhất vừa được công bố tại sự kiện Far Out của ông lớn Táo khuyết. Kiểu dáng của thiết bị là vô cùng độc đáo, mới mẻ và nó được trang bị nhiều tính năng tiện lợi. Đây hứa hẹn là một người bạn đồng hành đắc lực cho dân chuyên thể thao.",
-    
-  },
-
-  {
-    id: "dh11",
-    image: "../img/GLX-S5600-3.png",
-    name: "Casio GLX-S5600-3",
-    price: "2.990.000 VND",
-    brand: "Casio",
-    type: "dhdientu",
-    segment: "giare",
-    describe:"Giới thiệu mẫu đồng hồ G-LIDE thể thao nhỏ gọn hơn với màn hình hiển thị đồ thị thủy triều. Mẫu thiết kế mỏng, nhỏ gọn và thoải mái này cũng lấy cảm hứng từ thiên nhiên. Đường gờ và dây đeo đều được làm từ nhựa sinh học thân thiện với môi trường, sử dụng tài nguyên hữu cơ tái tạo được để giảm tác động đến môi trường. ",
-    
-  },
-
-  {
-    id: "dh12",
-    image: "../img/GMW-B5000TVB-1.png",
-    name: "Casio GMW-B5000TVB-1",
-    price: "3.990.000 VND",
-    brand: "Casio",
-    type: "dhdientu",
-    segment: "giare",
-    describe:"Nâng trình với chiếc đồng hồ hoàn toàn nghiêm túc này. Chiếc GMW-B5000 trực tiếp kế thừa chiếc G-SHOCK đầu tiên, giờ được trang bị vỏ kim loại. Mẫu đồng hồ GMW-B5000TVB lấy cảm hứng từ thế giới ảo. Được làm bằng titan, chiếc đồng hồ này vừa bền chắc lại vừa nhẹ. Các lỗ vấu trên đường gờ để lộ lớp vỏ và lớp đệm bằng nhựa resin bên dưới, tạo nên phong cách thiết kế mang hơi hướng tương lai.",
-    
-  },
+    describe: "Đồng hồ cơ tự động cao cấp, vỏ thép Oystersteel"
+  }
 ];
-let productFilter = listproducts; //khi chưa lọc thì hiển thị toàn bộ
-showProduct(productFilter);
-function showProduct(productFilter) {
-  count.innerText = productFilter.length;
+
+let productFilter = listproducts;
+let brandFilter = "all";
+let typeFilter = "all";
+let segmentFilter = "all";
+
+function detectBrand(name) {
+  const n = (name || "").toLowerCase();
+  const brands = [
+    ["Daniel Wellington", "daniel wellington"],
+    ["Michael Kors", "michael kors"],
+    ["Tommy Hilfiger", "tommy hilfiger"],
+    ["Apple", "apple watch"],
+    ["Samsung", "samsung"],
+    ["Garmin", "garmin"],
+    ["Huawei", "huawei"],
+    ["Xiaomi", "xiaomi"],
+    ["Amazfit", "amazfit"],
+    ["Casio", "casio"],
+    ["Seiko", "seiko"],
+    ["Citizen", "citizen"],
+    ["Orient", "orient"],
+    ["Tissot", "tissot"],
+    ["Timex", "timex"],
+    ["Fossil", "fossil"],
+    ["Skagen", "skagen"],
+    ["Rolex", "rolex"],
+    ["Omega", "omega"],
+    ["Longines", "longines"],
+    ["Swatch", "swatch"],
+    ["Lacoste", "lacoste"],
+    ["Guess", "guess"],
+    ["Q&Q", "q&q"]
+  ];
+  for (const [label, key] of brands) {
+    if (n.includes(key)) return label;
+  }
+  return "Khác";
+}
+
+function detectSegment(price) {
+  const p = Number(price || 0);
+  if (p < 3000000) return "giare";
+  if (p <= 10000000) return "tamtrung";
+  return "caocap";
+}
+
+function populateSelectOptions(products) {
+  const brandSelect = document.getElementById("brand");
+  const typeSelect = document.getElementById("type");
+
+  if (brandSelect) {
+    const brands = Array.from(new Set(products.map(p => p.brand))).sort();
+    brandSelect.innerHTML = `<option value="all">Tất cả</option>` +
+      brands.map(b => `<option value="${b}">${b}</option>`).join("");
+  }
+
+  if (typeSelect) {
+    const types = Array.from(new Set(products.map(p => p.type))).sort();
+    typeSelect.innerHTML = `<option value="all">Tất cả</option>` +
+      types.map(t => `<option value="${t}">${t}</option>`).join("");
+  }
+}
+
+function showProduct(items) {
+  if (count) count.innerText = items.length;
+  if (!list) return;
   list.innerHTML = "";
-  productFilter.forEach((item) => {
+
+  items.forEach((item) => {
     let newItem = document.createElement("div");
     newItem.classList.add("item");
-    //create img
-    let newImage = new Image(); // set width and height to 200 pixels
-    newImage.src = item.image;
+    newItem.style.cursor = "pointer";
+
+    let newImage = new Image();
+    newImage.src = item.image || "../../img/nghieplogo.png";
+    newImage.alt = item.name;
+    newImage.style.objectFit = "cover";
+    newImage.onerror = function () {
+      this.onerror = null;
+      this.src = "../../img/nghieplogo.png";
+    };
     newItem.appendChild(newImage);
-    //create name
+
     let newTitle = document.createElement("div");
     newTitle.classList.add("title");
     newTitle.innerText = item.name;
     newItem.appendChild(newTitle);
-    //create price
+
     let newPrice = document.createElement("div");
     newPrice.classList.add("price");
     newPrice.innerText = item.price;
     newItem.appendChild(newPrice);
 
-//  xử lý sự kiện để hiển thị chi tiết
     newItem.addEventListener("click", function () {
-      let details = `
-    ID: ${item.id}
-    Brand: ${item.brand}
-    Type: ${item.type}
-    Segment: ${item.segment}
-    Image: ${item.image}
-    Name: ${item.name}
-    Price:${item.price}
-    DescribeL:${item.describe}
-  `;
-
-//tạo đối tượng URLSearchParams và thêm chi tiết sản phẩm làm tham số
+      if (typeof item.id === "number" || /^\d+$/.test(String(item.id))) {
+        window.location.assign("DanhSachSanPham.html?id=" + encodeURIComponent(item.id));
+        return;
+      }
       let params = new URLSearchParams();
       params.set("id", item.id);
       params.set("brand", item.brand);
@@ -185,9 +124,6 @@ function showProduct(productFilter) {
       params.set("name", item.name);
       params.set("price", item.price);
       params.set("describe", item.describe);
-
-
-      // chuyển hướng đến productDetail.html với các thông số chi tiết sản phẩm
       window.location.assign("DanhSachSanPham.html?" + params.toString());
     });
 
@@ -195,101 +131,68 @@ function showProduct(productFilter) {
   });
 }
 
-// khai báo biến lưu giá trị thương hiệu được chọn
-let brandFilter = "all";
-// khai báo biến lưu giá trị loại đồng hồ được chọn
-let typeFilter = "all";
-//khai báo biến luu trữ giá trị của phân khúc được chọn
-let segmentFilter = "all";
-// lắng nghe sự kiện thay đổi giá trị của ô select thương hiệu
-let brandSelect = document.getElementById("brand");
-brandSelect.addEventListener("change", function () {
-  brandFilter = this.value; // lưu giá trị thương hiệu được chọn
-  filterProducts(); // gọi hàm lọc sản phẩm
-});
-
-// lắng nghe sự kiện thay đổi giá trị của ô select loại đồng hồ
-let typeSelect = document.getElementById("type");
-typeSelect.addEventListener("change", function () {
-  typeFilter = this.value; // lưu giá trị loại đồng hồ được chọn
-  filterProducts(); // gọi hàm lọc sản phẩm
-});
-
-// lắng nghe sự kiện thay đổi giá trị của ô select phân khúc
-let segmentSelect = document.getElementById("segment");
-segmentSelect.addEventListener("change", function () {
-  segmentFilter = this.value; // lưu giá trị loại đồng hồ được chọn
-  filterProducts(); // gọi hàm lọc sản phẩm
-});
-
 function filterProducts() {
   productFilter = listproducts.filter((item) => {
-    if (
-      brandFilter === "all" &&
-      typeFilter === "all" &&
-      segmentFilter === "all"
-    ) {
-      return true;
-    } else if (
-      brandFilter !== "all" &&
-      typeFilter === "all" &&
-      segmentFilter === "all"
-    ) {
-      return item.brand.toLowerCase() === brandFilter.toLowerCase();
-    } else if (
-      brandFilter === "all" &&
-      typeFilter !== "all" &&
-      segmentFilter === "all"
-    ) {
-      return item.type.toLowerCase() === typeFilter.toLowerCase();
-    } else if (
-      brandFilter === "all" &&
-      typeFilter === "all" &&
-      segmentFilter !== "all"
-    ) {
-      return item.segment.toLowerCase() === segmentFilter.toLowerCase();
-    } else if (
-      brandFilter !== "all" &&
-      typeFilter !== "all" &&
-      segmentFilter === "all"
-    ) {
-      return (
-        item.brand.toLowerCase() === brandFilter.toLowerCase() &&
-        item.type.toLowerCase() === typeFilter.toLowerCase()
-      );
-    } else if (
-      brandFilter === "all" &&
-      typeFilter !== "all" &&
-      segmentFilter !== "all"
-    ) {
-      return (
-        item.type.toLowerCase() === typeFilter.toLowerCase() &&
-        item.segment.toLowerCase() === segmentFilter.toLowerCase()
-      );
-    } else if (
-      brandFilter !== "all" &&
-      typeFilter === "all" &&
-      segmentFilter !== "all"
-    ) {
-      return (
-        item.brand.toLowerCase() === brandFilter.toLowerCase() &&
-        item.segment.toLowerCase() === segmentFilter.toLowerCase()
-      );
-    } else {
-      return (
-        item.brand.toLowerCase() === brandFilter.toLowerCase() &&
-        item.type.toLowerCase() === typeFilter.toLowerCase() &&
-        item.segment.toLowerCase() === segmentFilter.toLowerCase()
-      );
-    }
+    const matchBrand = (brandFilter === "all" || brandFilter === "allitem") ||
+      item.brand.toLowerCase() === brandFilter.toLowerCase();
+    const matchType = typeFilter === "all" ||
+      item.type.toLowerCase() === typeFilter.toLowerCase();
+    const matchSegment = segmentFilter === "all" ||
+      item.segment.toLowerCase() === segmentFilter.toLowerCase();
+    return matchBrand && matchType && matchSegment;
   });
 
   showProduct(productFilter);
 }
 
-console.log(listproducts);
+const brandSelect = document.getElementById("brand");
+if (brandSelect) {
+  brandSelect.addEventListener("change", function () {
+    brandFilter = this.value;
+    filterProducts();
+  });
+}
 
+const typeSelect = document.getElementById("type");
+if (typeSelect) {
+  typeSelect.addEventListener("change", function () {
+    typeFilter = this.value;
+    filterProducts();
+  });
+}
 
+const segmentSelect = document.getElementById("segment");
+if (segmentSelect) {
+  segmentSelect.addEventListener("change", function () {
+    segmentFilter = this.value;
+    filterProducts();
+  });
+}
 
+async function loadProductsFromBackend() {
+  try {
+    const res = await fetch(`${BACKEND_URL}/products?page=0&size=200`);
+    if (!res.ok) throw new Error("API error " + res.status);
+    const data = await res.json();
+    const content = Array.isArray(data) ? data : (data.content || []);
+    if (content.length > 0) {
+      listproducts = content.map(p => ({
+        id: p.id,
+        image: p.imageUrl || "../../img/nghieplogo.png",
+        name: p.name,
+        price: Number(p.price || 0).toLocaleString("vi-VN") + " VNĐ",
+        brand: detectBrand(p.name),
+        type: p.categoryName || "Đồng hồ",
+        segment: detectSegment(p.price),
+        describe: p.description || ""
+      }));
+      populateSelectOptions(listproducts);
+    }
+  } catch (err) {
+    console.warn("Không tải được API sản phẩm, dùng dữ liệu mẫu:", err);
+  }
+  productFilter = listproducts;
+  showProduct(productFilter);
+}
 
-// 
+loadProductsFromBackend();

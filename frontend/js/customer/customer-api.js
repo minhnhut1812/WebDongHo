@@ -30,14 +30,14 @@ const CustomerApi = (() => {
   }
 
   // Gửi GET khi không có payload và POST JSON khi có payload. Gắn token nếu đã đăng nhập.
-  async function request(path, payload) {
+  async function request(path, payload, method = payload ? "POST" : "GET") {
     const headers = { Accept: "application/json" };
     if (token()) headers.Authorization = "Bearer " + token();
     if (payload) headers["Content-Type"] = "application/json";
     const response = await fetch(new URL(path, base), {
-      method: payload ? "POST" : "GET",
+      method,
       headers,
-      body: payload && JSON.stringify(payload),
+      body: payload ? JSON.stringify(payload) : undefined,
       // Frontend thường chạy khác cổng backend. Gửi cookie
       // để Cart @SessionScope dùng chung phiên với /cart và /checkout.
       credentials: "include"
@@ -71,8 +71,11 @@ const CustomerApi = (() => {
   function readCart() {
     try {
       const parsed = JSON.parse(localStorage.getItem(cartKey));
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed) && Object.keys(parsed).length) {
-        return parsed;
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        const normalized = Object.fromEntries(Object.entries(parsed)
+          .map(([id, quantity]) => [id, Number(quantity)])
+          .filter(([id, quantity]) => /^\d+$/.test(id) && Number(id) > 0 && Number.isInteger(quantity) && quantity > 0));
+        if (Object.keys(normalized).length) return normalized;
       }
       const compat = JSON.parse(localStorage.getItem(compatCartKey));
       if (Array.isArray(compat) && compat.length) {
@@ -84,7 +87,7 @@ const CustomerApi = (() => {
         });
         return mapped;
       }
-      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+      return {};
     } catch {
       return {};
     }
@@ -92,7 +95,9 @@ const CustomerApi = (() => {
 
   // Chuyển giỏ hàng sang JSON để lưu qua lần tải lại trang (đồng bộ cả nghiepwatch_customer_cart và nw_cart).
   function writeCart(cart) {
-    const clean = cart && typeof cart === "object" ? cart : {};
+    const clean = Object.fromEntries(Object.entries(cart && typeof cart === "object" ? cart : {})
+      .map(([id, quantity]) => [id, Number(quantity)])
+      .filter(([id, quantity]) => /^\d+$/.test(id) && Number(id) > 0 && Number.isInteger(quantity) && quantity > 0));
     localStorage.setItem(cartKey, JSON.stringify(clean));
     const list = Object.entries(clean)
       .filter(([, qty]) => Number(qty) > 0)

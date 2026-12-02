@@ -4,10 +4,8 @@ import com.example.eshop.ai.vector.ProductVectorStore;
 import com.example.eshop.ai.vector.VectorDocument;
 import com.example.eshop.cart.Cart;
 import com.example.eshop.cart.CartItem;
-import com.example.eshop.entity.Order;
 import com.example.eshop.entity.Product;
 import com.example.eshop.repository.ProductRepository;
-import com.example.eshop.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,7 +28,6 @@ public class ShoppingAgentTools {
 
     private final Cart cart;
     private final ProductRepository productRepository;
-    private final OrderService orderService;
     private final ProductVectorStore productVectorStore;
     private final NumberFormat currencyFormatter = NumberFormat.getInstance(new Locale("vi", "VN"));
 
@@ -65,9 +62,11 @@ public class ShoppingAgentTools {
                     + " hiện đã tạm hết hàng trong kho. Bạn tham khảo sản phẩm tương tự khác nhé!";
         }
 
-        if (matchedProduct.getQuantity() < quantity) {
+        int quantityInCart = cart.getQuantityOf(matchedProduct.getId());
+        if (quantityInCart + quantity > matchedProduct.getQuantity()) {
             return "Sản phẩm **[" + matchedProduct.getName() + "](/products/" + matchedProduct.getId() + ")** chỉ còn lại **"
-                    + matchedProduct.getQuantity() + "** chiếc trong kho, không đủ số lượng " + quantity + " bạn yêu cầu.";
+                    + matchedProduct.getQuantity() + "** chiếc trong kho; trong giỏ đã có " + quantityInCart
+                    + " chiếc nên không thể thêm " + quantity + " chiếc nữa.";
         }
 
 
@@ -186,37 +185,6 @@ public class ShoppingAgentTools {
             }
         }
     }
-
-    @Tool(description = "Hỗ trợ khách hàng hủy một đơn hàng đã đặt theo mã đơn và lý do hủy.")
-    public String cancelOrder(
-            @ToolParam(description = "Mã số đơn hàng cần hủy (ví dụ: 1, 2, 10)")
-            Long orderId,
-            @ToolParam(description = "Lý do hủy đơn hàng của khách hàng")
-            String reason,
-            @ToolParam(description = "Tên đăng nhập (username) của người dùng thực hiện yêu cầu")
-            String username
-    ) {
-        log.info("AI Agent gọi tool cancelOrder: orderId={}, reason={}, username={}", orderId, reason, username);
-        if (orderId == null) {
-            return "Bạn vui lòng cho mình biết mã đơn hàng cần hủy nhé (ví dụ: *\"Hủy đơn hàng #5\"*).";
-        }
-        if (username == null || username.isBlank() || "guest".equalsIgnoreCase(username) || "anonymousUser".equalsIgnoreCase(username)) {
-            return "Để bảo mật và hủy đơn hàng #" + orderId + ", bạn vui lòng [👉 Đăng nhập tài khoản](/login) trước nhé!";
-        }
-
-        try {
-            Order cancelled = orderService.cancelOrderCustomer(orderId, username, reason != null ? reason : "Khách hàng yêu cầu hủy qua AI Agent");
-            return "✅ **ĐÃ HỦY ĐƠN HÀNG #" + orderId + " THÀNH CÔNG!**\n\n"
-                    + "• Trạng thái hiện tại: **ĐÃ HỦY (CANCELLED)**\n"
-                    + "• Sản phẩm trong đơn đã được tự động hoàn lại số lượng tồn kho.\n"
-                    + (reason != null && !reason.isBlank() ? "• Lý do ghi nhận: *" + reason + "*\n\n" : "\n")
-                    + "Bạn có thể kiểm tra lại tại [Danh sách đơn hàng của bạn](/orders). Nếu cần hỗ trợ thêm, bạn cứ nhắn mình nhé!";
-        } catch (Exception e) {
-            log.error("Lỗi khi hủy đơn qua AI Agent: {}", e.getMessage());
-            return "⚠️ Không thể hủy đơn hàng #" + orderId + ": " + e.getMessage();
-        }
-    }
-
 
     public ResolvedProduct resolveProduct(String query) {
         if (query == null || query.isBlank()) return null;

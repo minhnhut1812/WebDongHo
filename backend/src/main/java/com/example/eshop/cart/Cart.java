@@ -26,6 +26,22 @@ public class Cart implements Serializable {
         }
     }
 
+    public void replaceItems(Collection<CartItem> replacement) {
+        items.clear();
+        if (replacement == null) return;
+        for (CartItem item : replacement) {
+            if (item != null && item.getProductId() != null && item.getQuantity() > 0) {
+                items.put(item.getProductId(), item);
+            }
+        }
+    }
+
+    public Map<Long, Integer> toQuantityMap() {
+        Map<Long, Integer> quantities = new LinkedHashMap<>();
+        items.forEach((id, item) -> quantities.put(id, item.getQuantity()));
+        return quantities;
+    }
+
     public void update(Long productId, int quantity) {
         if (quantity <= 0) items.remove(productId);
         else if (items.containsKey(productId)) items.get(productId).setQuantity(quantity);

@@ -204,11 +204,6 @@ public class ShopAssistant {
         }
 
 
-        if (isCancelOrderQuery(message)) {
-            return handleCancelOrder(message, username);
-        }
-
-
         if (orderAiService.isOrderQuery(message)) {
             if (username == null || username.isBlank() || "guest".equalsIgnoreCase(username) || "anonymousUser".equalsIgnoreCase(username)) {
                 return "Dạ, để tra cứu **thông tin đơn hàng** và **thống kê chi tiêu**, bạn vui lòng [👉 Đăng nhập tài khoản](/login) trước nhé ạ! Sau khi đăng nhập, em sẽ kiểm tra ngay cho bạn.";
@@ -343,37 +338,6 @@ public class ShopAssistant {
         }
 
         return shoppingAgentTools.applyVoucher("");
-    }
-
-    private boolean isCancelOrderQuery(String msg) {
-        String s = msg.toLowerCase();
-        boolean hasCancel = s.contains("hủy") || s.contains("huy") || s.contains("cancel");
-        boolean hasOrder = s.contains("đơn") || s.contains("order");
-        return hasCancel && hasOrder;
-    }
-
-    private String handleCancelOrder(String message, String username) {
-        Pattern pId = Pattern.compile("(?i)(?:đơn|order|mã)?\\s*#?\\s*(\\d+)");
-        Matcher mId = pId.matcher(message);
-        Long orderId = null;
-        if (mId.find()) {
-            try {
-                orderId = Long.parseLong(mId.group(1));
-            } catch (Exception ignored) {}
-        }
-
-        if (orderId == null) {
-            return "Bạn vui lòng cho mình biết mã số đơn hàng bạn muốn hủy nhé (ví dụ: *\"Hủy đơn hàng #5\"* hoặc *\"Hủy đơn #12 vì mình đổi ý\"*).";
-        }
-
-        String reason = "Khách hàng yêu cầu hủy qua AI Agent";
-        Pattern pReason = Pattern.compile("(?i)(?:vì|do|lý do|nguyên nhân)\\s*[:\\s]*(.+)");
-        Matcher mReason = pReason.matcher(message);
-        if (mReason.find()) {
-            reason = mReason.group(1).trim();
-        }
-
-        return shoppingAgentTools.cancelOrder(orderId, reason, username);
     }
 
     private boolean isComparisonQuery(String message) {

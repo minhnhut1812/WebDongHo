@@ -201,15 +201,227 @@
     return filename;
   }
 
-  function logout() {
+  function performLogout() {
     if (typeof CustomerApi !== "undefined") CustomerApi.saveToken(null);
+    if (window.AdminApi && window.AdminApi.clearToken) window.AdminApi.clearToken();
     localStorage.removeItem("nghiepwatch_customer_token");
     sessionStorage.removeItem("nghiepwatch_customer_token");
     localStorage.removeItem(CURRENT_USER_KEY);
     sessionStorage.removeItem(CURRENT_USER_KEY);
+    localStorage.removeItem("nghiepwatch_auth_current_user");
+    sessionStorage.removeItem("nghiepwatch_auth_current_user");
     localStorage.removeItem("ACCESS_TOKEN");
     sessionStorage.removeItem("ACCESS_TOKEN");
-    window.location.href = getResolvedPath("customer", "login.html");
+    sessionStorage.setItem("IS_LOGGED_OUT", "true");
+    window.location.replace(getResolvedPath("customer", "login.html"));
+  }
+
+  function ensureLogoutModalStyles() {
+    if (document.getElementById("nw-logout-modal-style")) return;
+    const style = document.createElement("style");
+    style.id = "nw-logout-modal-style";
+    style.textContent = `
+      .nw-logout-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 200000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(15, 23, 42, 0.58);
+        backdrop-filter: blur(4px);
+        animation: nwLogoutFade 0.16s ease-out;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      .nw-logout-backdrop[hidden] {
+        display: none !important;
+      }
+      @keyframes nwLogoutFade {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      .nw-logout-backdrop,
+      .nw-logout-backdrop * {
+        box-sizing: border-box;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      .nw-logout-dialog {
+        width: 100%;
+        max-width: 400px;
+        margin: 0 !important;
+        padding: 26px 24px 22px;
+        border-radius: 18px;
+        background: #ffffff;
+        color: #172554;
+        border: 1px solid #dbe3ee;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+        text-align: center;
+        animation: nwLogoutPop 0.18s ease-out;
+      }
+      .nw-logout-dialog--dark {
+        background: #181b24;
+        color: #f8fafc;
+        border-color: rgba(255, 255, 255, 0.12);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      }
+      @keyframes nwLogoutPop {
+        from { opacity: 0; transform: translateY(8px) scale(0.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .nw-logout-icon {
+        width: 54px;
+        height: 54px;
+        margin: 0 auto 14px;
+        border-radius: 50%;
+        background: #fee2e2;
+        color: #dc2626;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .nw-logout-dialog--dark .nw-logout-icon {
+        background: rgba(239, 68, 68, 0.16);
+        color: #f87171;
+      }
+      .nw-logout-icon svg {
+        width: 26px;
+        height: 26px;
+      }
+      .nw-logout-title {
+        margin: 0 0 8px;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: inherit;
+      }
+      .nw-logout-desc {
+        margin: 0 0 22px;
+        font-size: 0.93rem;
+        line-height: 1.55;
+        color: #64748b;
+      }
+      .nw-logout-dialog--dark .nw-logout-desc {
+        color: #94a3b8;
+      }
+      .nw-logout-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin: 0 !important;
+      }
+      .nw-logout-btn {
+        width: 100%;
+        margin: 0 !important;
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-size: 0.94rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      }
+      .nw-logout-btn--cancel {
+        background: #f1f5f9;
+        color: #334155;
+        border-color: #dbe3ee;
+      }
+      .nw-logout-btn--cancel:hover {
+        background: #e2e8f0;
+      }
+      .nw-logout-dialog--dark .nw-logout-btn--cancel {
+        background: rgba(255, 255, 255, 0.08);
+        color: #e2e8f0;
+        border-color: rgba(255, 255, 255, 0.14);
+      }
+      .nw-logout-dialog--dark .nw-logout-btn--cancel:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+      .nw-logout-btn--confirm {
+        background: #dc2626;
+        color: #ffffff;
+      }
+      .nw-logout-btn--confirm:hover {
+        background: #b91c1c;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function openLogoutModal(options) {
+    ensureLogoutModalStyles();
+    const opts = options || {};
+    const isAdminPage = Boolean(opts.dark) || (window.location.pathname || "").replace(/\\/g, "/").includes("/admin/");
+    const user = getCurrentUser();
+    const userName = user ? (user.fullname || user.username) : "";
+    const title = opts.title || "Xác nhận đăng xuất";
+    const description = opts.description || (isAdminPage
+      ? `Bạn có chắc muốn đăng xuất tài khoản quản trị${userName ? ` (${userName})` : ""} khỏi hệ thống NghiepWatch?`
+      : `Bạn có chắc muốn đăng xuất${userName ? ` tài khoản ${userName}` : ""} khỏi NghiepWatch?`);
+
+    let backdrop = document.getElementById("nw-logout-modal");
+    if (!backdrop) {
+      backdrop = document.createElement("div");
+      backdrop.id = "nw-logout-modal";
+      backdrop.className = "nw-logout-backdrop";
+      backdrop.setAttribute("role", "dialog");
+      backdrop.setAttribute("aria-modal", "true");
+      backdrop.setAttribute("aria-labelledby", "nw-logout-modal-title");
+      backdrop.hidden = true;
+      backdrop.innerHTML = `
+        <div class="nw-logout-dialog" id="nw-logout-dialog">
+          <div class="nw-logout-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+          </div>
+          <h3 class="nw-logout-title" id="nw-logout-modal-title"></h3>
+          <p class="nw-logout-desc" id="nw-logout-modal-desc"></p>
+          <div class="nw-logout-actions">
+            <button type="button" class="nw-logout-btn nw-logout-btn--cancel" id="nw-logout-cancel">Hủy</button>
+            <button type="button" class="nw-logout-btn nw-logout-btn--confirm" id="nw-logout-confirm">Đăng xuất</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(backdrop);
+
+      backdrop.addEventListener("click", function (event) {
+        if (event.target === backdrop) backdrop.hidden = true;
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !backdrop.hidden) backdrop.hidden = true;
+      });
+    }
+
+    const dialog = document.getElementById("nw-logout-dialog");
+    dialog.classList.toggle("nw-logout-dialog--dark", isAdminPage);
+    document.getElementById("nw-logout-modal-title").textContent = title;
+    document.getElementById("nw-logout-modal-desc").textContent = description;
+
+    const cancelBtn = document.getElementById("nw-logout-cancel");
+    const confirmBtn = document.getElementById("nw-logout-confirm");
+
+    cancelBtn.onclick = function () {
+      backdrop.hidden = true;
+    };
+    confirmBtn.onclick = function () {
+      backdrop.hidden = true;
+      if (typeof opts.onConfirm === "function") {
+        opts.onConfirm();
+      } else {
+        performLogout();
+      }
+    };
+
+    // Đóng dropdown tài khoản đang mở (nếu có) trước khi hiện modal
+    document.querySelectorAll(".nw-account.is-open").forEach(el => el.classList.remove("is-open"));
+    backdrop.hidden = false;
+    confirmBtn.focus();
+  }
+
+  function logout() {
+    openLogoutModal();
   }
 
   // Chặn truy cập trái phép vào trang Quản trị (Route Guard)
@@ -228,14 +440,66 @@
     element.className = "auth-message is-visible " + (isSuccess ? "is-success" : "is-error");
   }
 
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function bindAccountDropdownEvents() {
+    if (window.__nwAccountDropdownBound) return;
+    window.__nwAccountDropdownBound = true;
+
+    document.addEventListener("click", function (event) {
+      const trigger = event.target.closest(".nw-account-trigger");
+      if (trigger) {
+        event.preventDefault();
+        const wrapper = trigger.closest(".nw-account");
+        const willOpen = !wrapper.classList.contains("is-open");
+        document.querySelectorAll(".nw-account.is-open").forEach(el => {
+          el.classList.remove("is-open");
+          const btn = el.querySelector(".nw-account-trigger");
+          if (btn) btn.setAttribute("aria-expanded", "false");
+        });
+        if (willOpen) {
+          wrapper.classList.add("is-open");
+          trigger.setAttribute("aria-expanded", "true");
+        }
+        return;
+      }
+
+      if (!event.target.closest(".nw-account")) {
+        document.querySelectorAll(".nw-account.is-open").forEach(el => {
+          el.classList.remove("is-open");
+          const btn = el.querySelector(".nw-account-trigger");
+          if (btn) btn.setAttribute("aria-expanded", "false");
+        });
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        document.querySelectorAll(".nw-account.is-open").forEach(el => {
+          el.classList.remove("is-open");
+          const btn = el.querySelector(".nw-account-trigger");
+          if (btn) btn.setAttribute("aria-expanded", "false");
+        });
+      }
+    });
+  }
+
   // Cập nhật giao diện Header (Login Box) trên các trang khách hàng
   function updateHeaderAuthUI() {
+    bindAccountDropdownEvents();
     const user = getCurrentUser();
     const loginBoxes = document.querySelectorAll(".login");
     const adminPath = getResolvedPath("admin", "index.html");
     const loginPath = getResolvedPath("customer", "login.html");
     const registerPath = getResolvedPath("customer", "register.html");
     const accountPath = getResolvedPath("customer", "UserDetail.html");
+    const recommendPath = getResolvedPath("customer", "DanhChoBan.html");
     const hasBackendToken = Boolean(
       sessionStorage.getItem("nghiepwatch_customer_token") ||
       localStorage.getItem("nghiepwatch_customer_token") ||
@@ -244,37 +508,70 @@
     );
 
     loginBoxes.forEach(box => {
+      // Giữ nguyên dropdown tùy chỉnh trên trang UserDetail.html
+      if (box.querySelector(".account-menu-toggle")) return;
+
       if (!user) {
-        // Chưa đăng nhập: Giao diện thuần tuý cho khách, KHÔNG có nút hay icon quản trị
         box.innerHTML = `
-          <i class="fa fa-user-circle"></i><br>
-          <a href="${loginPath}">Đăng nhập| </a>
-          <a href="${registerPath}">Đăng ký</a>
-          <br>
+          <div class="nw-auth-guest">
+            <a class="nw-auth-link" href="${loginPath}">Đăng nhập</a>
+            <a class="nw-auth-cta" href="${registerPath}">Đăng ký</a>
+          </div>
         `;
       } else if (isAdminRole(user.role)) {
-        // Đã đăng nhập vai trò Quản trị viên / Nhân viên: Cho phép vào Admin
+        const displayName = escapeHtml(user.username || "Admin");
+        const fullName = escapeHtml(user.fullname || user.username || "Quản trị viên");
         box.innerHTML = `
-          <i class="fa fa-user-shield text-warning"></i><br>
-          <div style="font-size: 12px; color: #c6a15b; line-height: 1.2; font-weight: bold;">
-            ${user.username}
-          </div>
-          <div style="font-size: 11px; margin-top: 3px;">
-            <a href="${adminPath}" class="badge bg-warning text-dark" style="text-decoration:none; padding: 2px 6px;"><i class="fa fa-cogs"></i> Vào Quản trị</a>
-            <a href="javascript:void(0)" onclick="window.NghiepAuth.logout()" style="color: #ef4444; margin-left: 4px; text-decoration: underline;" title="Đăng xuất">Thoát</a>
+          <div class="nw-account">
+            <button type="button" class="nw-account-trigger nw-account-trigger--admin" aria-expanded="false">
+              <span class="nw-account-avatar nw-account-avatar--admin"><i class="fa fa-shield-alt" aria-hidden="true"></i></span>
+              <span class="nw-account-name">${displayName}</span>
+              <i class="fa fa-chevron-down nw-account-caret" aria-hidden="true"></i>
+            </button>
+            <div class="nw-account-menu" role="menu">
+              <div class="nw-account-meta">
+                <strong>${fullName}</strong>
+                <span class="nw-account-role nw-account-role--admin">Quản trị viên</span>
+              </div>
+              <a class="nw-account-item" href="${adminPath}" role="menuitem">
+                <i class="fa fa-cogs" aria-hidden="true"></i> Vào trang Quản trị
+              </a>
+              <div class="nw-account-divider"></div>
+              <button type="button" class="nw-account-item nw-account-item--danger" onclick="window.NghiepAuth.logout()" role="menuitem">
+                <i class="fa fa-sign-out-alt" aria-hidden="true"></i> Đăng xuất
+              </button>
+            </div>
           </div>
         `;
       } else {
-        // Đã đăng nhập vai trò Khách hàng
+        const shortName = user.fullname ? user.fullname.trim().split(/\s+/).slice(-1)[0] : user.username;
+        const initial = (shortName || "K").charAt(0).toUpperCase();
+        const safeShortName = escapeHtml(shortName);
+        const safeFullName = escapeHtml(user.fullname || user.username || "Khách hàng");
         box.innerHTML = `
-          <i class="fa fa-user-circle text-info"></i><br>
-          <div style="font-size: 12px; line-height: 1.2; font-weight: bold; color: var(--account-greeting-color, #fff);">
-            Chào, ${user.fullname ? user.fullname.split(' ').slice(-1)[0] : user.username}
-          </div>
-          <div style="font-size: 11px; margin-top: 3px;">
-            <span class="badge bg-secondary" style="font-size: 10px;">Khách hàng</span>
-            ${hasBackendToken ? `<a href="${accountPath}" style="margin-left: 4px; text-decoration: underline;">Tài khoản</a>` : ""}
-            <a href="javascript:void(0)" onclick="window.NghiepAuth.logout()" style="color: #ef4444; margin-left: 4px; text-decoration: underline;" title="Đăng xuất">Thoát</a>
+          <div class="nw-account">
+            <button type="button" class="nw-account-trigger" aria-expanded="false">
+              <span class="nw-account-avatar">${escapeHtml(initial)}</span>
+              <span class="nw-account-name">${safeShortName}</span>
+              <i class="fa fa-chevron-down nw-account-caret" aria-hidden="true"></i>
+            </button>
+            <div class="nw-account-menu" role="menu">
+              <div class="nw-account-meta">
+                <strong>${safeFullName}</strong>
+                <span class="nw-account-role">Khách hàng</span>
+              </div>
+              ${hasBackendToken ? `
+              <a class="nw-account-item" href="${accountPath}" role="menuitem">
+                <i class="fa fa-user" aria-hidden="true"></i> Tài khoản & Đơn hàng
+              </a>` : ""}
+              <a class="nw-account-item" href="${recommendPath}" role="menuitem">
+                <i class="fa fa-star" aria-hidden="true"></i> Dành cho bạn
+              </a>
+              <div class="nw-account-divider"></div>
+              <button type="button" class="nw-account-item nw-account-item--danger" onclick="window.NghiepAuth.logout()" role="menuitem">
+                <i class="fa fa-sign-out-alt" aria-hidden="true"></i> Đăng xuất
+              </button>
+            </div>
           </div>
         `;
       }
@@ -450,6 +747,8 @@
     isAdmin: isAdminRole,
     requireAdminAuth,
     logout,
+    confirmLogout: openLogoutModal,
+    performLogout,
     updateHeaderAuthUI
   };
 })();

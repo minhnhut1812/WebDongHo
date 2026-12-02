@@ -377,7 +377,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function handleLogout() {
-    if (confirm("Xác nhận đăng xuất khỏi hệ thống Quản trị NghiepWatch?")) {
+    const doLogout = () => {
       if (window.AdminApi && window.AdminApi.clearToken) {
         window.AdminApi.clearToken();
       }
@@ -387,13 +387,25 @@ document.addEventListener("DOMContentLoaded", function () {
       sessionStorage.removeItem("nghiepwatch_auth_current_user");
       localStorage.removeItem("ACCESS_TOKEN");
       sessionStorage.removeItem("ACCESS_TOKEN");
+      localStorage.removeItem("nghiepwatch_customer_token");
+      sessionStorage.removeItem("nghiepwatch_customer_token");
       sessionStorage.setItem("IS_LOGGED_OUT", "true");
 
-      showToast("Đang đăng xuất khỏi hệ thống...", "info");
+      showToast("Đã đăng xuất khỏi hệ thống quản trị.", "info");
       setTimeout(() => {
-        // Chuyển hướng tới Spring Boot Logout URL (ra trang whitelabel Spring Boot theo yêu cầu của bạn)
-        window.location.href = "http://localhost:8086/logout";
-      }, 300);
+        window.location.replace("../customer/login.html");
+      }, 250);
+    };
+
+    if (window.NghiepAuth && typeof window.NghiepAuth.confirmLogout === "function") {
+      window.NghiepAuth.confirmLogout({
+        dark: true,
+        title: "Đăng xuất Quản trị",
+        description: "Bạn có chắc muốn kết thúc phiên làm việc và đăng xuất khỏi trang Quản trị NghiepWatch?",
+        onConfirm: doLogout
+      });
+    } else {
+      doLogout();
     }
   }
 

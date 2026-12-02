@@ -3,28 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dành cho bạn - NghiepWatch</title>
+  <title>Dành cho bạn | NghiepWatch</title>
   <link rel="shortcut icon" href="../../img/nghieplogo.png">
   <link rel="stylesheet" href="../../fontawesome-free-5.15.4-web/css/all.css">
   <link rel="stylesheet" href="../../bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="../../css/product.css">
   <link rel="stylesheet" href="../../css/customer.css">
-  <link rel="stylesheet" href="../../css/customer/DanhChoBan.css">
+  <link rel="stylesheet" href="../../css/customer/DanhChoBan.css?v=2">
   <script src="../../bootstrap/js/bootstrap.bundle.min.js"></script>
 </head>
-<body>
+<body class="recommend-page">
   <div class="outer">
     <script src="component/header.js"></script>
     <script src="component/nav.js"></script>
 
     <main class="recommend-main">
-      <div class="container py-4">
-        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-          <h3 class="mb-0">Dành cho bạn</h3>
-          <button id="btnClear" class="btn btn-sm btn-outline-secondary">Xóa lịch sử theo dõi</button>
+      <div class="recommend-container">
+        <nav class="recommend-breadcrumb" aria-label="Đường dẫn">
+          <a href="index.html">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <span>Dành cho bạn</span>
+        </nav>
+
+        <div class="recommend-header">
+          <div>
+            <p class="recommend-eyebrow">NGHIEPWATCH · GỢI Ý CÁ NHÂN HÓA</p>
+            <h1>Dành cho bạn</h1>
+            <p id="hint" class="recommend-hint"></p>
+          </div>
+          <button id="btnClear" type="button" class="btn recommend-clear-btn">
+            <i class="fa fa-trash-alt me-1" aria-hidden="true"></i> Xóa lịch sử theo dõi
+          </button>
         </div>
-        <p id="hint" class="text-muted"></p>
-        <div id="list" class="row g-3"></div>
+
+        <div id="recommend-list" class="recommend-grid"></div>
       </div>
     </main>
 
@@ -32,7 +44,7 @@
   </div>
   <script src="../../js/customer/customer-api.js"></script>
   <script src="../../js/customer/tracking.js"></script>
-  <script src="../../js/customer/recommend.js"></script>
+  <script src="../../js/customer/recommend.js?v=2"></script>
   <script src="../../js/customer/ai-chat-widget.js"></script>
   <script src="../../js/auth-demo.js"></script>
 </body>

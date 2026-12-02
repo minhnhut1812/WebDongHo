@@ -15,6 +15,7 @@
     return url;
   }
   async function load() {
+    const container = $("recommend-list");
     const t = NWTrack.get();
     const q = new URLSearchParams({ limit: 8 });
     t.views.slice(0, 15).forEach((v) => q.append("viewed", v));
@@ -26,14 +27,20 @@
       const res = await fetch(API + "/recommend?" + q);
       if (!res.ok) throw new Error();
       const items = await res.json();
-      $("list").innerHTML = items.length ? items.map((p) => `
-        <div class="col-6 col-md-3"><a class="rec-card" href="product-details.html?id=${encodeURIComponent(p.id)}">
-          <img src="${esc(resolveImage(p.imageUrl))}" alt="${esc(p.name)}" onerror="this.src='../../img/nghieplogo.png'">
-          <div class="rec-reason mt-2">${esc(p.reason)}</div>
-          <b>${esc(p.name)}</b>
-          <div class="rec-price mt-auto">${vnd(p.price)}</div>
-        </a></div>`).join("") : '<p class="text-muted">Chưa có sản phẩm để gợi ý.</p>';
-    } catch (e) { $("list").innerHTML = '<p class="text-danger">Không tải được gợi ý. Hãy kiểm tra backend.</p>'; }
+      container.innerHTML = items.length ? items.map((p) => `
+        <a class="rec-card" href="product-details.html?id=${encodeURIComponent(p.id)}">
+          <div class="rec-card-media">
+            <img src="${esc(resolveImage(p.imageUrl))}" alt="${esc(p.name)}" onerror="this.src='../../img/nghieplogo.png'">
+          </div>
+          <div class="rec-card-body">
+            <span class="rec-reason">${esc(p.reason)}</span>
+            <h2 class="rec-name">${esc(p.name)}</h2>
+            <div class="rec-price">${vnd(p.price)}</div>
+          </div>
+        </a>`).join("") : '<div class="recommend-empty">Chưa có sản phẩm để gợi ý.</div>';
+    } catch (e) {
+      container.innerHTML = '<div class="recommend-empty text-danger">Không tải được gợi ý. Hãy kiểm tra backend (Port 8086).</div>';
+    }
   }
   $("btnClear").onclick = () => { NWTrack.clear(); load(); };
   load();

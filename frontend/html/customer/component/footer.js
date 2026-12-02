@@ -29,7 +29,7 @@
         <a href="#">Giới thiệu NGHIEP WATCH</a>
         <br><a href="#">Giới thiệu thành viên</a>
     </div>
-    <div class="LH"><a href="contact.html"><b>LIÊN HỆ</b></a>
+    <div class="LH"><b>LIÊN HỆ</b>
         <p>Hotline tư vấn:
             0300111122</p>
         <p>Email: nghiepwatch.com</p>

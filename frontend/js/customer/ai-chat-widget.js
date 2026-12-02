@@ -35,6 +35,15 @@
     document.head.appendChild(link);
   }
 
+  // Bộ icon SVG nhúng trực tiếp để luôn sắc nét, không bị lỗi font trên mọi trang.
+  const ICONS = {
+    bot: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="4"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="14" r="1.2" fill="currentColor" stroke="none"/><path d="M9.5 17.5h5"/></svg>`,
+    watch: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><polyline points="12 9.5 12 12 13.8 13.2"/><path d="M9 6.3 9.7 2h4.6L15 6.3"/><path d="M9 17.7 9.7 22h4.6L15 17.7"/></svg>`,
+    refresh: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>`,
+    close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+    send: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`
+  };
+
   // 2. Tạo giao diện Widget HTML
   // Chèn HTML của widget độc lập vào trang nếu chưa có vùng chứa.
   function injectWidgetHTML() {
@@ -50,32 +59,32 @@
       </div>
 
       <button class="ai-chat__launcher" id="ai-chat-launcher" type="button" aria-expanded="false" aria-controls="ai-chat-panel" aria-label="Mở trợ lý tư vấn đồng hồ AI">
-        <i class="fa fa-robot"></i>
+        ${ICONS.bot}
         <span class="ai-chat__launcher-label">Tư Vấn AI NghiepWatch</span>
       </button>
 
       <section class="ai-chat__panel" id="ai-chat-panel" hidden aria-label="Cửa sổ tư vấn AI">
         <header class="ai-chat__header">
           <div class="ai-chat__identity">
-            <span class="ai-chat__avatar"><i class="fa fa-robot text-warning"></i></span>
+            <span class="ai-chat__avatar">${ICONS.bot}</span>
             <div>
               <h2>Trợ lý NghiepWatch</h2>
-              <p>Tư vấn đồng hồ</p>
+              <p><span class="ai-chat__status"></span>Tư vấn đồng hồ trực tuyến</p>
             </div>
           </div>
           <div class="ai-chat__header-actions">
-            <button class="ai-chat__icon-button" id="ai-chat-new" type="button" title="Cuộc trò chuyện mới">
-              <i class="fa fa-redo"></i>
+            <button class="ai-chat__icon-button" id="ai-chat-new" type="button" title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện mới">
+              ${ICONS.refresh}
             </button>
-            <button class="ai-chat__icon-button" id="ai-chat-close" type="button" title="Đóng cửa sổ">
-              <i class="fa fa-times"></i>
+            <button class="ai-chat__icon-button" id="ai-chat-close" type="button" title="Đóng cửa sổ" aria-label="Đóng cửa sổ">
+              ${ICONS.close}
             </button>
           </div>
         </header>
 
           <div class="ai-chat__messages" id="ai-chat-messages" role="log" aria-label="Tin nhắn tư vấn">
             <div class="ai-chat__welcome" id="ai-chat-welcome">
-              <div class="ai-chat__welcome-icon"><i class="fa fa-clock text-warning"></i></div>
+              <div class="ai-chat__welcome-icon">${ICONS.watch}</div>
               <h3>Xin chào quý khách!</h3>
               <p>Em là trợ lý AI của NghiepWatch. Em có thể tư vấn mẫu đồng hồ theo phân khúc giá, bộ máy cơ, chống nước hoặc so sánh các sản phẩm.</p>
               
@@ -105,8 +114,8 @@
               maxlength="500"
               required
             ></textarea>
-            <button class="ai-chat__send" id="ai-chat-send" type="submit" title="Gửi câu hỏi" disabled>
-              <i class="fa fa-paper-plane"></i>
+            <button class="ai-chat__send" id="ai-chat-send" type="submit" title="Gửi câu hỏi" aria-label="Gửi câu hỏi" disabled>
+              ${ICONS.send}
             </button>
         </form>
       </section>
@@ -213,7 +222,7 @@
       if (!isUser) {
         const avatar = document.createElement("span");
         avatar.className = "ai-chat__message-avatar";
-        avatar.innerHTML = '<i class="fa fa-robot"></i>';
+        avatar.innerHTML = ICONS.bot;
         msgEl.appendChild(avatar);
       }
 
@@ -233,7 +242,7 @@
       indicator.className = "ai-chat__message";
       indicator.id = "ai-typing-indicator";
       indicator.innerHTML = `
-        <span class="ai-chat__message-avatar"><i class="fa fa-robot"></i></span>
+        <span class="ai-chat__message-avatar">${ICONS.bot}</span>
         <div class="ai-chat__bubble ai-chat__typing" aria-label="Trợ lý đang trả lời">
           <span></span><span></span><span></span>
         </div>

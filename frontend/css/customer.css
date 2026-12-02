@@ -1,25 +1,522 @@
-/* Giao diện header và footer dùng chung cho các trang khách hàng. */
+/* Giao diện header, khu vực tài khoản và footer dùng chung cho các trang khách hàng. */
 header#nav {
   --account-greeting-color: #172554;
-  background: #fff;
-  border-bottom: 1px solid #cbd5e1;
-  color: #172554;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 100000 !important;
+  width: 100% !important;
+  height: 76px !important;
+  min-height: 76px !important;
+  padding: 0 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  background: rgba(255, 255, 255, 0.98) !important;
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #dbe3ee !important;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+  color: #172554 !important;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-weight: 500 !important;
+  clear: none !important;
 }
 
-header#nav a,
-header#nav .login i,
+header#nav *,
+header#nav *::before,
+header#nav *::after {
+  box-sizing: border-box;
+}
+
+header#nav .nw-account,
+header#nav .nw-account *,
+header#nav .nw-auth-guest,
+header#nav .nw-auth-guest * {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+header#nav .fa,
+header#nav .fas,
+header#nav .far,
+header#nav .fab {
+  font-family: "Font Awesome 5 Free" !important;
+  font-weight: 900;
+}
+
+/* Logo */
+header#nav .logo {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: 54px !important;
+  float: none !important;
+  position: static !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+header#nav .logo img,
+header#nav .logo #logo2 {
+  width: auto !important;
+  height: 48px !important;
+  max-width: 160px !important;
+  object-fit: contain !important;
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  bottom: auto !important;
+  display: block;
+}
+
+/* Menu chính - luôn nằm gọn trên 1 hàng ở zoom 100% */
+header#nav .menu {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  height: auto !important;
+  float: none !important;
+  position: static !important;
+  top: auto !important;
+  bottom: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0;
+}
+
+header#nav .menu ul {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: nowrap !important;
+  gap: 4px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  position: static !important;
+  top: auto !important;
+}
+
+header#nav .menu ul li {
+  display: flex !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+header#nav .menu ul li:hover {
+  transform: none !important;
+  animation: none !important;
+}
+
+header#nav .menu ul li a {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 8px 14px !important;
+  margin: 0 !important;
+  border-radius: 9px !important;
+  color: #172554 !important;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+  -webkit-box-reflect: none !important;
+  overflow: visible !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+}
+
+header#nav .menu ul li a span {
+  display: none !important;
+}
+
+header#nav .menu ul li a:hover {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  box-shadow: none !important;
+  -webkit-box-reflect: none !important;
+}
+
+/* Ô tìm kiếm gọn */
+header#nav .timkiem {
+  flex: 0 1 185px !important;
+  width: 185px !important;
+  height: 38px !important;
+  float: none !important;
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 0 10px 0 14px !important;
+  border: 1px solid #dbe3ee !important;
+  border-radius: 999px !important;
+  background: #f8fafc !important;
+  transition: border-color 0.15s ease, background 0.15s ease !important;
+}
+
+header#nav .timkiem:hover,
+header#nav .timkiem:focus-within {
+  border-color: #1d4ed8 !important;
+  background: #fff !important;
+}
+
 header#nav .timkiem input {
-  color: #172554;
-}
-
-header#nav a:hover {
-  color: #1d4ed8;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  text-indent: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #172554 !important;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 14px !important;
+  outline: none !important;
 }
 
 header#nav .timkiem input::placeholder {
-  color: #475569;
+  color: #64748b !important;
 }
 
+header#nav .timkiem span {
+  flex: 0 0 auto !important;
+  position: static !important;
+  left: auto !important;
+  width: 24px !important;
+  height: 24px !important;
+  background: transparent !important;
+  color: #475569 !important;
+  font-size: 14px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  pointer-events: none;
+}
+
+/* Nút giỏ hàng 1 dòng gọn gàng */
+header#nav .giohang {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: auto !important;
+  float: none !important;
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+header#nav .giohang a {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  padding: 8px 13px !important;
+  border: 1px solid #dbe3ee !important;
+  border-radius: 999px !important;
+  background: #f8fafc !important;
+  color: #172554 !important;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease !important;
+}
+
+header#nav .giohang a:hover {
+  border-color: #1d4ed8 !important;
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+}
+
+header#nav .giohang i {
+  position: static !important;
+  font-size: 15px !important;
+  color: inherit !important;
+  padding: 0 !important;
+}
+
+/* Khu vực Tài khoản hiện đại, căn giữa dọc gọn đẹp */
+header#nav .login {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: auto !important;
+  float: none !important;
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  text-align: left !important;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+}
+
+header#nav .login i {
+  position: static !important;
+  font-size: 14px !important;
+  color: inherit !important;
+}
+
+.nw-auth-guest {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nw-auth-link {
+  padding: 7px 12px;
+  border-radius: 999px;
+  color: #172554 !important;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none !important;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nw-auth-link:hover {
+  background: #eff6ff;
+  color: #1d4ed8 !important;
+}
+
+.nw-auth-cta {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #172554 !important;
+  color: #fff !important;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none !important;
+  transition: background 0.15s ease;
+}
+
+.nw-auth-cta:hover {
+  background: #1d4ed8 !important;
+  color: #fff !important;
+}
+
+.nw-account {
+  position: relative;
+}
+
+.nw-account-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border: 1px solid #dbe3ee;
+  border-radius: 999px;
+  background: #fff;
+  color: #172554;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.nw-account-trigger:hover,
+.nw-account.is-open .nw-account-trigger {
+  border-color: #1d4ed8;
+  background: #eff6ff;
+  box-shadow: 0 2px 8px rgba(29, 78, 216, 0.12);
+}
+
+.nw-account-trigger--admin {
+  border-color: #e5c98b;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.nw-account-trigger--admin:hover,
+.nw-account.is-open .nw-account-trigger--admin {
+  border-color: #c6a15b;
+  background: #fef3c7;
+}
+
+.nw-account-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1d4ed8, #172554);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.nw-account-avatar--admin {
+  background: linear-gradient(135deg, #d97706, #92400e);
+}
+
+.nw-account-name {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nw-account-caret {
+  font-size: 11px !important;
+  color: #64748b !important;
+  transition: transform 0.15s ease;
+}
+
+.nw-account.is-open .nw-account-caret {
+  transform: rotate(180deg);
+}
+
+.nw-account-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 230px;
+  padding: 8px;
+  border: 1px solid #dbe3ee;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+  z-index: 100005;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nw-account.is-open .nw-account-menu {
+  display: flex;
+}
+
+.nw-account-meta {
+  width: 100%;
+  padding: 8px 10px 10px !important;
+  border-bottom: 1px solid #f1f5f9;
+  margin: 0 0 4px 0 !important;
+  text-align: left !important;
+}
+
+.nw-account-meta strong {
+  display: block;
+  margin: 0 !important;
+  font-size: 14px;
+  font-weight: 700;
+  color: #172554;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nw-account-role {
+  display: inline-block;
+  margin: 5px 0 0 0 !important;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.nw-account-role--admin {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.nw-account-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 9px 10px !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background: transparent;
+  color: #1e293b !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  text-align: left !important;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.nw-account-item i {
+  width: 18px !important;
+  min-width: 18px !important;
+  margin: 0 !important;
+  text-align: center !important;
+  flex-shrink: 0;
+}
+
+.nw-account-item:hover {
+  background: #f1f5f9;
+  color: #1d4ed8 !important;
+}
+
+.nw-account-item--danger {
+  color: #dc2626 !important;
+}
+
+.nw-account-item--danger:hover {
+  background: #fef2f2;
+  color: #b91c1c !important;
+}
+
+.nw-account-divider {
+  width: 100%;
+  height: 1px;
+  margin: 4px 0 !important;
+  background: #f1f5f9;
+}
+
+/* Responsive cho header */
+@media (max-width: 1120px) {
+  header#nav {
+    padding: 0 16px !important;
+    gap: 10px !important;
+  }
+
+  header#nav .timkiem {
+    display: none !important;
+  }
+
+  header#nav .menu ul li a {
+    padding: 7px 10px !important;
+    font-size: 14px !important;
+  }
+}
+
+@media (max-width: 780px) {
+  header#nav .menu {
+    display: none !important;
+  }
+
+  header#nav .giohang span {
+    display: none;
+  }
+}
+
+/* Footer dùng chung */
 footer.customer-footer {
   background: #eee;
   color: #172554;
@@ -68,4 +565,3 @@ footer.customer-footer a:hover {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-

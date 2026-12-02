@@ -10,7 +10,7 @@
     <link rel="shortcut icon" href="../../img/logo.png">
     <link rel="stylesheet" href="../../css/Home.css">
     <link rel="stylesheet" href="../../css/DangKy.css">
-    <link rel="stylesheet" href="../../css/auth-demo.css?v=5">
+    <link rel="stylesheet" href="../../css/auth-demo.css?v=6">
     <link rel="stylesheet" href="../../fontawesome-free-5.15.4-web/css/all.css">
     <link rel="stylesheet" href="../../bootstrap/css/bootstrap.min.css">
     <script src="../../bootstrap/js/bootstrap.bundle.min.js"></script>
@@ -130,41 +130,58 @@
 
             </section>
             <div class="outer-signup">
-                <div class="container auth-card">
-                    <div class="form-box login">
+                <div class="container auth-card auth-card--register">
+                    <div class="form-box">
                         <h2><b>ĐĂNG KÝ TÀI KHOẢN</b></h2>
-                        <br>
                         <form id="signup-form" action="#" novalidate>
-                            <div class="auth-demo-note">
-                                Tạo tài khoản demo trên trình duyệt này. Không dùng mật khẩu thật.
+                            <div class="auth-grid-2">
+                                <!-- Họ và tên -->
+                                <div class="form-group">
+                                    <label for="full-name">Họ và tên <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="full-name" name="fullName"
+                                        placeholder="Nguyễn Văn A" autocomplete="name" maxlength="100" required>
+                                </div>
+                                <!-- Tên đăng nhập -->
+                                <div class="form-group">
+                                    <label for="nickname">Tên đăng nhập <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="nickname" name="nickname"
+                                        placeholder="Ít nhất 5 ký tự, chữ & số" autocomplete="username" required>
+                                </div>
+                                <!-- Mật khẩu -->
+                                <div class="form-group">
+                                    <label for="pass1">Mật khẩu <span class="text-danger">*</span></label>
+                                    <input type="password" class="form-control" id="pass1" name="pass"
+                                        placeholder=">= 8 ký tự (Hoa, thường, số)"
+                                        autocomplete="new-password" required>
+                                </div>
+                                <!-- Xác nhận mật khẩu -->
+                                <div class="form-group">
+                                    <label for="pass2">Nhập lại mật khẩu <span class="text-danger">*</span></label>
+                                    <input type="password" class="form-control" id="pass2" name="passcheck"
+                                        placeholder="Nhập lại mật khẩu" autocomplete="new-password" required>
+                                </div>
+                                <!-- Email -->
+                                <div class="form-group">
+                                    <label for="email">Email <span class="text-danger">*</span></label>
+                                    <input type="email" class="form-control" id="email" name="email"
+                                        placeholder="ten@example.com" autocomplete="email" required>
+                                </div>
+                                <!-- Số điện thoại (bắt buộc 10 số) -->
+                                <div class="form-group">
+                                    <label for="phone">Số điện thoại <span class="text-danger">*</span></label>
+                                    <input type="tel" inputmode="numeric" class="form-control" id="phone" name="phone"
+                                        placeholder="0901234567 (đủ 10 số)" maxlength="10" pattern="[0-9]{10}"
+                                        title="Số điện thoại phải gồm đúng 10 chữ số"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
+                                        autocomplete="tel" required>
+                                </div>
                             </div>
-                            <!-- User Name -->
+                            <!-- Địa chỉ (không bắt buộc) -->
                             <div class="form-group">
-                                <label for="full-name">Họ và tên:</label>
-                                <input type="text" class="form-control mb-2" id="full-name" name="fullName"
-                                    autocomplete="name" maxlength="100" required>
-                                <label for="nickname">Tên đăng nhập:</label>
-                                <input type="text" class="form-control" id="nickname" name="nickname"
-                                    placeholder="Ít nhất 5 ký tự, chữ và số" autocomplete="username" required>
-                            </div>
-                            <!-- Mật khẩu -->
-                            <div class="form-group">
-                                <label for="pass1">Mật khẩu:</label>
-                                <input type="password" class="form-control" id="pass1" name="pass"
-                                    placeholder="Ít nhất 8 ký tự, gồm chữ hoa, chữ thường và số"
-                                    autocomplete="new-password" required>
-                            </div>
-                            <!-- Xác nhận mật khẩu -->
-                            <div class="form-group">
-                                <label for="pass2">Nhập lại mật khẩu:</label>
-                                <input type="password" class="form-control" id="pass2" name="passcheck"
-                                    placeholder="Nhập lại mật khẩu" autocomplete="new-password" required>
-                            </div>
-                            <!-- Email -->
-                            <div class="form-group">
-                                <label for="email">Email:</label>
-                                <input type="email" class="form-control" id="email" name="email"
-                                    placeholder="ten@example.com" autocomplete="email" required>
+                                <label for="address">Địa chỉ <small class="text-muted">(không bắt buộc)</small></label>
+                                <input type="text" class="form-control" id="address" name="address"
+                                    placeholder="Nhập địa chỉ nhận hàng (không bắt buộc)" maxlength="255"
+                                    autocomplete="street-address">
                             </div>
                             <p class="auth-message" id="signup-message" role="status" aria-live="polite"></p>
                             <div class="remember-forgot">
@@ -174,19 +191,12 @@
                             <p class="auth-switch">Đã có tài khoản? <a href="login.html">Đăng nhập</a></p>
                         </form>
                     </div>
-
-
                 </div>
                 <div class="signup-right">
                     <img src="../../img/nghieplogo.png" alt="" srcset="">
                     <h1 class="animate-text">Thời gian đồng hành cùng bạn!</h1>
                 </div>
             </div>
-            <br>
-            <br>
-            <br>
-
-
         </main>
         <script src="component/footer.js"></script>
     </div>

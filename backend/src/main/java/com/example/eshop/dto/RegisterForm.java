@@ -25,7 +25,8 @@ public class RegisterForm {
     @Email(message = "Email không hợp lệ")
     private String email;
 
-    @Pattern(regexp = "^(0\\d{9})?$", message = "SĐT gồm 10 số, bắt đầu bằng 0")
+    @NotBlank(message = "Vui lòng nhập số điện thoại")
+    @Pattern(regexp = "^[0-9]{10}$", message = "Số điện thoại phải gồm đúng 10 chữ số")
     private String phone;
 
     private String address;

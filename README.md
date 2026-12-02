@@ -187,5 +187,5 @@ Hiện có test cho `CustomerAccountApiControllerTest` kiểm thử các kịch 
 - [ ] Bổ sung thêm Unit/Integration Test cho tầng Service & Controller và đảm bảo toàn bộ test pass.
 - [ ] Thêm thư viện Swagger/OpenAPI (`springdoc-openapi-starter-webmvc-ui`) để xuất tài liệu API tự động tại `/swagger-ui.html`.
 - [ ] Xuất và đặt file **Postman Collection** vào repository.
-- [ ] Hoàn thiện và nộp **Nhật ký sử dụng AI + Báo cáo tự đánh giá** (`MauNhatKyAI_SinhVien.docx`) vào repository.
-- [ ] Mỗi thành viên nộp **Phiếu đánh giá chéo** (`MauDanhGiaCheo_thanhvien.docx`) trên LMS và chuẩn bị ôn tập đọc hiểu + sửa mã trực tiếp cho buổi bảo vệ.
+- [x] Hoàn thiện và nộp **Nhật ký sử dụng AI + Báo cáo tự đánh giá** (`MauNhatKyAI_SinhVien.docx`) vào repository.
+- [x] Mỗi thành viên nộp **Phiếu đánh giá chéo** (`MauDanhGiaCheo_thanhvien.docx`) trên LMS và chuẩn bị ôn tập đọc hiểu + sửa mã trực tiếp cho buổi bảo vệ.

@@ -11,6 +11,7 @@ import com.example.eshop.repository.UserRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -45,9 +46,10 @@ public class AdminCustomerApiController {
             String password,
             @NotBlank(message = "Họ và tên không được để trống")
             String fullName,
-            @NotBlank(message = "Email không được để trống")
             @Email(message = "Email không đúng định dạng")
             String email,
+            @NotBlank(message = "Số điện thoại không được để trống")
+            @Pattern(regexp = "^[0-9]{10}$", message = "Số điện thoại phải gồm đúng 10 chữ số")
             String phone,
             String address,
             boolean enabled
@@ -104,7 +106,7 @@ public class AdminCustomerApiController {
     @Transactional
     public AdminCustomerDto create(@Valid @RequestBody AdminCustomerRequest req) {
         String cleanUsername = req.username().trim();
-        String cleanEmail = req.email().trim();
+        String cleanEmail = StringUtils.hasText(req.email()) ? req.email().trim() : (cleanUsername + "@noemail.local");
         if (userRepository.existsByUsername(cleanUsername)) {
             throw new IllegalArgumentException("Tên đăng nhập '" + cleanUsername + "' đã tồn tại");
         }
@@ -118,7 +120,7 @@ public class AdminCustomerApiController {
         u.setPassword(passwordEncoder.encode(rawPwd));
         u.setFullName(req.fullName().trim());
         u.setEmail(cleanEmail);
-        u.setPhone(req.phone() != null ? req.phone().trim() : "");
+        u.setPhone(req.phone().trim());
         u.setAddress(req.address() != null ? req.address().trim() : "");
         u.setRole(Role.ROLE_CUSTOMER);
         u.setEnabled(req.enabled());
@@ -146,14 +148,16 @@ public class AdminCustomerApiController {
         User u = userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy khách hàng id = " + id));
 
-        String cleanEmail = req.email().trim();
+        String cleanEmail = StringUtils.hasText(req.email())
+                ? req.email().trim()
+                : (StringUtils.hasText(u.getEmail()) ? u.getEmail() : u.getUsername() + "@noemail.local");
         if (userRepository.existsByEmailAndIdNot(cleanEmail, id)) {
             throw new IllegalArgumentException("Email '" + cleanEmail + "' đã được sử dụng bởi tài khoản khác");
         }
 
         u.setFullName(req.fullName().trim());
         u.setEmail(cleanEmail);
-        u.setPhone(req.phone() != null ? req.phone().trim() : "");
+        u.setPhone(req.phone().trim());
         u.setAddress(req.address() != null ? req.address().trim() : "");
         u.setEnabled(req.enabled());
 

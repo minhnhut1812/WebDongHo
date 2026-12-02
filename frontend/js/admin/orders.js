@@ -615,6 +615,22 @@
       createOrderForm.addEventListener("submit", async function (e) {
         e.preventDefault();
 
+        const customerNameInput = document.getElementById("create-order-customer-name");
+        const customerPhoneInput = document.getElementById("create-order-customer-phone");
+        const customerNameCheck = customerNameInput ? customerNameInput.value.trim() : "";
+        const customerPhoneCheck = customerPhoneInput ? customerPhoneInput.value.trim() : "";
+
+        if (!customerNameCheck) {
+          if (window.AdminApp) window.AdminApp.showToast("Vui lòng nhập tên khách hàng!", "danger");
+          if (customerNameInput) customerNameInput.focus();
+          return;
+        }
+        if (!/^[0-9]{10}$/.test(customerPhoneCheck)) {
+          if (window.AdminApp) window.AdminApp.showToast("Số điện thoại phải gồm đúng 10 chữ số!", "danger");
+          if (customerPhoneInput) customerPhoneInput.focus();
+          return;
+        }
+
         if (currentOrderItems.length === 0) {
           if (window.AdminApp) {
             window.AdminApp.showToast("Vui lòng chọn và thêm ít nhất 1 sản phẩm vào đơn hàng!", "danger");

@@ -49,6 +49,7 @@
         ? '<span class="badge-status active"><i class="fa fa-circle"></i> Đang hoạt động</span>'
         : '<span class="badge-status locked"><i class="fa fa-ban"></i> Đã khóa</span>';
 
+      const displayEmail = (s.email && !s.email.endsWith("@noemail.local")) ? s.email : '<span class="text-muted">Chưa cập nhật</span>';
       const addressDisplay = s.address ? s.address : '<span class="text-muted">Chưa cập nhật</span>';
       const createdDateDisplay = s.joinedDate || (s.createdAt ? String(s.createdAt).substring(0, 10) : "2026-10-29");
 
@@ -61,7 +62,7 @@
           </td>
           <td>${roleBadge}</td>
           <td>
-            <div><i class="fa fa-envelope me-1 text-muted"></i>${s.email}</div>
+            <div><i class="fa fa-envelope me-1 text-muted"></i>${displayEmail}</div>
             <div><small><i class="fa fa-phone-alt me-1 text-muted"></i>${s.phone || 'Chưa có SĐT'}</small></div>
           </td>
           <td><small class="text-muted">${addressDisplay}</small></td>
@@ -116,7 +117,7 @@
       userInput.readOnly = true;
     }
     document.getElementById("staff-modal-role").value = s.role || "ROLE_SELLER";
-    document.getElementById("staff-modal-email").value = s.email || "";
+    document.getElementById("staff-modal-email").value = (s.email && !s.email.endsWith("@noemail.local")) ? s.email : "";
     document.getElementById("staff-modal-phone").value = s.phone || "";
     document.getElementById("staff-modal-address").value = s.address || "";
     document.getElementById("staff-modal-status").value = (s.status === "active" || s.enabled) ? "active" : "inactive";
@@ -200,10 +201,23 @@
         const pwdInput = document.getElementById("staff-modal-password");
         const password = pwdInput ? pwdInput.value : "";
         const role = document.getElementById("staff-modal-role").value || "ROLE_SELLER";
-        const email = document.getElementById("staff-modal-email").value.trim();
-        const phone = document.getElementById("staff-modal-phone").value.trim();
+        const emailInput = document.getElementById("staff-modal-email");
+        const email = emailInput ? emailInput.value.trim() : "";
+        const phoneInput = document.getElementById("staff-modal-phone");
+        const phone = phoneInput ? phoneInput.value.trim() : "";
         const address = document.getElementById("staff-modal-address").value.trim();
         const status = document.getElementById("staff-modal-status").value;
+
+        if (!/^[0-9]{10}$/.test(phone)) {
+          if (window.AdminApp) window.AdminApp.showToast("Số điện thoại nhân viên phải gồm đúng 10 chữ số!", "danger");
+          if (phoneInput) phoneInput.focus();
+          return;
+        }
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          if (window.AdminApp) window.AdminApp.showToast("Định dạng email không hợp lệ!", "danger");
+          if (emailInput) emailInput.focus();
+          return;
+        }
 
         const staffPayload = {
           fullname,

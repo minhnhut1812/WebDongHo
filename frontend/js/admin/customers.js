@@ -61,6 +61,7 @@
     }
 
     tbody.innerHTML = customers.map(c => {
+      const displayEmail = (c.email && !c.email.endsWith("@noemail.local")) ? c.email : '<span class="text-muted">Chưa cập nhật</span>';
       return `
         <tr>
           <td><strong class="text-warning">${c.id}</strong></td>
@@ -69,7 +70,7 @@
             <small class="text-muted">@${c.username}</small>
           </td>
           <td>
-            <div><i class="fa fa-envelope me-1 text-muted"></i>${c.email}</div>
+            <div><i class="fa fa-envelope me-1 text-muted"></i>${displayEmail}</div>
             <div><small><i class="fa fa-phone-alt me-1 text-muted"></i>${c.phone}</small></div>
           </td>
           <td><strong class="text-warning">${AdminDB.formatVND(c.totalSpent)}</strong></td>
@@ -129,7 +130,7 @@
       userInput.value = c.username;
       userInput.readOnly = true;
     }
-    document.getElementById("customer-modal-email").value = c.email;
+    document.getElementById("customer-modal-email").value = (c.email && !c.email.endsWith("@noemail.local")) ? c.email : "";
     document.getElementById("customer-modal-phone").value = c.phone;
     document.getElementById("customer-modal-address").value = c.address || "";
     document.getElementById("customer-modal-status").value = c.status || "active";
@@ -217,7 +218,7 @@
               <div><strong>Mã khách hàng:</strong> <span class="text-warning">${c.id}</span></div>
               <div><strong>Họ và tên:</strong> ${c.fullname}</div>
               <div><strong>Tên đăng nhập:</strong> @${c.username}</div>
-              <div><strong>Email:</strong> ${c.email}</div>
+              <div><strong>Email:</strong> ${(c.email && !c.email.endsWith("@noemail.local")) ? c.email : "Chưa cập nhật"}</div>
               <div><strong>Số điện thoại:</strong> ${c.phone}</div>
               <div><strong>Địa chỉ:</strong> ${c.address || "Chưa cập nhật"}</div>
             </div>
@@ -295,9 +296,21 @@
         const pwdInput = document.getElementById("customer-modal-password");
         const password = (pwdInput && pwdInput.value.trim()) ? pwdInput.value.trim() : (id ? undefined : "123456");
         const email = document.getElementById("customer-modal-email").value.trim();
-        const phone = document.getElementById("customer-modal-phone").value.trim();
+        const phoneInput = document.getElementById("customer-modal-phone");
+        const phone = phoneInput ? phoneInput.value.trim() : "";
         const address = document.getElementById("customer-modal-address").value.trim();
         const status = document.getElementById("customer-modal-status").value;
+
+        if (!/^[0-9]{10}$/.test(phone)) {
+          if (window.AdminApp) window.AdminApp.showToast("Số điện thoại khách hàng phải gồm đúng 10 chữ số!", "danger");
+          if (phoneInput) phoneInput.focus();
+          return;
+        }
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          if (window.AdminApp) window.AdminApp.showToast("Định dạng email không hợp lệ!", "danger");
+          document.getElementById("customer-modal-email").focus();
+          return;
+        }
 
         const customerPayload = { fullname, username, email, phone, address, status, password };
 

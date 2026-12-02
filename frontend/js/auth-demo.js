@@ -494,7 +494,8 @@
   function updateHeaderAuthUI() {
     bindAccountDropdownEvents();
     const user = getCurrentUser();
-    const loginBoxes = document.querySelectorAll(".login");
+    const loginBoxes = Array.from(document.querySelectorAll("header .login, #nav .login"))
+      .filter(box => !box.classList.contains("form-box") && !box.querySelector("form"));
     const adminPath = getResolvedPath("admin", "index.html");
     const loginPath = getResolvedPath("customer", "login.html");
     const registerPath = getResolvedPath("customer", "register.html");
@@ -589,6 +590,10 @@
       const password = document.getElementById("pass1").value;
       const confirmation = document.getElementById("pass2").value;
       const email = document.getElementById("email").value.trim().toLowerCase();
+      const phoneInput = document.getElementById("phone");
+      const phone = phoneInput ? phoneInput.value.trim() : "";
+      const addressInput = document.getElementById("address");
+      const address = addressInput ? addressInput.value.trim() : "";
 
       if (!/^[a-zA-Z0-9]{5,}$/.test(username)) {
         showMessage(message, "Tên đăng nhập cần ít nhất 5 ký tự, chỉ gồm chữ cái và số.", false);
@@ -606,6 +611,11 @@
         showMessage(message, "Vui lòng nhập địa chỉ email hợp lệ.", false);
         return;
       }
+      if (!/^[0-9]{10}$/.test(phone)) {
+        showMessage(message, "Số điện thoại bắt buộc và phải gồm đúng 10 chữ số.", false);
+        if (phoneInput) phoneInput.focus();
+        return;
+      }
 
       try {
         const fullName = document.getElementById("full-name").value.trim();
@@ -614,7 +624,7 @@
           return;
         }
         await CustomerApi.request("auth/register", {
-          username, password, confirmPassword: confirmation, email, fullName
+          username, password, confirmPassword: confirmation, email, fullName, phone, address
         });
         showMessage(message, "Đăng ký thành công! Đang chuyển đến trang đăng nhập…", true);
         window.setTimeout(() => { location.href = "login.html"; }, 900);

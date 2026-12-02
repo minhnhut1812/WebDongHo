@@ -1029,7 +1029,7 @@
               <div class="col-md-6">
                 <div class="admin-form-group">
                   <label for="create-order-customer-phone">Số điện thoại <span class="text-danger">*</span></label>
-                  <input type="text" class="admin-form-control" id="create-order-customer-phone" placeholder="0901234567..." required>
+                  <input type="tel" inputmode="numeric" class="admin-form-control" id="create-order-customer-phone" placeholder="0901234567 (đủ 10 chữ số)" maxlength="10" pattern="[0-9]{10}" title="Số điện thoại phải gồm đúng 10 chữ số" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" required>
                 </div>
               </div>
             </div>
@@ -1196,14 +1196,14 @@
             <div class="row g-3">
               <div class="col-md-6">
                 <div class="admin-form-group">
-                  <label for="customer-modal-email">Email <span class="text-danger">*</span></label>
-                  <input type="email" class="admin-form-control" id="customer-modal-email" required>
+                  <label for="customer-modal-email">Email <small class="text-muted">(không bắt buộc)</small></label>
+                  <input type="email" class="admin-form-control" id="customer-modal-email" placeholder="Không bắt buộc">
                 </div>
               </div>
               <div class="col-md-6">
                 <div class="admin-form-group">
                   <label for="customer-modal-phone">Số điện thoại <span class="text-danger">*</span></label>
-                  <input type="text" class="admin-form-control" id="customer-modal-phone" required>
+                  <input type="tel" inputmode="numeric" class="admin-form-control" id="customer-modal-phone" placeholder="0901234567 (đủ 10 chữ số)" maxlength="10" pattern="[0-9]{10}" title="Số điện thoại phải gồm đúng 10 chữ số" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" required>
                 </div>
               </div>
             </div>
@@ -1308,14 +1308,14 @@
             <div class="row g-3">
               <div class="col-md-6">
                 <div class="admin-form-group">
-                  <label for="staff-modal-email">Email <span class="text-danger">*</span></label>
-                  <input type="email" class="admin-form-control" id="staff-modal-email" placeholder="seller@eshop.vn" required>
+                  <label for="staff-modal-email">Email <small class="text-muted">(không bắt buộc)</small></label>
+                  <input type="email" class="admin-form-control" id="staff-modal-email" placeholder="Không bắt buộc">
                 </div>
               </div>
               <div class="col-md-6">
                 <div class="admin-form-group">
-                  <label for="staff-modal-phone">Số điện thoại</label>
-                  <input type="text" class="admin-form-control" id="staff-modal-phone" placeholder="0901xxxxxx">
+                  <label for="staff-modal-phone">Số điện thoại <span class="text-danger">*</span></label>
+                  <input type="tel" inputmode="numeric" class="admin-form-control" id="staff-modal-phone" placeholder="0901234567 (đủ 10 chữ số)" maxlength="10" pattern="[0-9]{10}" title="Số điện thoại phải gồm đúng 10 chữ số" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" required>
                 </div>
               </div>
             </div>

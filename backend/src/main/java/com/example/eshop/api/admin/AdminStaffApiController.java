@@ -67,23 +67,25 @@ public class AdminStaffApiController {
     @PreAuthorize("hasRole('SELLER')")
     @Transactional
     public AdminStaffDto create(@Valid @RequestBody AdminStaffRequest req) {
+        String cleanUsername = req.username().trim();
+        String cleanEmail = StringUtils.hasText(req.email()) ? req.email().trim() : (cleanUsername + "@noemail.local");
         if (!StringUtils.hasText(req.password())) {
             throw new IllegalArgumentException("Vui lòng nhập mật khẩu cho nhân viên mới");
         }
-        if (userRepository.existsByUsername(req.username())) {
-            throw new IllegalArgumentException("Tên đăng nhập '" + req.username() + "' đã tồn tại");
+        if (userRepository.existsByUsername(cleanUsername)) {
+            throw new IllegalArgumentException("Tên đăng nhập '" + cleanUsername + "' đã tồn tại");
         }
-        if (userRepository.existsByEmail(req.email())) {
-            throw new IllegalArgumentException("Email '" + req.email() + "' đã được sử dụng");
+        if (userRepository.existsByEmail(cleanEmail)) {
+            throw new IllegalArgumentException("Email '" + cleanEmail + "' đã được sử dụng");
         }
 
         User u = new User();
-        u.setUsername(req.username());
+        u.setUsername(cleanUsername);
         u.setPassword(passwordEncoder.encode(req.password()));
-        u.setFullName(req.fullName());
-        u.setEmail(req.email());
-        u.setPhone(req.phone());
-        u.setAddress(req.address());
+        u.setFullName(req.fullName().trim());
+        u.setEmail(cleanEmail);
+        u.setPhone(req.phone().trim());
+        u.setAddress(req.address() != null ? req.address().trim() : "");
         u.setRole(req.role() != null ? req.role() : Role.ROLE_SELLER);
         u.setEnabled(req.enabled());
 
@@ -101,14 +103,17 @@ public class AdminStaffApiController {
         User u = userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy nhân viên id = " + id));
 
-        if (StringUtils.hasText(req.email()) && userRepository.existsByEmailAndIdNot(req.email().trim(), id)) {
-            throw new IllegalArgumentException("Email '" + req.email() + "' đã được sử dụng bởi tài khoản khác");
+        String cleanEmail = StringUtils.hasText(req.email())
+                ? req.email().trim()
+                : (StringUtils.hasText(u.getEmail()) ? u.getEmail() : u.getUsername() + "@noemail.local");
+        if (userRepository.existsByEmailAndIdNot(cleanEmail, id)) {
+            throw new IllegalArgumentException("Email '" + cleanEmail + "' đã được sử dụng bởi tài khoản khác");
         }
 
-        u.setFullName(req.fullName());
-        u.setEmail(req.email());
-        u.setPhone(req.phone());
-        u.setAddress(req.address());
+        u.setFullName(req.fullName().trim());
+        u.setEmail(cleanEmail);
+        u.setPhone(req.phone().trim());
+        u.setAddress(req.address() != null ? req.address().trim() : "");
         u.setRole(req.role() != null ? req.role() : Role.ROLE_SELLER);
         u.setEnabled(req.enabled());
 

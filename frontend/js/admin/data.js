@@ -680,7 +680,7 @@ const AdminDB = (function () {
       username: (staffMember.username || ("staff_" + Date.now())).trim(),
       password: (staffMember.password || "Watch1234").trim(),
       fullName: fullName,
-      email: (staffMember.email || (staffMember.username + "@nghiepwatch.com")).trim(),
+      email: (staffMember.email || "").trim(),
       phone: (staffMember.phone || "").trim(),
       address: (staffMember.address || "").trim(),
       role: "ROLE_SELLER",

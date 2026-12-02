@@ -142,8 +142,8 @@
   display: flex;
   height: auto;
   justify-content: center;
-  min-height: calc(100vh - 80px);
-  padding: 32px 18px 48px;
+  min-height: 100vh;
+  padding: 96px 18px 36px;
 }
 
 .auth-page nav {
@@ -187,6 +187,51 @@
   padding: 34px 36px;
   position: relative;
   width: 460px;
+}
+
+.auth-page .auth-card--register {
+  width: 620px;
+  padding: 24px 28px;
+}
+
+.auth-page .auth-card--register h2 {
+  font-size: 26px;
+  margin-bottom: 14px;
+}
+
+.auth-page .auth-card--register .auth-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.auth-page .auth-card--register .form-group {
+  margin: 0 0 12px;
+}
+
+.auth-page .auth-card--register .form-group label {
+  font-size: 14px;
+  margin: 0 0 5px;
+}
+
+.auth-page .auth-card--register .form-control {
+  height: 40px;
+  font-size: 14px;
+  padding: 7px 12px;
+}
+
+.auth-page .auth-card--register .remember-forgot {
+  margin-top: 8px;
+}
+
+.auth-page .auth-card--register .auth-switch {
+  margin: 10px 0 0;
+}
+
+@media (max-width: 640px) {
+  .auth-page .auth-card--register .auth-grid-2 {
+    grid-template-columns: 1fr;
+  }
 }
 
 .auth-page .auth-card .form-box {

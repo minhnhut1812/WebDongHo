@@ -3,19 +3,30 @@ const CustomerApi = (() => {
   const base = new URL("/api/", location.protocol === "file:" ? "http://localhost:8090" : location.href);
   base.port = "8090";
   const tokenKey = "nghiepwatch_customer_token";
+  const compatTokenKey = "ACCESS_TOKEN";
   const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
   const cartKey = "nghiepwatch_customer_cart";
+  const compatCartKey = "nw_cart";
 
-  // Ưu tiên token của phiên hiện tại trước khi đọc token đã lưu lâu dài.
+  // Ưu tiên token của phiên hiện tại trước khi đọc token đã lưu lâu dài (đồng bộ cả 2 key).
   function token() {
-    return sessionStorage.getItem(tokenKey) || localStorage.getItem(tokenKey);
+    return sessionStorage.getItem(tokenKey)
+      || localStorage.getItem(tokenKey)
+      || sessionStorage.getItem(compatTokenKey)
+      || localStorage.getItem(compatTokenKey);
   }
 
-  // Xóa token cũ ở cả hai nơi. Tùy lựa chọn ghi nhớ, lưu token mới theo phiên hoặc lâu dài.
+  // Xóa token cũ ở cả hai nơi. Tùy lựa chọn ghi nhớ, lưu token mới theo phiên hoặc lâu dài (đồng bộ cả 2 key).
   function saveToken(value, remember) {
     sessionStorage.removeItem(tokenKey);
     localStorage.removeItem(tokenKey);
-    if (value) (remember ? localStorage : sessionStorage).setItem(tokenKey, value);
+    sessionStorage.removeItem(compatTokenKey);
+    localStorage.removeItem(compatTokenKey);
+    if (value) {
+      const storage = remember ? localStorage : sessionStorage;
+      storage.setItem(tokenKey, value);
+      storage.setItem(compatTokenKey, value);
+    }
   }
 
   // Gửi GET khi không có payload và POST JSON khi có payload. Gắn token nếu đã đăng nhập.
@@ -56,18 +67,38 @@ const CustomerApi = (() => {
     return image;
   }
 
-  // Đọc giỏ dưới dạng đối tượng mã sản phẩm → số lượng. Trả về giỏ rỗng nếu dữ liệu lỗi.
+  // Đọc giỏ dưới dạng đối tượng mã sản phẩm → số lượng. Đồng bộ đọc fallback từ nw_cart nếu có.
   function readCart() {
     try {
-      return JSON.parse(localStorage.getItem(cartKey)) || {};
+      const parsed = JSON.parse(localStorage.getItem(cartKey));
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed) && Object.keys(parsed).length) {
+        return parsed;
+      }
+      const compat = JSON.parse(localStorage.getItem(compatCartKey));
+      if (Array.isArray(compat) && compat.length) {
+        const mapped = {};
+        compat.forEach(item => {
+          if (item && item.productId && item.quantity > 0) {
+            mapped[item.productId] = (mapped[item.productId] || 0) + Number(item.quantity);
+          }
+        });
+        return mapped;
+      }
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
     } catch {
       return {};
     }
   }
 
-  // Chuyển giỏ hàng sang JSON để lưu qua lần tải lại trang.
+  // Chuyển giỏ hàng sang JSON để lưu qua lần tải lại trang (đồng bộ cả nghiepwatch_customer_cart và nw_cart).
   function writeCart(cart) {
-    localStorage.setItem(cartKey, JSON.stringify(cart));
+    const clean = cart && typeof cart === "object" ? cart : {};
+    localStorage.setItem(cartKey, JSON.stringify(clean));
+    const list = Object.entries(clean)
+      .filter(([, qty]) => Number(qty) > 0)
+      .map(([productId, quantity]) => ({ productId: Number(productId), quantity: Number(quantity) }));
+    if (list.length) localStorage.setItem(compatCartKey, JSON.stringify(list));
+    else localStorage.removeItem(compatCartKey);
   }
 
   // Công khai các hàm dùng chung và hàm định dạng giá theo đơn vị tiền Việt Nam.

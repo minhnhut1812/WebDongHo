@@ -1,5 +1,7 @@
 body{background:#f5f6fa}
-.rec-card{background:#fff;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.08);height:100%;padding:14px;display:flex;flex-direction:column}
+.recommend-main{min-height:65vh;padding-top:160px;padding-bottom:40px}
+.rec-card{background:#fff;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.08);height:100%;padding:14px;display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:transform .15s ease,box-shadow .15s ease}
+.rec-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.12);color:inherit}
 .rec-card img{width:100%;height:170px;object-fit:contain}
 .rec-reason{font-size:.78rem;color:#0d6efd}
 .rec-price{color:#c0392b;font-weight:700}

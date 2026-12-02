@@ -15,7 +15,10 @@
   function resetProducts() {
     filters = new URLSearchParams({ size: 24 });
     if (category.value) filters.set("categoryId", category.value);
-    if (keyword.value.trim()) filters.set("keyword", keyword.value.trim());
+    if (keyword.value.trim()) {
+      filters.set("keyword", keyword.value.trim());
+      if (typeof NWTrack !== "undefined") NWTrack.search(keyword.value.trim());
+    }
     nextPage = 0;
     more.hidden = true;
     list.replaceChildren();

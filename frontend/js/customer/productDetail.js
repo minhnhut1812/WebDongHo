@@ -46,6 +46,7 @@
     }
     try {
       product = await CustomerApi.request("products/" + id);
+      if (typeof NWTrack !== "undefined") NWTrack.view(product.id);
       name.textContent = product.name;
       document.getElementById("product-brand").textContent = product.categoryName;
       document.getElementById("product-price").textContent = CustomerApi.formatPrice(product.price);

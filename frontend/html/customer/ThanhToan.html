@@ -2,40 +2,11 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Đặt hàng & Thanh toán - NghiepWatch</title>
-  <link rel="stylesheet" href="../../bootstrap/css/bootstrap.min.css">
-  <link rel="stylesheet" href="../../css/customer/checkout.css">
+  <meta http-equiv="refresh" content="0; url=checkout.html">
+  <title>Đang chuyển tới trang thanh toán - NghiepWatch</title>
 </head>
 <body>
-<div class="co-wrap">
-  <div id="msg" class="alert hide"></div>
-
-  <div id="step-form" class="row g-4">
-    <div class="col-lg-7">
-      <div class="co-card">
-        <div class="co-title">Thông tin giao hàng</div>
-        <div class="mb-3"><label class="form-label">Họ và tên</label><input id="name" class="form-control" maxlength="100"></div>
-        <div class="mb-3"><label class="form-label">Số điện thoại</label><input id="phone" class="form-control" maxlength="10" placeholder="0xxxxxxxxx"></div>
-        <div class="mb-3"><label class="form-label">Địa chỉ giao hàng</label><input id="address" class="form-control" maxlength="255"></div>
-        <div class="mb-3"><label class="form-label">Ghi chú</label><textarea id="note" class="form-control" rows="2" maxlength="500"></textarea></div>
-        <div class="co-title mt-4">Phương thức thanh toán</div>
-        <label class="pay-opt active"><input type="radio" name="pm" value="COD" checked> Thanh toán khi nhận hàng (COD)</label>
-        <label class="pay-opt"><input type="radio" name="pm" value="BANKING"> Chuyển khoản ngân hàng</label>
-      </div>
-    </div>
-    <div class="col-lg-5">
-      <div class="co-card">
-        <div class="co-title">Xác nhận đơn hàng</div>
-        <div id="lines"></div>
-        <div class="d-flex justify-content-between mt-3"><span>Tổng tiền</span><span class="co-total" id="total">0 ₫</span></div>
-        <button id="btnOrder" class="btn btn-primary w-100 mt-3">Xác nhận đặt hàng</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="step-result" class="co-card hide"><div id="result"></div></div>
-</div>
-<script src="../../js/customer/checkout.js"></script>
+  <p>Đang chuyển tới trang thanh toán... Nếu không tự chuyển, bấm <a href="checkout.html">vào đây</a>.</p>
+  <script>window.location.replace("checkout.html");</script>
 </body>
 </html>

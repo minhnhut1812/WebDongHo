@@ -98,10 +98,27 @@
                                       autocomplete="street-address" maxlength="255" rows="3"
                                       placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố" required></textarea>
                         </div>
+                        <div class="checkout-field">
+                            <label for="note">Ghi chú (tuỳ chọn)</label>
+                            <textarea class="form-control" id="note" name="note"
+                                      maxlength="500" rows="2"
+                                      placeholder="Thời gian nhận hàng, yêu cầu gói quà..."></textarea>
+                        </div>
 
-                        <div class="checkout-payment-note">
-                            <span class="checkout-payment-icon"><i class="fa fa-money-bill-wave" aria-hidden="true"></i></span>
-                            <span><strong>Thanh toán khi nhận hàng</strong><small>COD · Trả tiền trực tiếp khi nhận đồng hồ</small></span>
+                        <div class="checkout-field">
+                            <label>Phương thức thanh toán</label>
+                            <div class="d-grid gap-2">
+                                <label class="checkout-payment-note mb-0" style="cursor:pointer;">
+                                    <input class="form-check-input me-2" type="radio" name="paymentMethod" value="COD" checked>
+                                    <span class="checkout-payment-icon"><i class="fa fa-money-bill-wave" aria-hidden="true"></i></span>
+                                    <span><strong>Thanh toán khi nhận hàng</strong><small>COD · Trả tiền trực tiếp khi nhận đồng hồ</small></span>
+                                </label>
+                                <label class="checkout-payment-note mb-0" style="cursor:pointer;">
+                                    <input class="form-check-input me-2" type="radio" name="paymentMethod" value="BANKING">
+                                    <span class="checkout-payment-icon"><i class="fa fa-university" aria-hidden="true"></i></span>
+                                    <span><strong>Chuyển khoản ngân hàng</strong><small>BANKING · Xác nhận chuyển khoản ngay sau khi đặt</small></span>
+                                </label>
+                            </div>
                         </div>
 
                         <button class="btn checkout-submit" type="submit" disabled>
@@ -111,6 +128,8 @@
                     </form>
                 </section>
             </div>
+
+            <section id="checkout-receipt" class="checkout-card mt-4" hidden aria-live="polite"></section>
         </div>
         </main>
 

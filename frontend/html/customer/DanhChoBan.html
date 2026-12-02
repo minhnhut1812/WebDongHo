@@ -4,19 +4,36 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dành cho bạn - NghiepWatch</title>
+  <link rel="shortcut icon" href="../../img/nghieplogo.png">
+  <link rel="stylesheet" href="../../fontawesome-free-5.15.4-web/css/all.css">
   <link rel="stylesheet" href="../../bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../../css/product.css">
+  <link rel="stylesheet" href="../../css/customer.css">
   <link rel="stylesheet" href="../../css/customer/DanhChoBan.css">
+  <script src="../../bootstrap/js/bootstrap.bundle.min.js"></script>
 </head>
 <body>
-<div class="container py-4">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="mb-0">Dành cho bạn</h3>
-    <button id="btnClear" class="btn btn-sm btn-outline-secondary">Xóa lịch sử theo dõi</button>
+  <div class="outer">
+    <script src="component/header.js"></script>
+    <script src="component/nav.js"></script>
+
+    <main class="recommend-main">
+      <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <h3 class="mb-0">Dành cho bạn</h3>
+          <button id="btnClear" class="btn btn-sm btn-outline-secondary">Xóa lịch sử theo dõi</button>
+        </div>
+        <p id="hint" class="text-muted"></p>
+        <div id="list" class="row g-3"></div>
+      </div>
+    </main>
+
+    <script src="component/footer.js"></script>
   </div>
-  <p id="hint" class="text-muted"></p>
-  <div id="list" class="row g-3"></div>
-</div>
-<script src="../../js/customer/tracking.js"></script>
-<script src="../../js/customer/recommend.js"></script>
+  <script src="../../js/customer/customer-api.js"></script>
+  <script src="../../js/customer/tracking.js"></script>
+  <script src="../../js/customer/recommend.js"></script>
+  <script src="../../js/customer/ai-chat-widget.js"></script>
+  <script src="../../js/auth-demo.js"></script>
 </body>
 </html>

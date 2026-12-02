@@ -12,6 +12,7 @@
                 <div class="list-group">
                     <a href="index.html" class="list-group-item list-group-item-action">Trang chủ</a>
                     <a href="watches.html" class="list-group-item list-group-item-action">Đồng hồ</a>
+                    <a href="DanhChoBan.html" class="list-group-item list-group-item-action">Dành cho bạn</a>
 
                     <a href="about.html" class="list-group-item list-group-item-action">Giới
                         thiệu</a>

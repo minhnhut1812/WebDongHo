@@ -2,6 +2,7 @@
 (function () {
   const API = window.NW_API_BASE || "http://localhost:8090/api";
   const CART_KEY = "nw_cart";
+  const BAO_CART_KEY = "nghiepwatch_customer_cart";
   const $ = (id) => document.getElementById(id);
   const vnd = (n) => Number(n || 0).toLocaleString("vi-VN") + " ₫";
   function esc(s) {
@@ -9,10 +10,30 @@
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  const token = () => sessionStorage.getItem("ACCESS_TOKEN") || localStorage.getItem("ACCESS_TOKEN") || "";
+  const token = () =>
+    sessionStorage.getItem("nghiepwatch_customer_token")
+    || localStorage.getItem("nghiepwatch_customer_token")
+    || sessionStorage.getItem("ACCESS_TOKEN")
+    || localStorage.getItem("ACCESS_TOKEN")
+    || "";
+
   function readCart() {
-    const text = localStorage.getItem(CART_KEY);
-    return text ? JSON.parse(text) : [];
+    try {
+      const mapText = localStorage.getItem(BAO_CART_KEY);
+      if (mapText) {
+        const parsed = JSON.parse(mapText);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          const entries = Object.entries(parsed)
+            .filter(([, q]) => Number(q) > 0)
+            .map(([id, q]) => ({ productId: Number(id), quantity: Number(q) }));
+          if (entries.length) return entries;
+        }
+      }
+      const text = localStorage.getItem(CART_KEY);
+      return text ? JSON.parse(text) : [];
+    } catch {
+      return [];
+    }
   }
 
   async function api(path, opts = {}) {
@@ -44,7 +65,7 @@
 
   // xem đơn hàng + kiểm tra tồn kho
   async function loadPreview() {
-    if (!readCart().length) { $("lines").innerHTML = '<p class="text-muted">Giỏ hàng trống. <a href="Index.html">Tiếp tục mua sắm</a></p>'; $("btnOrder").disabled = true; return; }
+    if (!readCart().length) { $("lines").innerHTML = '<p class="text-muted">Giỏ hàng trống. <a href="index.html">Tiếp tục mua sắm</a></p>'; $("btnOrder").disabled = true; return; }
     preview = await api("/orders/preview", { method: "POST", body: JSON.stringify({ items: items() }) });
     $("lines").innerHTML = preview.lines.map((l) => `
       <div class="co-line ${l.ok ? "" : "bad"}">
@@ -90,6 +111,7 @@
         items: items() }) });
       const order = await api("/orders/" + receipt.id);
       localStorage.removeItem(CART_KEY);
+      localStorage.removeItem(BAO_CART_KEY);
       renderResult(order);
     } catch (e) { msg(e.message, false); $("btnOrder").disabled = false; if (!e.auth) loadPreview().catch(() => {}); }
   }
@@ -106,7 +128,7 @@
       <p class="mt-3">Tổng tiền: <span class="co-total">${vnd(o.totalAmount)}</span></p>
       ${needPay && o.bankInfo ? `<div class="bank-box">Chuyển khoản tới <b>${esc(o.bankInfo.bank)}</b><br>STK: <b>${esc(o.bankInfo.accountNo)}</b> – ${esc(o.bankInfo.accountName)}<br>Nội dung: <b>${esc(o.bankInfo.content)}</b></div>
         <button class="btn btn-success" id="btnPay">Tôi đã chuyển khoản – Xác nhận thanh toán</button>` : ""}
-      <div class="mt-3"><a class="btn btn-outline-primary" href="Index.html">Tiếp tục mua sắm</a></div>`;
+      <div class="mt-3"><a class="btn btn-outline-primary" href="index.html">Tiếp tục mua sắm</a></div>`;
     const b = $("btnPay");
     if (b) b.onclick = async () => {
       b.disabled = true;

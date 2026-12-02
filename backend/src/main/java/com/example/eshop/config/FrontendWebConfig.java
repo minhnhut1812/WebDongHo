@@ -48,6 +48,7 @@ public class FrontendWebConfig implements WebMvcConfigurer {
 
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
+        registry.addRedirectViewController("/", "/frontend/html/customer/index.html");
         registry.addRedirectViewController("/index.html", "/frontend/html/customer/index.html");
         registry.addRedirectViewController("/admin.html", "/frontend/html/admin/index.html");
     }

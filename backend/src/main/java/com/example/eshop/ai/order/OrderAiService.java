@@ -142,7 +142,7 @@ public class OrderAiService {
 
     public String buildStatsPromptData(CustomerOrderStats stats) {
         if (stats == null || stats.totalOrders() == 0) {
-            return "THÔNG TIN ĐƠN HÀNG: Khách hàng chưa có đơn hàng nào tại eShop.";
+            return "THÔNG TIN ĐƠN HÀNG: Khách hàng chưa có đơn hàng nào tại NghiepWatch.";
         }
 
         StringBuilder sb = new StringBuilder();

@@ -18,11 +18,11 @@
 
     // Tìm đường dẫn tương đối của script hiện tại để nạp css tương ứng
     const currentScript = document.currentScript || Array.from(document.querySelectorAll("script")).find(s => s.src && s.src.includes("ai-chat-widget.js"));
-    let cssHref = "../../css/ai-chat-widget.css";
+    let cssHref = "../../css/ai-chat-widget.css?v=3";
     if (currentScript && currentScript.src) {
       try {
         const scriptUrl = new URL(currentScript.src);
-        cssHref = new URL("../../css/ai-chat-widget.css", scriptUrl).href;
+        cssHref = new URL("../../css/ai-chat-widget.css?v=3", scriptUrl).href;
       } catch (e) {
         // fallback
       }
@@ -214,6 +214,127 @@
       messages.scrollTop = messages.scrollHeight;
     }
 
+    function escapeHtml(value) {
+      return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Chuẩn hóa đường dẫn nội bộ từ Backend AI sang trang HTML thực tế của Frontend.
+    function resolveChatLink(rawUrl) {
+      const url = (rawUrl || "").trim();
+      const productMatch = url.match(/^\/?products\/(\d+)$/i);
+      if (productMatch) return `product-details.html?id=${productMatch[1]}`;
+      if (/^\/?orders(\/\d+)?$/i.test(url)) return "UserDetail.html";
+      if (/^\/?login$/i.test(url)) return "login.html";
+      if (/^\/?(cart|checkout)$/i.test(url)) return "checkout.html";
+      if (url === "/" || /^\/?products$/i.test(url)) return "watches.html";
+      if (/^https?:\/\//i.test(url) || /^[a-z0-9._/-]+\.html(\?[^\s]*)?$/i.test(url)) return url;
+      return "#";
+    }
+
+    function formatInline(rawText) {
+      let html = escapeHtml(rawText);
+      // Markdown links: [label](url)
+      html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, rawUrl) => {
+        const href = resolveChatLink(rawUrl);
+        if (href === "#") return `<strong>${label}</strong>`;
+        const external = /^https?:\/\//i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
+        return `<a class="ai-chat__link" href="${escapeHtml(href)}"${external}>${label}</a>`;
+      });
+      // Inline code: `code`
+      html = html.replace(/`([^`]+)`/g, '<code class="ai-chat__code">$1</code>');
+      // Bold: **text**
+      html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      // Italic: *text* (không đụng dấu * lẻ)
+      html = html.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
+      return html;
+    }
+
+    // Chuyển Markdown trả về từ AI thành HTML gọn gàng, dễ đọc (đoạn văn, danh sách, bảng, link bấm được).
+    function formatBotMessage(rawText) {
+      const lines = String(rawText || "").replace(/\r\n/g, "\n").split("\n");
+      const out = [];
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines[i].trim();
+        if (!line) {
+          i++;
+          continue;
+        }
+
+        // Bảng Markdown
+        if (line.startsWith("|") && i + 1 < lines.length && /^\|?[\s:-]+\|/.test(lines[i + 1].trim())) {
+          const parseRow = (row) => row.replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+          const headers = parseRow(line);
+          i += 2; // bỏ dòng header và dòng gạch phân cách
+          const bodyRows = [];
+          while (i < lines.length && lines[i].trim().startsWith("|")) {
+            bodyRows.push(parseRow(lines[i].trim()));
+            i++;
+          }
+          out.push(
+            `<div class="ai-chat__table-wrap"><table class="ai-chat__table">`
+            + `<thead><tr>${headers.map(h => `<th>${formatInline(h)}</th>`).join("")}</tr></thead>`
+            + `<tbody>${bodyRows.map(r => `<tr>${r.map(c => `<td>${formatInline(c)}</td>`).join("")}</tr>`).join("")}</tbody>`
+            + `</table></div>`
+          );
+          continue;
+        }
+
+        // Tiêu đề Markdown (### ...)
+        const headingMatch = line.match(/^#{1,4}\s+(.+)$/);
+        if (headingMatch) {
+          out.push(`<div class="ai-chat__heading">${formatInline(headingMatch[1])}</div>`);
+          i++;
+          continue;
+        }
+
+        // Danh sách gạch đầu dòng (*, -, •)
+        if (/^(?:\*|-|•)\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^(?:\*|-|•)\s+/.test(lines[i].trim())) {
+            items.push(lines[i].trim().replace(/^(?:\*|-|•)\s+/, ""));
+            i++;
+          }
+          out.push(`<ul class="ai-chat__list">${items.map(it => `<li>${formatInline(it)}</li>`).join("")}</ul>`);
+          continue;
+        }
+
+        // Danh sách đánh số (1. ...)
+        if (/^\d+\.\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+            items.push(lines[i].trim().replace(/^\d+\.\s+/, ""));
+            i++;
+          }
+          out.push(`<ol class="ai-chat__olist">${items.map(it => `<li>${formatInline(it)}</li>`).join("")}</ol>`);
+          continue;
+        }
+
+        // Đoạn văn thường
+        const paraLines = [];
+        while (
+          i < lines.length &&
+          lines[i].trim() &&
+          !/^(?:\*|-|•)\s+/.test(lines[i].trim()) &&
+          !/^\d+\.\s+/.test(lines[i].trim()) &&
+          !/^#{1,4}\s+/.test(lines[i].trim()) &&
+          !lines[i].trim().startsWith("|")
+        ) {
+          paraLines.push(formatInline(lines[i].trim()));
+          i++;
+        }
+        out.push(`<p class="ai-chat__para">${paraLines.join("<br>")}</p>`);
+      }
+
+      return out.join("");
+    }
+
     // Tạo bong bóng cho khách hoặc trợ lý rồi chèn nội dung đã định dạng vào khung chat.
     function appendMessage(text, isUser = false) {
       const msgEl = document.createElement("div");
@@ -227,8 +348,12 @@
       }
 
       const bubble = document.createElement("div");
-      bubble.className = "ai-chat__bubble";
-      bubble.textContent = text;
+      bubble.className = isUser ? "ai-chat__bubble" : "ai-chat__bubble ai-chat__bubble--bot";
+      if (isUser) {
+        bubble.textContent = text;
+      } else {
+        bubble.innerHTML = formatBotMessage(text);
+      }
       msgEl.appendChild(bubble);
 
       messages.appendChild(msgEl);

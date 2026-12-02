@@ -1,7 +1,6 @@
 package com.example.eshop.service;
 
 import com.example.eshop.dto.RegisterForm;
-import com.example.eshop.dto.UserForm;
 import com.example.eshop.entity.Role;
 import com.example.eshop.entity.User;
 import com.example.eshop.exception.NotFoundException;
@@ -11,7 +10,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
 import java.util.List;
 
@@ -49,32 +47,6 @@ public class UserService {
         u.setAddress(f.getAddress());
         u.setRole(Role.ROLE_CUSTOMER);
         u.setEnabled(true);
-        return userRepository.save(u);
-    }
-
-    @PreAuthorize("hasRole('SELLER')")
-    @Transactional
-    public User saveByAdmin(UserForm f) {
-        User u;
-        if (f.getId() == null) {
-            if (!StringUtils.hasText(f.getPassword()))
-                throw new IllegalArgumentException("Nhập mật khẩu cho tài khoản mới");
-            if (userRepository.existsByUsername(f.getUsername()))
-                throw new IllegalArgumentException("Tên đăng nhập đã tồn tại");
-            u = new User();
-            u.setUsername(f.getUsername());
-        } else {
-            u = findById(f.getId());
-        }
-        u.setFullName(f.getFullName());
-        u.setEmail(f.getEmail());
-        u.setPhone(f.getPhone());
-        u.setAddress(f.getAddress());
-        u.setRole(f.getRole());
-        u.setEnabled(f.isEnabled());
-        if (StringUtils.hasText(f.getPassword())) {
-            u.setPassword(passwordEncoder.encode(f.getPassword()));
-        }
         return userRepository.save(u);
     }
 

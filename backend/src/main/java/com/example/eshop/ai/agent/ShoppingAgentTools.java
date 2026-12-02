@@ -36,16 +36,16 @@ public class ShoppingAgentTools {
 
     public record ResolvedProduct(Product product, String reasonHighlight) {}
 
-    @Tool(description = "Thêm sản phẩm vào giỏ hàng của khách hàng theo tên sản phẩm, từ khóa, hoặc đặc điểm (ví dụ: 'điện thoại rẻ nhất', 'laptop gaming mạnh nhất', 'máy ảnh giá rẻ', 'sản phẩm đắt nhất', 'iPhone 15') và số lượng mong muốn.")
+    @Tool(description = "Thêm sản phẩm đồng hồ vào giỏ hàng của khách hàng theo tên sản phẩm, từ khóa, hoặc đặc điểm (ví dụ: 'đồng hồ rẻ nhất', 'đồng hồ cơ nam', 'smartwatch', 'Casio Edifice') và số lượng mong muốn.")
     public String addToCart(
-            @ToolParam(description = "Tên hoặc đặc điểm sản phẩm khách muốn mua (ví dụ: 'iPhone 15 Pro Max', 'điện thoại rẻ nhất', 'laptop chơi game', 'tai nghe giá rẻ')")
+            @ToolParam(description = "Tên hoặc đặc điểm đồng hồ khách muốn mua (ví dụ: 'Casio MTP-1302D', 'đồng hồ rẻ nhất', 'smartwatch thể thao', 'Seiko')")
             String productName,
             @ToolParam(description = "Số lượng sản phẩm muốn thêm vào giỏ hàng, mặc định là 1 nếu khách không chỉ định")
             int quantity
     ) {
         log.info("AI Agent gọi tool addToCart: productName={}, quantity={}", productName, quantity);
         if (productName == null || productName.isBlank()) {
-            return "Bạn vui lòng cho mình biết tên sản phẩm hoặc đặc điểm bạn muốn mua nhé (ví dụ: *\"Thêm điện thoại rẻ nhất vào giỏ\"*, *\"Thêm 1 cái iPhone 15 vào giỏ\"*)!";
+            return "Bạn vui lòng cho mình biết tên đồng hồ hoặc đặc điểm bạn muốn mua nhé (ví dụ: *\"Thêm đồng hồ rẻ nhất vào giỏ\"*, *\"Thêm 1 chiếc Casio vào giỏ\"*)!";
         }
         if (quantity <= 0) {
             quantity = 1;
@@ -54,7 +54,7 @@ public class ShoppingAgentTools {
 
         ResolvedProduct resolved = resolveProduct(productName.trim());
         if (resolved == null || resolved.product() == null) {
-            return "Rất tiếc, mình không tìm thấy sản phẩm nào phù hợp với yêu cầu \"" + productName + "\" tại cửa hàng eShop.";
+            return "Rất tiếc, mình không tìm thấy mẫu đồng hồ nào phù hợp với yêu cầu \"" + productName + "\" tại cửa hàng NghiepWatch.";
         }
 
         Product matchedProduct = resolved.product();
@@ -102,7 +102,7 @@ public class ShoppingAgentTools {
     public String viewCart() {
         log.info("AI Agent gọi tool viewCart");
         if (cart.isEmpty()) {
-            return "🛒 **Giỏ hàng của bạn đang trống!**\n\nBạn có thể hỏi mình để tìm kiếm và thêm những sản phẩm ưng ý vào giỏ bất cứ lúc nào nhé (ví dụ: *\"Thêm 1 cái iPhone 15 vào giỏ\"*, *\"Thêm điện thoại rẻ nhất vào giỏ\"*).";
+            return "🛒 **Giỏ hàng của bạn đang trống!**\n\nBạn có thể hỏi mình để tìm kiếm và thêm mẫu đồng hồ ưng ý vào giỏ bất cứ lúc nào nhé (ví dụ: *\"Thêm 1 chiếc Casio vào giỏ\"*, *\"Thêm đồng hồ rẻ nhất vào giỏ\"*).";
         }
 
         StringBuilder sb = new StringBuilder();
@@ -155,7 +155,7 @@ public class ShoppingAgentTools {
             case "CHAOBANMOI" -> {
                 cart.applyVoucher("CHAOBANMOI", 0, new BigDecimal("50000"));
                 return "🎉 **Áp dụng voucher `CHAOBANMOI` thành công!**\n\n"
-                        + "• Ưu đãi: Giảm ngay **50.000 VNĐ** mừng bạn mới ghé thăm eShop.\n"
+                        + "• Ưu đãi: Giảm ngay **50.000 VNĐ** mừng bạn mới ghé thăm NghiepWatch.\n"
                         + "• Số tiền được giảm: **" + currencyFormatter.format(cart.getDiscountAmount()) + " VNĐ**\n"
                         + "• Tổng tiền sau giảm: **" + currencyFormatter.format(cart.getTotalAmount()) + " VNĐ**\n\n"
                         + "👉 Bấm [Xem giỏ hàng & Thanh toán ngay](/cart) để hoàn tất đơn hàng bạn nhé!";
@@ -178,7 +178,7 @@ public class ShoppingAgentTools {
             }
             default -> {
                 return "❌ Rất tiếc, mã voucher `" + voucherCode + "` không hợp lệ hoặc đã hết hạn.\n\n"
-                        + "🎁 Các mã voucher đang có hiệu lực tại eShop:\n"
+                        + "🎁 Các mã voucher đang có hiệu lực tại NghiepWatch:\n"
                         + "• `GIAM10`: Giảm 10% tổng đơn hàng\n"
                         + "• `CHAOBANMOI`: Giảm ngay 50.000đ cho khách hàng mới\n"
                         + "• `FREESHIP`: Miễn phí giao hàng (giảm 30.000đ)\n"

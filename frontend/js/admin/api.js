@@ -56,6 +56,7 @@
     };
 
     let response = await fetch(url, config);
+    isBackendOnline = true;
 
     // Tự động thử đăng nhập lại với quyền Admin (ROLE_SELLER) nếu chưa có token hoặc token hết hạn (401/403)
     if ((response.status === 401 || response.status === 403) && !options._retried && endpoint !== "/auth/login") {
@@ -91,7 +92,7 @@
   async function checkHealth() {
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2000);
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
 
       const res = await fetch(`${BACKEND_BASE_URL}/categories`, {
         method: "GET",
@@ -110,23 +111,27 @@
   // =========================================================================
   // 1. CHỨC NĂNG: XÁC THỰC & ĐĂNG NHẬP (AUTH API)
   // =========================================================================
-  async function login(username, password) {
+  async function login(username, password, silent = false) {
     const res = await request("/auth/login", {
       method: "POST",
+      skipAuth: true,
       body: JSON.stringify({ username, password })
     });
 
     if (res && res.accessToken) {
       setToken(res.accessToken, true);
-      const userPayload = {
-        username: res.username || username,
-        fullname: res.fullName || username,
-        email: res.email || "",
-        role: res.role || "ROLE_SELLER",
-        roleName: res.role === "ROLE_SELLER" ? "Quản trị viên" : "Khách hàng"
-      };
-      sessionStorage.setItem(USER_KEY, JSON.stringify(userPayload));
-      localStorage.setItem(USER_KEY, JSON.stringify(userPayload));
+      const hasExistingUser = sessionStorage.getItem(USER_KEY) || localStorage.getItem(USER_KEY);
+      if (!silent || !hasExistingUser) {
+        const userPayload = {
+          username: res.username || username,
+          fullname: res.fullName || username,
+          email: res.email || "",
+          role: res.role || "ROLE_SELLER",
+          roleName: res.role === "ROLE_SELLER" ? "Quản trị viên" : "Khách hàng"
+        };
+        sessionStorage.setItem(USER_KEY, JSON.stringify(userPayload));
+        localStorage.setItem(USER_KEY, JSON.stringify(userPayload));
+      }
     }
     return res;
   }
@@ -137,9 +142,9 @@
 
   async function autoAuthenticateSeller() {
     try {
-      let res = await login("seller1", "123456").catch(() => null);
+      let res = await login("admin_nghiep", "Watch1234", true).catch(() => null);
       if (res && res.accessToken) return true;
-      res = await login("admin_nghiep", "Watch1234").catch(() => null);
+      res = await login("seller1", "123456", true).catch(() => null);
       if (res && res.accessToken) return true;
       return false;
     } catch (e) {
@@ -281,6 +286,24 @@
     return await request(`/admin/customers/${id}`, { method: "GET" });
   }
 
+  async function createCustomer(customerData) {
+    return await request("/admin/customers", {
+      method: "POST",
+      body: JSON.stringify(customerData)
+    });
+  }
+
+  async function updateCustomer(id, customerData) {
+    return await request(`/admin/customers/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(customerData)
+    });
+  }
+
+  async function deleteCustomer(id) {
+    return await request(`/admin/customers/${id}`, { method: "DELETE" });
+  }
+
   async function toggleCustomerStatus(id) {
     return await request(`/admin/customers/${id}/toggle-status`, { method: "PUT" });
   }
@@ -393,6 +416,9 @@
     // Customers
     getCustomers,
     getCustomer,
+    createCustomer,
+    updateCustomer,
+    deleteCustomer,
     toggleCustomerStatus,
     // Staff
     getStaff,

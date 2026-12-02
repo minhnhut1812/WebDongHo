@@ -35,7 +35,7 @@ import java.util.*;
  */
 @RestController
 @RequestMapping("/api/admin/analytics")
-@CrossOrigin(origins = "*")
+@CrossOrigin(originPatterns = "*")
 @RequiredArgsConstructor
 public class AdminAnalyticsApiController {
 

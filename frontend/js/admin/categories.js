@@ -29,16 +29,20 @@
     const searchInput = document.getElementById("category-search-input");
     const keyword = searchInput ? searchInput.value.trim().toLowerCase() : "";
 
-    const categories = AdminDB.getCategories() || [];
+    const categories = (AdminDB.getCategories() || [])
+      .slice()
+      .sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
     const productCounts = getCategoryProductCountMap();
 
-    const filtered = categories.filter(c => {
-      if (!keyword) return true;
-      const idMatch = String(c.id).includes(keyword);
-      const nameMatch = c.name && c.name.toLowerCase().includes(keyword);
-      const descMatch = c.description && c.description.toLowerCase().includes(keyword);
-      return idMatch || nameMatch || descMatch;
-    });
+    const filtered = categories
+      .filter(c => {
+        if (!keyword) return true;
+        const idMatch = String(c.id).includes(keyword);
+        const nameMatch = c.name && c.name.toLowerCase().includes(keyword);
+        const descMatch = c.description && c.description.toLowerCase().includes(keyword);
+        return idMatch || nameMatch || descMatch;
+      })
+      .sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
 
     if (countBadge) {
       countBadge.textContent = `${filtered.length} / ${categories.length} danh mục`;
@@ -89,7 +93,9 @@
     const select = document.getElementById("product-modal-category");
     if (!select) return;
     const currentVal = select.value;
-    const categories = AdminDB.getCategories() || [];
+    const categories = (AdminDB.getCategories() || [])
+      .slice()
+      .sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
 
     select.innerHTML = '<option value="">-- Chọn danh mục chuẩn --</option>' +
       categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
@@ -146,12 +152,14 @@
     if (modal) modal.show();
   }
 
-  function saveCategory(e) {
+  async function saveCategory(e) {
     if (e && e.preventDefault) e.preventDefault();
 
     const idInput = document.getElementById("category-modal-id");
     const nameInput = document.getElementById("category-modal-name");
     const descInput = document.getElementById("category-modal-description");
+    const form = document.getElementById("form-category-modal");
+    const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
 
     const id = idInput ? idInput.value.trim() : "";
     const name = nameInput ? nameInput.value.trim() : "";
@@ -163,27 +171,47 @@
       return;
     }
 
-    if (id) {
-      // Cập nhật danh mục
-      AdminDB.updateCategory(id, { name, description });
-      if (window.AdminApp && window.AdminApp.showToast) {
-        window.AdminApp.showToast(`Đã cập nhật danh mục "${name}" thành công!`, "success");
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      let res;
+      if (id) {
+        res = await AdminDB.updateCategory(id, { name, description });
+        if (window.AdminApp && window.AdminApp.showToast) {
+          if (res && res.savedToDb) {
+            window.AdminApp.showToast(`Đã cập nhật danh mục "${name}" vào CSDL MariaDB!`, "success");
+          } else {
+            window.AdminApp.showToast(`Backend chưa chạy — chỉ cập nhật tạm LocalStorage (chưa lưu DB)!`, "warning");
+          }
+        }
+      } else {
+        res = await AdminDB.addCategory({ name, description });
+        if (window.AdminApp && window.AdminApp.showToast) {
+          if (res && res.savedToDb) {
+            const savedId = res.data ? res.data.id : "";
+            window.AdminApp.showToast(`Đã lưu danh mục mới "${name}" (#${savedId}) vào CSDL MariaDB!`, "success");
+          } else {
+            window.AdminApp.showToast(`Backend chưa chạy — chỉ lưu tạm LocalStorage (chưa lưu DB)!`, "warning");
+          }
+        }
       }
-    } else {
-      // Thêm mới danh mục
-      AdminDB.addCategory({ name, description });
+
+      const modal = getModal();
+      if (modal) modal.hide();
+      renderCategories();
+    } catch (err) {
+      const msg = (err && err.message) ? err.message : "Không thể lưu danh mục vào CSDL MariaDB!";
       if (window.AdminApp && window.AdminApp.showToast) {
-        window.AdminApp.showToast(`Đã thêm danh mục mới "${name}" thành công!`, "success");
+        window.AdminApp.showToast(`Lỗi lưu DB: ${msg}`, "danger");
+      } else {
+        alert("Lỗi lưu DB: " + msg);
       }
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
-
-    const modal = getModal();
-    if (modal) modal.hide();
-
-    renderCategories();
   }
 
-  function confirmDelete(id) {
+  async function confirmDelete(id) {
     const cat = AdminDB.getCategoryById(id);
     if (!cat) return;
 
@@ -196,11 +224,24 @@
     }
 
     if (confirm(`Bạn có chắc chắn muốn xóa danh mục "${cat.name}" (ID: #${cat.id})?`)) {
-      AdminDB.deleteCategory(id);
-      if (window.AdminApp && window.AdminApp.showToast) {
-        window.AdminApp.showToast(`Đã xóa danh mục "${cat.name}"!`, "success");
+      try {
+        const res = await AdminDB.deleteCategory(id);
+        if (window.AdminApp && window.AdminApp.showToast) {
+          if (res && res.savedToDb) {
+            window.AdminApp.showToast(`Đã xóa danh mục "${cat.name}" khỏi CSDL MariaDB!`, "success");
+          } else {
+            window.AdminApp.showToast(`Backend chưa chạy — chỉ xóa tạm LocalStorage (chưa xóa DB)!`, "warning");
+          }
+        }
+        renderCategories();
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : "Không thể xóa danh mục khỏi CSDL!";
+        if (window.AdminApp && window.AdminApp.showToast) {
+          window.AdminApp.showToast(`Lỗi xóa DB: ${msg}`, "danger");
+        } else {
+          alert("Lỗi xóa DB: " + msg);
+        }
       }
-      renderCategories();
     }
   }
 

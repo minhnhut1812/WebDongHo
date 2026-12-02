@@ -5,6 +5,16 @@
 (function () {
   let customerFilterStatus = "all";
   let customerSearchQuery = "";
+  let customerSortBy = "id_asc";
+
+  function getNumericCustomerId(c) {
+    if (!c) return 0;
+    if (c.backendId !== undefined && c.backendId !== null && !isNaN(Number(c.backendId))) {
+      return Number(c.backendId);
+    }
+    const m = String(c.id || "").match(/(\d+)/);
+    return m ? parseInt(m[1], 10) : 0;
+  }
 
   function renderCustomers() {
     const tbody = document.getElementById("customers-table-body");
@@ -25,6 +35,20 @@
 
     if (customerFilterStatus !== "all") {
       customers = customers.filter(c => c.status === customerFilterStatus);
+    }
+
+    // Sắp xếp mặc định theo Mã KH tăng dần; hỗ trợ sắp xếp theo Tổng tiền & Số đơn
+    customers = [...customers];
+    if (customerSortBy === "spent_desc") {
+      customers.sort((a, b) => (Number(b.totalSpent) || 0) - (Number(a.totalSpent) || 0) || getNumericCustomerId(a) - getNumericCustomerId(b));
+    } else if (customerSortBy === "spent_asc") {
+      customers.sort((a, b) => (Number(a.totalSpent) || 0) - (Number(b.totalSpent) || 0) || getNumericCustomerId(a) - getNumericCustomerId(b));
+    } else if (customerSortBy === "orders_desc") {
+      customers.sort((a, b) => (Number(b.totalOrders) || 0) - (Number(a.totalOrders) || 0) || (Number(b.totalSpent) || 0) - (Number(a.totalSpent) || 0));
+    } else if (customerSortBy === "orders_asc") {
+      customers.sort((a, b) => (Number(a.totalOrders) || 0) - (Number(b.totalOrders) || 0) || getNumericCustomerId(a) - getNumericCustomerId(b));
+    } else {
+      customers.sort((a, b) => getNumericCustomerId(a) - getNumericCustomerId(b));
     }
 
     if (countDisplay) {
@@ -67,6 +91,9 @@
               <button class="btn-action-icon" title="Chỉnh sửa thông tin" onclick="window.AdminCustomers.openEditModal('${c.id}')">
                 <i class="fa fa-edit"></i>
               </button>
+              <button class="btn-action-icon danger" title="Xóa tài khoản khách hàng" onclick="window.AdminCustomers.confirmDelete('${c.id}', '${(c.fullname || c.username).replace(/'/g, "\\'")}')">
+                <i class="fa fa-trash"></i>
+              </button>
             </div>
           </td>
         </tr>
@@ -78,6 +105,8 @@
     const form = document.getElementById("form-customer-modal");
     if (form) form.reset();
     document.getElementById("customer-modal-id").value = "";
+    const userInput = document.getElementById("customer-modal-username");
+    if (userInput) userInput.readOnly = false;
     document.getElementById("customer-modal-title").innerHTML = '<i class="fa fa-user-plus text-warning me-2"></i>Thêm Khách Hàng Mới';
 
     const pwdInput = document.getElementById("customer-modal-password");
@@ -95,7 +124,11 @@
 
     document.getElementById("customer-modal-id").value = c.id;
     document.getElementById("customer-modal-name").value = c.fullname;
-    document.getElementById("customer-modal-username").value = c.username;
+    const userInput = document.getElementById("customer-modal-username");
+    if (userInput) {
+      userInput.value = c.username;
+      userInput.readOnly = true;
+    }
     document.getElementById("customer-modal-email").value = c.email;
     document.getElementById("customer-modal-phone").value = c.phone;
     document.getElementById("customer-modal-address").value = c.address || "";
@@ -112,13 +145,43 @@
     modal.show();
   }
 
-  function toggleLock(id) {
-    const c = AdminDB.toggleCustomerStatus(id);
-    if (c) {
-      if (window.AdminApp) {
-        window.AdminApp.showToast("Tài khoản " + c.fullname + (c.status === "active" ? " đã được mở khóa." : " đã bị tạm khóa."), "info");
+  async function toggleLock(id) {
+    try {
+      const res = await AdminDB.toggleCustomerStatus(id);
+      if (res && res.data) {
+        const c = res.data;
+        if (window.AdminApp) {
+          window.AdminApp.showToast(
+            "Tài khoản " + c.fullname + (c.status === "active" ? " đã được mở khóa" : " đã bị tạm khóa") + (res.savedToDb ? " (đã lưu DB)!" : " (LocalStorage)!"),
+            res.savedToDb ? "success" : "warning"
+          );
+        }
+        renderCustomers();
       }
-      renderCustomers();
+    } catch (err) {
+      const msg = (err && err.message) ? err.message : "Không thể cập nhật trạng thái khách hàng!";
+      if (window.AdminApp) window.AdminApp.showToast("Lỗi DB: " + msg, "danger");
+    }
+  }
+
+  async function confirmDelete(id, name) {
+    if (confirm("Bạn có chắc chắn muốn xóa tài khoản khách hàng '" + name + "' khỏi CSDL?")) {
+      try {
+        const res = await AdminDB.deleteCustomer(id);
+        if (window.AdminApp) {
+          window.AdminApp.showToast(
+            res && res.savedToDb
+              ? "Đã xóa khách hàng '" + name + "' khỏi CSDL MariaDB!"
+              : "Backend chưa chạy — chỉ xóa tạm LocalStorage!",
+            res && res.savedToDb ? "success" : "warning"
+          );
+        }
+        renderCustomers();
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : "Không thể xóa khách hàng trong CSDL!";
+        if (window.AdminApp) window.AdminApp.showToast("Lỗi xóa khách hàng: " + msg, "danger");
+        else alert("Lỗi xóa khách hàng: " + msg);
+      }
     }
   }
 
@@ -208,6 +271,14 @@
       });
     }
 
+    const selectCustomerSort = document.getElementById("customer-sort-select");
+    if (selectCustomerSort) {
+      selectCustomerSort.addEventListener("change", function () {
+        customerSortBy = this.value;
+        renderCustomers();
+      });
+    }
+
     const btnOpenAddCustomer = document.getElementById("btn-open-add-customer");
     if (btnOpenAddCustomer) {
       btnOpenAddCustomer.addEventListener("click", openAddModal);
@@ -215,8 +286,9 @@
 
     const customerForm = document.getElementById("form-customer-modal");
     if (customerForm) {
-      customerForm.addEventListener("submit", function (e) {
+      customerForm.addEventListener("submit", async function (e) {
         e.preventDefault();
+        const submitBtn = customerForm.querySelector('button[type="submit"]');
         const id = document.getElementById("customer-modal-id").value;
         const fullname = document.getElementById("customer-modal-name").value.trim();
         const username = document.getElementById("customer-modal-username").value.trim();
@@ -229,41 +301,65 @@
 
         const customerPayload = { fullname, username, email, phone, address, status, password };
 
-        if (id) {
-          AdminDB.updateCustomer(id, customerPayload);
-          if (window.AdminApp) window.AdminApp.showToast("Cập nhật khách hàng '" + fullname + "' thành công!", "success");
-        } else {
-          AdminDB.addCustomer(customerPayload);
-          if (window.AdminApp) window.AdminApp.showToast("Đã thêm khách hàng! Mật khẩu khởi tạo: " + password, "success");
-        }
-
-        // Đồng bộ vào kho tài khoản đăng nhập phía frontend
+        if (submitBtn) submitBtn.disabled = true;
         try {
-          const stored = localStorage.getItem("nghiepWatchDemoUsers");
-          let users = stored ? JSON.parse(stored) : [];
-          const idx = users.findIndex(u => u.username.toLowerCase() === username.toLowerCase());
-          if (idx >= 0) {
-            if (password) users[idx].password = password;
-            users[idx].fullname = fullname;
-            users[idx].email = email;
+          let res;
+          if (id) {
+            res = await AdminDB.updateCustomer(id, customerPayload);
+            if (window.AdminApp) {
+              window.AdminApp.showToast(
+                res && res.savedToDb
+                  ? "Đã cập nhật khách hàng '" + fullname + "' vào CSDL MariaDB!"
+                  : "Backend chưa chạy — chỉ cập nhật tạm LocalStorage!",
+                res && res.savedToDb ? "success" : "warning"
+              );
+            }
           } else {
-            users.push({
-              username,
-              password: password || "123456",
-              email,
-              fullname,
-              role: "customer",
-              roleName: "Khách hàng"
-            });
+            res = await AdminDB.addCustomer(customerPayload);
+            if (window.AdminApp) {
+              window.AdminApp.showToast(
+                res && res.savedToDb
+                  ? "Đã lưu khách hàng '" + fullname + "' vào CSDL MariaDB! Mật khẩu: " + password
+                  : "Backend chưa chạy — chỉ lưu tạm LocalStorage!",
+                res && res.savedToDb ? "success" : "warning"
+              );
+            }
           }
-          localStorage.setItem("nghiepWatchDemoUsers", JSON.stringify(users));
-        } catch (err) {}
 
-        const modalEl = document.getElementById("modalCustomer");
-        const modalInstance = bootstrap.Modal.getInstance(modalEl);
-        if (modalInstance) modalInstance.hide();
+          // Đồng bộ vào kho tài khoản đăng nhập phía frontend
+          try {
+            const stored = localStorage.getItem("nghiepWatchDemoUsers");
+            let users = stored ? JSON.parse(stored) : [];
+            const idx = users.findIndex(u => u.username.toLowerCase() === username.toLowerCase());
+            if (idx >= 0) {
+              if (password) users[idx].password = password;
+              users[idx].fullname = fullname;
+              users[idx].email = email;
+            } else {
+              users.push({
+                username,
+                password: password || "123456",
+                email,
+                fullname,
+                role: "customer",
+                roleName: "Khách hàng"
+              });
+            }
+            localStorage.setItem("nghiepWatchDemoUsers", JSON.stringify(users));
+          } catch (err) {}
 
-        renderCustomers();
+          const modalEl = document.getElementById("modalCustomer");
+          const modalInstance = bootstrap.Modal.getInstance(modalEl);
+          if (modalInstance) modalInstance.hide();
+
+          renderCustomers();
+        } catch (err) {
+          const msg = (err && err.message) ? err.message : "Không thể lưu khách hàng vào CSDL!";
+          if (window.AdminApp) window.AdminApp.showToast("Lỗi lưu khách hàng: " + msg, "danger");
+          else alert("Lỗi lưu khách hàng: " + msg);
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
       });
     }
   });
@@ -273,6 +369,7 @@
     openAddModal,
     openEditModal,
     toggleLock,
+    confirmDelete,
     viewDetail
   };
 

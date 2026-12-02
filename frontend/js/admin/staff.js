@@ -86,6 +86,8 @@
     const form = document.getElementById("form-staff-modal");
     if (form) form.reset();
     document.getElementById("staff-modal-id").value = "";
+    const userInput = document.getElementById("staff-modal-username");
+    if (userInput) userInput.readOnly = false;
     document.getElementById("staff-modal-title").innerHTML = '<i class="fa fa-user-plus text-warning me-2"></i>Thêm Nhân Viên Mới';
 
     const pwdInput = document.getElementById("staff-modal-password");
@@ -108,7 +110,11 @@
 
     document.getElementById("staff-modal-id").value = s.id;
     document.getElementById("staff-modal-name").value = s.fullname || s.name || "";
-    document.getElementById("staff-modal-username").value = s.username || "";
+    const userInput = document.getElementById("staff-modal-username");
+    if (userInput) {
+      userInput.value = s.username || "";
+      userInput.readOnly = true;
+    }
     document.getElementById("staff-modal-role").value = s.role || "ROLE_SELLER";
     document.getElementById("staff-modal-email").value = s.email || "";
     document.getElementById("staff-modal-phone").value = s.phone || "";
@@ -131,14 +137,25 @@
     modal.show();
   }
 
-  function confirmDelete(id, name) {
+  async function confirmDelete(id, name) {
     if (confirm("Bạn có chắc chắn muốn xóa nhân viên '" + name + "' khỏi hệ thống?")) {
-      AdminDB.deleteStaff(id);
-      if (window.AdminApp) {
-        window.AdminApp.showToast("Đã xóa nhân viên '" + name + "'", "info");
-        window.AdminApp.initQuickStatsBadges();
+      try {
+        const res = await AdminDB.deleteStaff(id);
+        if (window.AdminApp) {
+          window.AdminApp.showToast(
+            res && res.savedToDb
+              ? "Đã xóa nhân viên '" + name + "' khỏi CSDL MariaDB!"
+              : "Backend chưa chạy — chỉ xóa tạm LocalStorage!",
+            res && res.savedToDb ? "success" : "warning"
+          );
+          window.AdminApp.initQuickStatsBadges();
+        }
+        renderStaff();
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : "Không thể xóa nhân viên trong CSDL!";
+        if (window.AdminApp) window.AdminApp.showToast("Lỗi xóa nhân viên: " + msg, "danger");
+        else alert("Lỗi xóa nhân viên: " + msg);
       }
-      renderStaff();
     }
   }
 
@@ -174,8 +191,9 @@
 
     const staffForm = document.getElementById("form-staff-modal");
     if (staffForm) {
-      staffForm.addEventListener("submit", function (e) {
+      staffForm.addEventListener("submit", async function (e) {
         e.preventDefault();
+        const submitBtn = staffForm.querySelector('button[type="submit"]');
         const id = document.getElementById("staff-modal-id").value;
         const fullname = document.getElementById("staff-modal-name").value.trim();
         const username = document.getElementById("staff-modal-username").value.trim();
@@ -201,43 +219,67 @@
           enabled: status === "active"
         };
 
-        if (id) {
-          AdminDB.updateStaff(id, staffPayload);
-          if (window.AdminApp) window.AdminApp.showToast("Cập nhật nhân viên '" + fullname + "' thành công!", "success");
-        } else {
-          AdminDB.addStaff(staffPayload);
-          if (window.AdminApp) window.AdminApp.showToast("Đã thêm mới nhân sự! Mật khẩu: " + (password || "Watch1234"), "success");
-        }
-
-        // Đồng bộ tài khoản nhân viên vào danh sách đăng nhập phía frontend
+        if (submitBtn) submitBtn.disabled = true;
         try {
-          const stored = localStorage.getItem("nghiepWatchDemoUsers");
-          let users = stored ? JSON.parse(stored) : [];
-          const idx = users.findIndex(u => u.username.toLowerCase() === username.toLowerCase());
-          if (idx >= 0) {
-            if (password) users[idx].password = password;
-            users[idx].fullname = fullname;
-            users[idx].email = email;
-            users[idx].role = "ROLE_SELLER";
-            users[idx].roleName = "Quản trị viên / Bán hàng";
+          let res;
+          if (id) {
+            res = await AdminDB.updateStaff(id, staffPayload);
+            if (window.AdminApp) {
+              window.AdminApp.showToast(
+                res && res.savedToDb
+                  ? "Đã cập nhật nhân viên '" + fullname + "' vào CSDL MariaDB!"
+                  : "Backend chưa chạy — chỉ cập nhật tạm LocalStorage!",
+                res && res.savedToDb ? "success" : "warning"
+              );
+            }
           } else {
-            users.push({
-              username,
-              password: password || "Watch1234",
-              email,
-              fullname,
-              role: "ROLE_SELLER",
-              roleName: "Quản trị viên / Bán hàng"
-            });
+            res = await AdminDB.addStaff(staffPayload);
+            if (window.AdminApp) {
+              window.AdminApp.showToast(
+                res && res.savedToDb
+                  ? "Đã lưu nhân viên '" + fullname + "' vào CSDL MariaDB! Mật khẩu: " + (password || "Watch1234")
+                  : "Backend chưa chạy — chỉ lưu tạm LocalStorage!",
+                res && res.savedToDb ? "success" : "warning"
+              );
+            }
           }
-          localStorage.setItem("nghiepWatchDemoUsers", JSON.stringify(users));
-        } catch (err) {}
 
-        const modalEl = document.getElementById("modalStaff");
-        const modalInstance = bootstrap.Modal.getInstance(modalEl);
-        if (modalInstance) modalInstance.hide();
+          // Đồng bộ tài khoản nhân viên vào danh sách đăng nhập phía frontend
+          try {
+            const stored = localStorage.getItem("nghiepWatchDemoUsers");
+            let users = stored ? JSON.parse(stored) : [];
+            const idx = users.findIndex(u => u.username.toLowerCase() === username.toLowerCase());
+            if (idx >= 0) {
+              if (password) users[idx].password = password;
+              users[idx].fullname = fullname;
+              users[idx].email = email;
+              users[idx].role = "ROLE_SELLER";
+              users[idx].roleName = "Quản trị viên / Bán hàng";
+            } else {
+              users.push({
+                username,
+                password: password || "Watch1234",
+                email,
+                fullname,
+                role: "ROLE_SELLER",
+                roleName: "Quản trị viên / Bán hàng"
+              });
+            }
+            localStorage.setItem("nghiepWatchDemoUsers", JSON.stringify(users));
+          } catch (err) {}
 
-        renderStaff();
+          const modalEl = document.getElementById("modalStaff");
+          const modalInstance = bootstrap.Modal.getInstance(modalEl);
+          if (modalInstance) modalInstance.hide();
+
+          renderStaff();
+        } catch (err) {
+          const msg = (err && err.message) ? err.message : "Không thể lưu nhân viên vào CSDL!";
+          if (window.AdminApp) window.AdminApp.showToast("Lỗi lưu nhân viên: " + msg, "danger");
+          else alert("Lỗi lưu nhân viên: " + msg);
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
       });
     }
   });

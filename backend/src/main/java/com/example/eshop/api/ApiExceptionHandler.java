@@ -1,5 +1,6 @@
 package com.example.eshop.api;
 import com.example.eshop.exception.NotFoundException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -15,6 +16,11 @@ public class ApiExceptionHandler {
  @ExceptionHandler({IllegalStateException.class, IllegalArgumentException.class})
  public ResponseEntity<Map<String, String>> badRequest(RuntimeException e) {
  return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+ }
+ @ExceptionHandler(DataIntegrityViolationException.class)
+ public ResponseEntity<Map<String, String>> conflict(DataIntegrityViolationException e) {
+ return ResponseEntity.status(HttpStatus.CONFLICT)
+         .body(Map.of("error", "Dữ liệu bị trùng lặp hoặc đang được tham chiếu trong CSDL"));
  }
  @ExceptionHandler(MethodArgumentNotValidException.class)
  public ResponseEntity<Map<String, String>> invalid(MethodArgumentNotValidException e) {

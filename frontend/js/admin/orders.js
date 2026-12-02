@@ -6,6 +6,28 @@
   let orderFilterStatus = "all";
   let orderFilterPayment = "all";
   let orderSearchQuery = "";
+  let orderSortBy = "date_desc";
+
+  function parseOrderTimestamp(inv) {
+    if (!inv) return 0;
+    if (inv.orderDateRaw) {
+      const t = Date.parse(inv.orderDateRaw);
+      if (!isNaN(t)) return t;
+    }
+    const str = String(inv.orderDate || "").trim();
+    if (!str) return 0;
+    // Định dạng tiếng Việt: "HH:mm:ss DD/MM/YYYY" hoặc "DD/MM/YYYY, HH:mm:ss" hoặc "DD/MM/YYYY"
+    const dmy = str.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (dmy) {
+      const hms = str.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      const hr = hms ? parseInt(hms[1], 10) : 0;
+      const min = hms ? parseInt(hms[2], 10) : 0;
+      const sec = hms && hms[3] ? parseInt(hms[3], 10) : 0;
+      return new Date(parseInt(dmy[3], 10), parseInt(dmy[2], 10) - 1, parseInt(dmy[1], 10), hr, min, sec).getTime();
+    }
+    const t = Date.parse(str);
+    return isNaN(t) ? 0 : t;
+  }
 
   function renderOrders() {
     const tbody = document.getElementById("orders-table-body");
@@ -43,6 +65,18 @@
       invoices = invoices.filter(inv => inv.paymentMethod.toLowerCase().includes(orderFilterPayment.toLowerCase()));
     }
 
+    // Sắp xếp hóa đơn theo Ngày đặt hoặc Tổng tiền
+    invoices = [...invoices];
+    if (orderSortBy === "date_desc") {
+      invoices.sort((a, b) => parseOrderTimestamp(b) - parseOrderTimestamp(a));
+    } else if (orderSortBy === "date_asc") {
+      invoices.sort((a, b) => parseOrderTimestamp(a) - parseOrderTimestamp(b));
+    } else if (orderSortBy === "total_desc") {
+      invoices.sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0));
+    } else if (orderSortBy === "total_asc") {
+      invoices.sort((a, b) => (Number(a.total) || 0) - (Number(b.total) || 0));
+    }
+
     if (countDisplay) {
       countDisplay.textContent = invoices.length + " hóa đơn";
     }
@@ -68,7 +102,7 @@
             <strong class="text-warning">${AdminDB.formatVND(inv.total)}</strong>
             <div><small class="text-muted">${inv.paymentMethod}</small></div>
           </td>
-          <td style="cursor:pointer;" title="Nhấn để mở hộp thoại đổi trạng thái" onclick="window.AdminOrders.openStatusModal('${inv.id}')">${statusBadge}</td>
+          <td>${statusBadge}</td>
           <td>
             <div class="action-buttons-group">
               <button class="btn-action-icon" title="Xem chi tiết đơn" onclick="window.AdminOrders.viewInvoiceDetail('${inv.id}')">
@@ -87,7 +121,6 @@
                   <li><a class="dropdown-item" href="javascript:void(0)" onclick="window.AdminOrders.quickChangeStatus('${inv.id}', 'shipping')"><i class="fa fa-truck text-info me-2"></i> Đang giao hàng (SHIPPING)</a></li>
                   <li><a class="dropdown-item" href="javascript:void(0)" onclick="window.AdminOrders.quickChangeStatus('${inv.id}', 'completed')"><i class="fa fa-check-circle text-success me-2"></i> Hoàn tất đơn hàng (DONE)</a></li>
                   <li><hr class="dropdown-divider"></li>
-                  <li><a class="dropdown-item text-warning" href="javascript:void(0)" onclick="window.AdminOrders.openStatusModal('${inv.id}')"><i class="fa fa-sliders-h me-2"></i> Mở hộp thoại modal...</a></li>
                   <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="window.AdminOrders.quickChangeStatus('${inv.id}', 'cancelled')"><i class="fa fa-times-circle me-2"></i> Hủy đơn (CANCELLED)</a></li>
                 </ul>
               </div>
@@ -214,46 +247,7 @@
       printInvoice(inv.id);
     };
 
-    const btnModalChangeStatus = document.getElementById("btn-modal-change-status");
-    if (btnModalChangeStatus) {
-      btnModalChangeStatus.onclick = function () {
-        const detailModalEl = document.getElementById("modalInvoiceDetail");
-        const detailModal = bootstrap.Modal.getInstance(detailModalEl);
-        if (detailModal) detailModal.hide();
-        openStatusModal(inv.id);
-      };
-    }
-
     const modal = new bootstrap.Modal(document.getElementById("modalInvoiceDetail"));
-    modal.show();
-  }
-
-  function openStatusModal(invoiceId) {
-    const inv = AdminDB.getInvoiceById(invoiceId);
-    if (!inv) return;
-
-    const idInput = document.getElementById("change-status-order-id");
-    const codeEl = document.getElementById("change-status-order-code");
-    const nameEl = document.getElementById("change-status-customer-name");
-    const totalEl = document.getElementById("change-status-total");
-    const selectEl = document.getElementById("change-status-select");
-
-    if (idInput) idInput.value = inv.id;
-    if (codeEl) codeEl.textContent = "#" + inv.id;
-    if (nameEl) nameEl.textContent = inv.customerName || "Khách lẻ";
-    if (totalEl) totalEl.textContent = AdminDB.formatVND(inv.total);
-    if (selectEl) {
-      const s = String(inv.orderStatus || "pending").toLowerCase();
-      const normalizeSelect = {
-        new: "pending",
-        paid: "processing",
-        done: "completed",
-        canceled: "cancelled"
-      };
-      selectEl.value = normalizeSelect[s] || s;
-    }
-
-    const modal = new bootstrap.Modal(document.getElementById("modalChangeOrderStatus"));
     modal.show();
   }
 
@@ -574,6 +568,14 @@
       });
     }
 
+    const selectOrderSort = document.getElementById("order-sort-select");
+    if (selectOrderSort) {
+      selectOrderSort.addEventListener("change", function () {
+        orderSortBy = this.value;
+        renderOrders();
+      });
+    }
+
     const btnOpenCreateOrder = document.getElementById("btn-open-create-order");
     if (btnOpenCreateOrder) {
       btnOpenCreateOrder.addEventListener("click", openCreateModal);
@@ -673,14 +675,18 @@
 
           const savedInv = await AdminDB.addInvoice(newInvoice);
 
-          // Cập nhật tồn kho local cho tất cả sản phẩm
-          for (const item of currentOrderItems) {
-            const p = AdminDB.getProductById(item.productId);
-            if (p) {
-              AdminDB.updateProduct(p.id, {
-                stock: Math.max(0, p.stock - item.quantity),
-                sold: (p.sold || 0) + item.quantity
-              });
+          // Nếu đã lưu lên Backend thì Backend đã tự trừ kho MariaDB -> chỉ cần đồng bộ lại; nếu offline thì trừ kho local
+          if (savedInv && savedInv.backendId) {
+            await AdminDB.syncFromBackend();
+          } else {
+            for (const item of currentOrderItems) {
+              const p = AdminDB.getProductById(item.productId);
+              if (p) {
+                await AdminDB.updateProduct(p.id, {
+                  stock: Math.max(0, p.stock - item.quantity),
+                  sold: (p.sold || 0) + item.quantity
+                });
+              }
             }
           }
 
@@ -710,38 +716,11 @@
         }
       });
     }
-
-    const formChangeStatus = document.getElementById("form-change-order-status");
-    if (formChangeStatus) {
-      formChangeStatus.addEventListener("submit", async function (e) {
-        e.preventDefault();
-        const orderId = document.getElementById("change-status-order-id").value;
-        const newStatus = document.getElementById("change-status-select").value;
-        const submitBtn = formChangeStatus.querySelector("button[type='submit']");
-        const origHtml = submitBtn ? submitBtn.innerHTML : "";
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin me-1"></i> Đang lưu...';
-        }
-        try {
-          await quickChangeStatus(orderId, newStatus);
-          const modalEl = document.getElementById("modalChangeOrderStatus");
-          const modalInstance = bootstrap.Modal.getInstance(modalEl);
-          if (modalInstance) modalInstance.hide();
-        } finally {
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = origHtml;
-          }
-        }
-      });
-    }
   });
 
   window.AdminOrders = {
     render: renderOrders,
     quickChangeStatus,
-    openStatusModal,
     viewInvoiceDetail,
     printInvoice,
     openCreateModal,
@@ -753,7 +732,6 @@
 
   // Tương thích ngược
   window.quickChangeOrderStatus = quickChangeStatus;
-  window.openChangeOrderStatusModal = openStatusModal;
   window.viewInvoiceDetail = viewInvoiceDetail;
   window.printInvoice = printInvoice;
   window.openCreateOrderModal = openCreateModal;

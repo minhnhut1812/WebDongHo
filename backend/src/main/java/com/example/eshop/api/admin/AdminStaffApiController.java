@@ -28,7 +28,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/admin/staff")
-@CrossOrigin(origins = "*")
+@CrossOrigin(originPatterns = "*")
 @RequiredArgsConstructor
 public class AdminStaffApiController {
 
@@ -100,6 +100,10 @@ public class AdminStaffApiController {
     public AdminStaffDto update(@PathVariable Long id, @Valid @RequestBody AdminStaffRequest req) {
         User u = userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy nhân viên id = " + id));
+
+        if (StringUtils.hasText(req.email()) && userRepository.existsByEmailAndIdNot(req.email().trim(), id)) {
+            throw new IllegalArgumentException("Email '" + req.email() + "' đã được sử dụng bởi tài khoản khác");
+        }
 
         u.setFullName(req.fullName());
         u.setEmail(req.email());

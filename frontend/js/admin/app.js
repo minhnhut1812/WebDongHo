@@ -281,19 +281,21 @@ document.addEventListener("DOMContentLoaded", function () {
     if (logoutBtn) {
       logoutBtn.addEventListener("click", function(e) {
         e.preventDefault();
-        if (confirm("Bạn có chắc chắn muốn đăng xuất khỏi trang Quản trị?")) {
-          // Xóa token backend và thông tin user
-          if (window.AdminApi && window.AdminApi.clearToken) {
-            window.AdminApi.clearToken();
-          }
-          localStorage.removeItem("ACCESS_TOKEN");
-          sessionStorage.removeItem("ACCESS_TOKEN");
-          localStorage.removeItem("nghiepWatchCurrentUser");
-          sessionStorage.removeItem("nghiepWatchCurrentUser");
-          localStorage.removeItem("nghiepwatch_auth_current_user");
-          sessionStorage.removeItem("nghiepwatch_auth_current_user");
-          window.location.href = "../DangNhap.html";
+        e.stopPropagation();
+        if (window.NghiepAuth && window.NghiepAuth.logout) {
+          window.NghiepAuth.logout();
+          return;
         }
+        if (window.AdminApi && window.AdminApi.clearToken) {
+          window.AdminApi.clearToken();
+        }
+        localStorage.removeItem("ACCESS_TOKEN");
+        sessionStorage.removeItem("ACCESS_TOKEN");
+        localStorage.removeItem("nghiepWatchCurrentUser");
+        sessionStorage.removeItem("nghiepWatchCurrentUser");
+        localStorage.removeItem("nghiepwatch_auth_current_user");
+        sessionStorage.removeItem("nghiepwatch_auth_current_user");
+        window.location.href = "/_backup_customer_ui/customer/DangNhap.html";
       });
     }
   }

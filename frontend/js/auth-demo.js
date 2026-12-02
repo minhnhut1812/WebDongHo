@@ -175,27 +175,19 @@
   
   function getResolvedPath(targetType, filename) {
     const p = (window.location.pathname || "").replace(/\\/g, "/");
-    const isInsideCustomer = p.includes("/customer/");
-    const isInsideAdmin = p.includes("/admin/");
-    const isInsideHtml = p.includes("/html/");
-    const isInsideFrontend = p.includes("/frontend/");
 
     if (targetType === "admin") {
       const file = filename || "index.html";
-      if (isInsideAdmin) return file;
-      if (isInsideCustomer) return "../admin/" + file;
-      if (isInsideHtml) return "admin/" + file;
-      if (isInsideFrontend) return "html/admin/" + file;
-      return "frontend/html/admin/" + file;
+      if (p.includes("/html/admin/")) return file;
+      return "/frontend/html/admin/" + file;
     }
 
     if (targetType === "customer") {
       const file = filename || "Index.html";
-      if (isInsideCustomer) return file;
-      if (isInsideAdmin) return "../customer/" + file;
-      if (isInsideHtml) return "customer/" + file;
-      if (isInsideFrontend) return "html/customer/" + file;
-      return "frontend/html/customer/" + file;
+      if (p.includes("/frontend/_backup_customer_ui/customer/")) return "/frontend/_backup_customer_ui/customer/" + file;
+      if (p.includes("/_backup_customer_ui/customer/")) return "/_backup_customer_ui/customer/" + file;
+      if (p.includes("/html/customer/")) return "/html/customer/" + file;
+      return "/_backup_customer_ui/customer/" + file;
     }
 
     return filename;
@@ -204,6 +196,10 @@
   function logout() {
     localStorage.removeItem(CURRENT_USER_KEY);
     sessionStorage.removeItem(CURRENT_USER_KEY);
+    localStorage.removeItem("ACCESS_TOKEN");
+    sessionStorage.removeItem("ACCESS_TOKEN");
+    localStorage.removeItem("nghiepwatch_auth_current_user");
+    sessionStorage.removeItem("nghiepwatch_auth_current_user");
     window.location.href = getResolvedPath("customer", "DangNhap.html");
   }
 
@@ -359,24 +355,46 @@
       }
 
       // 1. THỬ ĐĂNG NHẬP QUA SPRING BOOT BACKEND API (PORT 8090)
-      if (window.AdminApi) {
-        try {
-          const apiRes = await window.AdminApi.login(identity, password);
-          if (apiRes && apiRes.accessToken) {
-            const isSeller = apiRes.role === "ROLE_SELLER" || (apiRes.authorities && apiRes.authorities.includes("ROLE_SELLER")) || isAdminRole(apiRes.role);
-            showMessage(message, "Đăng nhập thành công qua Spring Boot Backend! Đang chuyển hướng...", true);
-            window.setTimeout(function () {
-              if (isSeller) {
-                window.location.href = getResolvedPath("admin", "index.html");
-              } else {
-                window.location.href = getResolvedPath("customer", "Index.html");
-              }
-            }, 600);
-            return;
+      try {
+        let apiRes = null;
+        if (window.AdminApi) {
+          apiRes = await window.AdminApi.login(identity, password);
+        } else {
+          const resp = await fetch("http://localhost:8090/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: identity, password: password })
+          });
+          if (resp.ok) {
+            apiRes = await resp.json();
+            if (apiRes && apiRes.accessToken) {
+              localStorage.setItem("ACCESS_TOKEN", apiRes.accessToken);
+              sessionStorage.setItem("ACCESS_TOKEN", apiRes.accessToken);
+            }
           }
-        } catch (apiErr) {
-          console.log("Spring Boot BE phản hồi lỗi hoặc chưa chạy, tiếp tục kiểm tra Local:", apiErr.message);
         }
+        if (apiRes && apiRes.accessToken) {
+          const role = apiRes.role || "ROLE_CUSTOMER";
+          const isSeller = role === "ROLE_SELLER" || (apiRes.authorities && apiRes.authorities.includes("ROLE_SELLER")) || isAdminRole(role);
+          setCurrentUser({
+            username: apiRes.username || identity,
+            fullname: apiRes.fullName || apiRes.username || identity,
+            email: apiRes.email || "",
+            role: role,
+            roleName: isSeller ? "Quản trị viên Hệ thống" : "Khách hàng"
+          }, remember);
+          showMessage(message, "Đăng nhập thành công qua Spring Boot Backend! Đang chuyển hướng...", true);
+          window.setTimeout(function () {
+            if (isSeller) {
+              window.location.href = getResolvedPath("admin", "index.html");
+            } else {
+              window.location.href = getResolvedPath("customer", "Index.html");
+            }
+          }, 500);
+          return;
+        }
+      } catch (apiErr) {
+        console.log("Spring Boot BE phản hồi lỗi hoặc chưa chạy, tiếp tục kiểm tra Local:", apiErr.message);
       }
 
       // 2. FALLBACK: KIỂM TRA TÀI KHOẢN LOCALSTORAGE MẶC ĐỊNH

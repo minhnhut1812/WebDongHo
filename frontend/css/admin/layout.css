@@ -246,7 +246,7 @@ body.admin-body {
   padding: 0 28px;
   position: sticky;
   top: 0;
-  z-index: 1000;
+  z-index: 1030;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
@@ -441,4 +441,22 @@ body.admin-body {
   .admin-content-container {
     padding: 18px 16px 30px;
   }
+}
+
+/* ===== DROPDOWN Z-INDEX FIX ===== */
+/* Ensure Bootstrap dropdowns in topbar appear above all content */
+.admin-topbar .dropdown-menu {
+  z-index: 1050 !important;
+}
+
+/* Fix notification dropdown not being cut off */
+#topbar-notif-dropdown {
+  z-index: 1050 !important;
+  position: absolute !important;
+}
+
+/* Fix vector search dropdown */
+#vector-search-dropdown,
+.vector-search-dropdown {
+  z-index: 1060 !important;
 }

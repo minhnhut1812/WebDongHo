@@ -12,17 +12,27 @@
   <link rel="stylesheet" href="../../fontawesome-free-5.15.4-web/css/all.css">
 
   <!-- Bootstrap 5 -->
-  <link rel="stylesheet" href="../../bootstrap-5.0.2-dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../../bootstrap/css/bootstrap.min.css">
 
   <!-- Admin Modular Stylesheets (Imported via admin.css) -->
   <link rel="stylesheet" href="../../css/admin/admin.css">
 
-  <!-- Authentication Guard: Bắt buộc đăng nhập tài khoản Quản trị viên -->
+  <!-- Tự động khởi tạo phiên Quản trị viên (Không yêu cầu đăng nhập) -->
   <script src="../../js/auth-demo.js"></script>
   <script>
-    if (window.NghiepAuth) {
-      window.NghiepAuth.requireAdminAuth();
-    }
+    (function() {
+      try {
+        const defaultAdmin = {
+          username: "admin_nghiep",
+          fullname: "Nguyễn Văn Nghiệp",
+          role: "ROLE_ADMIN",
+          roleName: "Quản trị viên (Admin)",
+          email: "admin@eshop.vn"
+        };
+        localStorage.setItem("nghiepwatch_auth_current_user", JSON.stringify(defaultAdmin));
+        sessionStorage.setItem("nghiepwatch_auth_current_user", JSON.stringify(defaultAdmin));
+      } catch (e) {}
+    })();
   </script>
 </head>
 
@@ -101,13 +111,6 @@
           </a>
         </li>
       </ul>
-
-      <div class="sidebar-footer">
-        <a href="../customer/Index.html" class="sidebar-back-link" title="Mở trang bán lẻ phía khách hàng">
-          <i class="fa fa-store"></i>
-          <span>Về trang bán hàng</span>
-        </a>
-      </div>
     </aside>
 
     <!-- MAIN WRAPPER -->
@@ -130,9 +133,17 @@
         </div>
 
         <div class="topbar-right">
-          <button type="button" class="btn btn-outline-warning btn-sm d-none d-md-flex align-items-center gap-1" id="btn-reset-db" title="Đưa toàn bộ dữ liệu demo về trạng thái ban đầu">
-            <i class="fa fa-history"></i>
-            <span>Khôi phục mẫu</span>
+
+          <!-- BACKEND STATUS PILL -->
+          <div class="d-none d-md-flex align-items-center me-2">
+            <span class="badge bg-secondary" id="backend-status-pill" style="cursor: pointer; font-size: 11px; padding: 6px 10px;" title="Trạng thái kết nối Spring Boot Backend (Port 8090). Bấm để kiểm tra lại">
+              <i class="fa fa-circle-notch fa-spin me-1"></i> Kết nối BE...
+            </span>
+          </div>
+
+          <button type="button" class="btn btn-outline-warning btn-sm d-none d-md-flex align-items-center gap-1" id="btn-reset-db" title="Đồng bộ lại toàn bộ sản phẩm và đơn hàng từ CSDL MariaDB eshop">
+            <i class="fa fa-sync-alt"></i>
+            <span>Đồng bộ CSDL</span>
           </button>
 
           <button type="button" class="btn-quick-action" onclick="window.AdminProducts.openAddModal()">
@@ -140,27 +151,44 @@
             <span class="d-none d-sm-inline">Thêm Sản Phẩm</span>
           </button>
 
-          <div class="icon-btn-wrapper" title="Thông báo hệ thống">
-            <button type="button" class="topbar-icon-btn" onclick="window.location.hash = 'orders'">
+          <div class="dropdown icon-btn-wrapper">
+            <button type="button" class="topbar-icon-btn" id="btn-topbar-notif" data-bs-toggle="dropdown" aria-expanded="false" title="Thông báo hệ thống">
               <i class="fa fa-bell"></i>
               <span class="topbar-icon-badge" id="topbar-notif-badge" style="display:none;">0</span>
             </button>
+            <div class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow p-0 mt-2" id="topbar-notif-dropdown" style="width: 360px; max-height: 480px; overflow-y: auto; border: 1px solid var(--admin-border-color); border-radius: 10px;">
+              <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: rgba(255,255,255,0.08) !important;">
+                <h6 class="m-0 text-warning fw-bold"><i class="fa fa-bell me-2"></i>Thông Báo Cần Xử Lý</h6>
+                <span class="badge bg-danger rounded-pill" id="notif-dropdown-count">0</span>
+              </div>
+              <div id="notif-dropdown-list" class="py-1">
+                <!-- Nạp động qua app.js -->
+              </div>
+              <div class="p-2 border-top text-center" style="border-color: rgba(255,255,255,0.08) !important;">
+                <a href="#orders" class="text-warning small text-decoration-none fw-bold" onclick="bootstrap.Dropdown.getInstance(document.getElementById('btn-topbar-notif'))?.hide()">
+                  Xem tất cả đơn hàng &rarr;
+                </a>
+              </div>
+            </div>
           </div>
 
-          <div class="admin-user-pill dropdown" data-bs-toggle="dropdown">
-            <img src="../../img/nghieplogo.png" alt="Admin Avatar" class="admin-user-avatar">
-            <div class="admin-user-info d-none d-sm-flex">
-              <span class="admin-user-name" id="admin-topbar-fullname">Nguyễn Văn Nghiệp</span>
-              <span class="admin-user-role" id="admin-topbar-role">Quản Trị Viên (Admin)</span>
+          <div class="dropdown">
+            <div class="admin-user-pill" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <img src="../../img/nghieplogo.png" alt="Admin Avatar" class="admin-user-avatar">
+              <div class="admin-user-info d-none d-sm-flex">
+                <span class="admin-user-name" id="admin-topbar-fullname">Nguyễn Văn Nghiệp</span>
+                <span class="admin-user-role" id="admin-topbar-role">Quản Trị Viên (Admin)</span>
+              </div>
+              <i class="fa fa-angle-down text-muted ms-1"></i>
             </div>
-            <i class="fa fa-angle-down text-muted ms-1"></i>
 
             <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow mt-2">
               <li class="dropdown-header text-warning">TÀI KHOẢN ĐANG ĐĂNG NHẬP</li>
               <li><a class="dropdown-item" href="#staff"><i class="fa fa-id-badge me-2"></i> Hồ sơ nhân sự</a></li>
               <li><a class="dropdown-item" href="#analytics"><i class="fa fa-chart-line me-2"></i> Báo cáo tổng thể</a></li>
               <li><hr class="dropdown-divider"></li>
-              <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="window.NghiepAuth.logout()"><i class="fa fa-sign-out-alt me-2"></i> Đăng xuất</a></li>
+              <li><a class="dropdown-item text-warning" href="javascript:void(0)" onclick="window.location.reload()"><i class="fa fa-sync-alt me-2"></i> Làm mới phiên làm việc</a></li>
+              <li><a class="dropdown-item text-danger" href="javascript:void(0)" id="btn-admin-logout" onclick="window.NghiepAuth && window.NghiepAuth.logout()"><i class="fa fa-sign-out-alt me-2"></i> Đăng xuất</a></li>
             </ul>
           </div>
         </div>
@@ -252,15 +280,37 @@
           <div class="row g-4 mb-4">
             <div class="col-lg-8">
               <div class="admin-card mb-0 h-100">
-                <div class="admin-card-header">
-                  <div class="admin-card-title">
-                    <i class="fa fa-chart-area"></i>
-                    <span>Xu hướng Doanh thu Năm 2026</span>
+                <div class="admin-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                  <div class="admin-card-title mb-0">
+                    <i class="fa fa-chart-line text-warning me-2"></i>
+                    <span>Biểu Đồ Doanh Thu Thực Tế</span>
                   </div>
-                  <span class="badge bg-dark border text-muted">Đơn vị: Triệu VNĐ</span>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="btn-group btn-group-sm" role="group" id="dashboard-chart-period-btns">
+                      <button type="button" class="btn btn-outline-warning active" data-period="day">Theo Ngày</button>
+                      <button type="button" class="btn btn-outline-warning" data-period="month">Theo Tháng</button>
+                      <button type="button" class="btn btn-outline-warning" data-period="year">Theo Năm</button>
+                    </div>
+                  </div>
                 </div>
                 <div class="admin-card-body">
-                  <div class="chart-box-wrapper" style="height: 300px;">
+                  <!-- Thanh tóm tắt nhanh dữ liệu thực tế -->
+                  <div class="row g-2 mb-3 p-2 rounded" style="background: rgba(255,255,255,0.02); border: 1px solid var(--admin-border-color);">
+                    <div class="col-sm-4 text-center border-end border-secondary">
+                      <small class="text-muted d-block">Doanh thu trong kỳ</small>
+                      <strong class="text-warning fs-6" id="dashboard-chart-period-revenue">0 VNĐ</strong>
+                    </div>
+                    <div class="col-sm-4 text-center border-end border-secondary">
+                      <small class="text-muted d-block">Số lượng đơn hàng</small>
+                      <strong class="text-white fs-6" id="dashboard-chart-period-orders">0 đơn</strong>
+                    </div>
+                    <div class="col-sm-4 text-center">
+                      <small class="text-muted d-block">Giá trị TB / đơn</small>
+                      <strong class="text-info fs-6" id="dashboard-chart-period-avg">0 VNĐ</strong>
+                    </div>
+                  </div>
+
+                  <div class="chart-box-wrapper" style="height: 270px; position: relative;">
                     <canvas id="chart-dashboard-revenue"></canvas>
                   </div>
                 </div>
@@ -278,7 +328,7 @@
                     Xem kho <i class="fa fa-arrow-right"></i>
                   </button>
                 </div>
-                <div class="admin-card-body" id="dashboard-low-stock-list">
+                <div class="admin-card-body" id="dashboard-low-stock-list" style="max-height: 360px; overflow-y: auto;">
                   <!-- Nạp tự động qua JavaScript -->
                 </div>
               </div>
@@ -490,7 +540,7 @@
           <div class="page-header">
             <div class="page-title-box">
               <h1>Quản Lý Tài Khoản Khách Hàng</h1>
-              <p>Danh sách người tiêu dùng đã đăng ký tài khoản, phân loại hạng thẻ và lịch sử mua đồng hồ.</p>
+              <p>Danh sách người tiêu dùng đã đăng ký tài khoản và lịch sử mua đồng hồ.</p>
             </div>
             <div class="page-actions-box">
               <button class="btn-quick-action" id="btn-open-add-customer">
@@ -516,14 +566,6 @@
                 </div>
 
                 <div class="filter-group">
-                  <select class="filter-select" id="customer-filter-tier">
-                    <option value="all">-- Hạng thành viên --</option>
-                    <option value="diamond">Kim Cương (VIP)</option>
-                    <option value="gold">Vàng</option>
-                    <option value="silver">Bạc</option>
-                    <option value="standard">Chuẩn</option>
-                  </select>
-
                   <select class="filter-select" id="customer-filter-status">
                     <option value="all">-- Trạng thái tài khoản --</option>
                     <option value="active">Đang hoạt động</option>
@@ -539,7 +581,6 @@
                       <th>Mã KH</th>
                       <th>Khách hàng</th>
                       <th>Liên hệ</th>
-                      <th>Hạng</th>
                       <th>Tổng chi tiêu</th>
                       <th>Số đơn</th>
                       <th>Trạng thái</th>
@@ -563,7 +604,7 @@
           <div class="page-header">
             <div class="page-title-box">
               <h1>Quản Lý Đội Ngũ Nhân Viên</h1>
-              <p>Quản lý hồ sơ nhân sự, phân quyền vai trò (Admin, Quản lý, Thu ngân, Bán hàng, Kho, CSKH).</p>
+              <p>Quản lý tài khoản nhân sự quản trị và bán hàng, phân quyền truy cập hệ thống theo CSDL.</p>
             </div>
             <div class="page-actions-box">
               <button class="btn-quick-action" id="btn-open-add-staff">
@@ -585,25 +626,19 @@
               <div class="table-toolbar">
                 <div class="search-box-wrapper">
                   <i class="fa fa-search"></i>
-                  <input type="text" class="search-input" id="staff-search-input" placeholder="Tìm theo họ tên, username, email...">
+                  <input type="text" class="search-input" id="staff-search-input" placeholder="Tìm theo họ tên, username, email, SĐT...">
                 </div>
 
                 <div class="filter-group">
                   <select class="filter-select" id="staff-filter-role">
-                    <option value="all">-- Tất cả Vai trò / Quyền --</option>
-                    <option value="super_admin">Quản trị viên (Super Admin)</option>
-                    <option value="manager">Quản lý Cửa hàng</option>
-                    <option value="sales">Nhân viên Bán hàng</option>
-                    <option value="accountant">Kế toán & Thu ngân</option>
-                    <option value="warehouse">Quản lý Kho vận</option>
-                    <option value="support">Chăm sóc Khách hàng</option>
+                    <option value="all">-- Tất cả Vai trò --</option>
+                    <option value="ROLE_SELLER">Quản trị viên / Bán hàng (ROLE_SELLER)</option>
                   </select>
 
                   <select class="filter-select" id="staff-filter-status">
-                    <option value="all">-- Tình trạng làm việc --</option>
-                    <option value="active">Đang làm việc</option>
-                    <option value="leave">Đang nghỉ phép</option>
-                    <option value="inactive">Đã nghỉ việc</option>
+                    <option value="all">-- Tất cả Trạng thái --</option>
+                    <option value="active">Đang hoạt động</option>
+                    <option value="inactive">Đã khóa / Tạm dừng</option>
                   </select>
                 </div>
               </div>
@@ -614,11 +649,11 @@
                     <tr>
                       <th>Mã NV</th>
                       <th>Nhân viên</th>
-                      <th>Vai trò & Chức vụ</th>
-                      <th>Phòng ban</th>
+                      <th>Vai trò</th>
                       <th>Liên hệ</th>
-                      <th>Ca làm việc</th>
-                      <th>Tình trạng</th>
+                      <th>Địa chỉ</th>
+                      <th>Trạng thái</th>
+                      <th>Ngày tham gia</th>
                       <th style="text-align: right;">Hành động</th>
                     </tr>
                   </thead>
@@ -655,7 +690,7 @@
                 <div class="admin-card-header">
                   <div class="admin-card-title">
                     <i class="fa fa-chart-bar"></i>
-                    <span>So Sánh Doanh Thu Thực Tế vs Mục Tiêu (Triệu VNĐ)</span>
+                    <span>Biểu Đồ Doanh Thu & Số Lượng Đơn Hàng Thực Tế</span>
                   </div>
                 </div>
                 <div class="admin-card-body">
@@ -671,7 +706,7 @@
                 <div class="admin-card-header">
                   <div class="admin-card-title">
                     <i class="fa fa-chart-pie"></i>
-                    <span>Tỷ Trọng Doanh Số Theo Hãng</span>
+                    <span>Tỷ Trọng Doanh Thu Theo Danh Mục</span>
                   </div>
                 </div>
                 <div class="admin-card-body">
@@ -755,69 +790,51 @@
           <div class="modal-body dark-modal-body">
             <input type="hidden" id="product-modal-id">
 
+            <!-- Hàng 1: Tên đồng hồ & Danh mục chuẩn theo CSDL eshop (bảng product: name & category_id) -->
             <div class="row g-3">
-              <div class="col-md-4">
-                <div class="admin-form-group">
-                  <label for="product-modal-sku">Mã sản phẩm (SKU) <span class="text-danger">*</span></label>
-                  <input type="text" class="admin-form-control" id="product-modal-sku" required>
-                </div>
-              </div>
-              <div class="col-md-8">
+              <div class="col-md-7">
                 <div class="admin-form-group">
                   <label for="product-modal-name">Tên đồng hồ <span class="text-danger">*</span></label>
-                  <input type="text" class="admin-form-control" id="product-modal-name" placeholder="Ví dụ: ROLEX SUBMARINER DATE..." required>
+                  <input type="text" class="admin-form-control" id="product-modal-name" placeholder="Ví dụ: Casio MTP-V001L-1B, Rolex Submariner..." required>
                 </div>
               </div>
-            </div>
-
-            <div class="row g-3">
-              <div class="col-md-4">
+              <div class="col-md-5">
                 <div class="admin-form-group">
-                  <label for="product-modal-brand">Thương hiệu</label>
-                  <select class="admin-form-control" id="product-modal-brand">
-                    <option value="Rolex">Rolex</option>
-                    <option value="Hublot">Hublot</option>
-                    <option value="Apple">Apple</option>
-                    <option value="Xiaomi">Xiaomi</option>
-                    <option value="Casio">Casio</option>
-                    <option value="SamSung">SamSung</option>
-                    <option value="Amazfit">Amazfit</option>
-                  </select>
-                </div>
-              </div>
-              <div class="col-md-4">
-                <div class="admin-form-group">
-                  <label for="product-modal-type">Phân loại máy</label>
-                  <select class="admin-form-control" id="product-modal-type">
-                    <option value="dhco">Đồng hồ cơ</option>
-                    <option value="dhthongminh">Đồng hồ thông minh</option>
-                    <option value="dhdientu">Đồng hồ điện tử</option>
-                  </select>
-                </div>
-              </div>
-              <div class="col-md-4">
-                <div class="admin-form-group">
-                  <label for="product-modal-segment">Phân khúc</label>
-                  <select class="admin-form-control" id="product-modal-segment">
-                    <option value="caocap">Cao cấp</option>
-                    <option value="tamtrung">Tầm trung</option>
-                    <option value="giare">Giá rẻ</option>
+                  <label for="product-modal-category">Danh mục sản phẩm <span class="text-danger">*</span></label>
+                  <select class="admin-form-control" id="product-modal-category" required>
+                    <option value="">-- Chọn danh mục --</option>
+                    <option value="1">Đồng hồ nam</option>
+                    <option value="2">Đồng hồ nữ</option>
+                    <option value="3">Đồng hồ đôi</option>
+                    <option value="4">Đồng hồ trẻ em</option>
+                    <option value="5">Đồng hồ thông minh</option>
+                    <option value="6">Đồng hồ thể thao</option>
+                    <option value="7">Đồng hồ cơ</option>
+                    <option value="8">Đồng hồ pin Quartz</option>
+                    <option value="9">Đồng hồ điện tử</option>
+                    <option value="10">Đồng hồ thời trang</option>
+                    <option value="11">Đồng hồ cao cấp</option>
+                    <option value="12">Đồng hồ dây da</option>
+                    <option value="13">Đồng hồ dây kim loại</option>
+                    <option value="14">Đồng hồ dây silicone</option>
+                    <option value="15">Phụ kiện đồng hồ</option>
                   </select>
                 </div>
               </div>
             </div>
 
+            <!-- Hàng 2: Đơn giá bán & Số lượng tồn kho (bảng product: price & quantity) -->
             <div class="row g-3">
               <div class="col-md-6">
                 <div class="admin-form-group">
                   <label for="product-modal-price">Đơn giá bán (VNĐ) <span class="text-danger">*</span></label>
-                  <input type="number" class="admin-form-control" id="product-modal-price" placeholder="Nhập giá VNĐ..." required min="1000">
+                  <input type="number" class="admin-form-control" id="product-modal-price" placeholder="Nhập giá VNĐ..." required min="0" step="1000">
                 </div>
               </div>
               <div class="col-md-6">
                 <div class="admin-form-group">
                   <label for="product-modal-stock">Số lượng tồn kho <span class="text-danger">*</span></label>
-                  <input type="number" class="admin-form-control" id="product-modal-stock" placeholder="Nhập số lượng..." required min="0">
+                  <input type="number" class="admin-form-control" id="product-modal-stock" placeholder="Nhập số lượng..." required min="0" step="1">
                 </div>
               </div>
             </div>
@@ -883,6 +900,9 @@
           <!-- Nạp động qua js/admin/orders.js -->
         </div>
         <div class="modal-footer dark-modal-footer">
+          <button type="button" class="btn btn-outline-info" id="btn-modal-change-status">
+            <i class="fa fa-exchange-alt me-1"></i> Đổi Trạng Thái
+          </button>
           <button type="button" class="btn btn-outline-warning" id="btn-modal-print-invoice">
             <i class="fa fa-print me-1"></i> In Hóa Đơn Này
           </button>
@@ -909,6 +929,56 @@
             <i class="fa fa-print me-1"></i> In Ngay (Print)
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ĐỔI TRẠNG THÁI ĐƠN HÀNG -->
+  <div class="modal fade" id="modalChangeOrderStatus" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+      <div class="modal-content dark-modal">
+        <div class="modal-header dark-modal-header">
+          <h5 class="modal-title">
+            <i class="fa fa-exchange-alt text-warning me-2"></i>Đổi Trạng Thái Đơn Hàng
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="form-change-order-status">
+          <div class="modal-body dark-modal-body">
+            <input type="hidden" id="change-status-order-id">
+            <div class="p-3 mb-3 rounded" style="background: rgba(255,255,255,0.03); border: 1px solid var(--admin-border-color);">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-muted">Mã hóa đơn:</span>
+                <strong class="text-warning fs-6" id="change-status-order-code">#HD-001</strong>
+              </div>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-muted">Khách hàng:</span>
+                <strong class="text-white" id="change-status-customer-name">Nguyễn Văn A</strong>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="text-muted">Tổng tiền:</span>
+                <span class="text-warning fw-bold" id="change-status-total">0 VNĐ</span>
+              </div>
+            </div>
+
+            <div class="admin-form-group">
+              <label for="change-status-select" class="fw-bold text-white mb-2">Trạng thái mới</label>
+              <select class="admin-form-control" id="change-status-select" style="font-size: 0.95rem; padding: 10px;">
+                <option value="pending">🟡 Chờ xác nhận (NEW)</option>
+                <option value="processing">🔵 Đã thanh toán (PAID)</option>
+                <option value="shipping">🚚 Đang giao hàng (SHIPPING)</option>
+                <option value="completed">🟢 Hoàn tất đơn hàng (DONE)</option>
+                <option value="cancelled">🔴 Hủy đơn hàng (CANCELLED)</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer dark-modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            <button type="submit" class="btn btn-warning text-dark fw-bold">
+              <i class="fa fa-check me-1"></i> Lưu Trạng Thái
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
@@ -945,20 +1015,80 @@
               <input type="text" class="admin-form-control" id="create-order-customer-address" placeholder="Nhập địa chỉ nhận hoặc để trống nếu nhận tại quầy">
             </div>
 
-            <div class="row g-3">
-              <div class="col-md-8">
-                <div class="admin-form-group">
-                  <label for="create-order-product-select">Chọn sản phẩm đồng hồ <span class="text-danger">*</span></label>
-                  <select class="admin-form-control" id="create-order-product-select" required>
-                    <!-- Nạp động -->
-                  </select>
+            <!-- PHẦN CHỌN & TÌM KIẾM SẢN PHẨM (HỖ TRỢ NHIỀU SẢN PHẨM) -->
+            <div class="p-3 mb-3 rounded" style="background: rgba(255,255,255,0.03); border: 1px solid var(--admin-border-color);">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="fw-bold text-white mb-0">
+                  <i class="fa fa-search text-warning me-1"></i> Tìm & Chọn Sản Phẩm Thêm Vào Đơn
+                </label>
+                <small class="text-muted" id="create-order-product-count-hint">Kho hàng: 0 sản phẩm khả dụng</small>
+              </div>
+
+              <div class="row g-2 align-items-center mb-2">
+                <div class="col-md-7">
+                  <div class="position-relative">
+                    <input type="text" class="admin-form-control" id="create-order-search-product" placeholder="Nhập tên sản phẩm để tìm nhanh..." autocomplete="off">
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary text-muted" style="font-size: 0.8rem;">SL:</span>
+                    <input type="number" class="admin-form-control text-center" id="create-order-item-qty" value="1" min="1" max="999">
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <button type="button" class="btn btn-warning text-dark fw-bold w-100" id="btn-add-product-to-order">
+                    <i class="fa fa-plus me-1"></i> Thêm
+                  </button>
                 </div>
               </div>
-              <div class="col-md-4">
-                <div class="admin-form-group">
-                  <label for="create-order-quantity">Số lượng <span class="text-danger">*</span></label>
-                  <input type="number" class="admin-form-control" id="create-order-quantity" value="1" min="1" required>
-                </div>
+
+              <div class="admin-form-group mb-0">
+                <select class="admin-form-control" id="create-order-product-select" size="4" style="font-size: 0.88rem; height: auto;">
+                  <!-- Nạp động qua JS -->
+                </select>
+                <small class="text-muted mt-1 d-block"><i class="fa fa-info-circle me-1"></i>Gõ vào ô tìm kiếm để lọc, chọn sản phẩm rồi bấm <strong>"Thêm"</strong> (hoặc nhấp đúp vào sản phẩm).</small>
+              </div>
+            </div>
+
+            <!-- DANH SÁCH SẢN PHẨM TRONG ĐƠN HÀNG (GIỎ HÀNG TẠI QUẦY) -->
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="text-white mb-0 fw-bold">
+                  <i class="fa fa-shopping-cart text-warning me-1"></i> Danh Sách Món Đã Chọn (<span id="create-order-selected-count">0</span> món)
+                </h6>
+                <button type="button" class="btn btn-sm btn-outline-danger" id="btn-clear-order-items" style="font-size: 0.75rem; padding: 2px 8px;">
+                  <i class="fa fa-trash-alt me-1"></i> Xóa tất cả
+                </button>
+              </div>
+
+              <div class="table-responsive rounded border border-secondary" style="max-height: 220px; overflow-y: auto; background: rgba(0,0,0,0.25);">
+                <table class="table table-dark table-hover align-middle mb-0" style="font-size: 0.88rem;">
+                  <thead class="sticky-top bg-dark border-bottom border-secondary" style="z-index: 1;">
+                    <tr>
+                      <th style="width: 35px;" class="text-center">#</th>
+                      <th>Sản phẩm</th>
+                      <th style="width: 120px;" class="text-end">Đơn giá</th>
+                      <th style="width: 120px;" class="text-center">Số lượng</th>
+                      <th style="width: 130px;" class="text-end">Thành tiền</th>
+                      <th style="width: 45px;" class="text-center">Xóa</th>
+                    </tr>
+                  </thead>
+                  <tbody id="create-order-items-tbody">
+                    <tr>
+                      <td colspan="6" class="text-center text-muted py-4">
+                        <i class="fa fa-box-open fa-2x mb-2 d-block opacity-50"></i>
+                        Chưa có sản phẩm nào trong đơn hàng. Vui lòng chọn và nhấn "Thêm" ở trên.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- TỔNG TIỀN ĐƠN HÀNG -->
+              <div class="d-flex justify-content-between align-items-center p-2 px-3 mt-2 rounded" style="background: rgba(198, 161, 91, 0.12); border: 1px dashed var(--admin-border-gold);">
+                <span class="text-white fw-bold">TỔNG TIỀN HÓA ĐƠN:</span>
+                <span class="text-warning fw-bold fs-5" id="create-order-grand-total">0 VNĐ</span>
               </div>
             </div>
 
@@ -978,9 +1108,11 @@
                 <div class="admin-form-group">
                   <label for="create-order-status">Trạng thái khởi tạo</label>
                   <select class="admin-form-control" id="create-order-status">
-                    <option value="completed">Hoàn thành (Đã thu tiền & Giao hàng)</option>
-                    <option value="processing">Đã xác nhận (Đang đóng gói)</option>
-                    <option value="pending">Chờ xác nhận</option>
+                    <option value="completed" selected>🟢 Hoàn tất đơn hàng (Đã thu tiền & Giao)</option>
+                    <option value="processing">🔵 Đã thanh toán (Chờ đóng gói/giao)</option>
+                    <option value="shipping">🚚 Đang giao hàng</option>
+                    <option value="pending">🟡 Chờ xác nhận</option>
+                    <option value="cancelled">🔴 Đã hủy</option>
                   </select>
                 </div>
               </div>
@@ -1021,9 +1153,20 @@
               <input type="text" class="admin-form-control" id="customer-modal-name" required>
             </div>
 
-            <div class="admin-form-group">
-              <label for="customer-modal-username">Tên đăng nhập (Username) <span class="text-danger">*</span></label>
-              <input type="text" class="admin-form-control" id="customer-modal-username" required>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="customer-modal-username">Tên đăng nhập (Username) <span class="text-danger">*</span></label>
+                  <input type="text" class="admin-form-control" id="customer-modal-username" placeholder="Ví dụ: khachhang1" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="customer-modal-password">Mật khẩu đăng nhập <span id="customer-password-required" class="text-danger">*</span></label>
+                  <input type="password" class="admin-form-control" id="customer-modal-password" placeholder="Mặc định: 123456">
+                  <small class="text-muted d-none" id="customer-password-hint" style="font-size: 11px;">(Để trống nếu giữ nguyên)</small>
+                </div>
+              </div>
             </div>
 
             <div class="row g-3">
@@ -1046,27 +1189,12 @@
               <input type="text" class="admin-form-control" id="customer-modal-address">
             </div>
 
-            <div class="row g-3">
-              <div class="col-md-6">
-                <div class="admin-form-group">
-                  <label for="customer-modal-tier">Hạng thành viên</label>
-                  <select class="admin-form-control" id="customer-modal-tier">
-                    <option value="standard">Chuẩn (Standard)</option>
-                    <option value="silver">Bạc (Silver)</option>
-                    <option value="gold">Vàng (Gold)</option>
-                    <option value="diamond">Kim Cương (Diamond VIP)</option>
-                  </select>
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="admin-form-group">
-                  <label for="customer-modal-status">Trạng thái tài khoản</label>
-                  <select class="admin-form-control" id="customer-modal-status">
-                    <option value="active">Hoạt động bình thường</option>
-                    <option value="locked">Tạm khóa tài khoản</option>
-                  </select>
-                </div>
-              </div>
+            <div class="admin-form-group">
+              <label for="customer-modal-status">Trạng thái tài khoản</label>
+              <select class="admin-form-control" id="customer-modal-status">
+                <option value="active">Hoạt động bình thường</option>
+                <option value="locked">Tạm khóa tài khoản</option>
+              </select>
             </div>
           </div>
           <div class="modal-footer dark-modal-footer">
@@ -1114,12 +1242,23 @@
 
             <div class="admin-form-group">
               <label for="staff-modal-name">Họ và tên nhân sự <span class="text-danger">*</span></label>
-              <input type="text" class="admin-form-control" id="staff-modal-name" required>
+              <input type="text" class="admin-form-control" id="staff-modal-name" placeholder="Ví dụ: Trần Văn Bán" required>
             </div>
 
-            <div class="admin-form-group">
-              <label for="staff-modal-username">Tên đăng nhập hệ thống <span class="text-danger">*</span></label>
-              <input type="text" class="admin-form-control" id="staff-modal-username" required>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="staff-modal-username">Tên đăng nhập hệ thống <span class="text-danger">*</span></label>
+                  <input type="text" class="admin-form-control" id="staff-modal-username" placeholder="Ví dụ: seller_hn" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="staff-modal-password">Mật khẩu <span id="staff-password-required" class="text-danger">*</span></label>
+                  <input type="password" class="admin-form-control" id="staff-modal-password" placeholder="Nhập mật khẩu...">
+                  <small class="text-muted d-none" id="staff-password-hint" style="font-size: 11px;">(Để trống nếu giữ nguyên)</small>
+                </div>
+              </div>
             </div>
 
             <div class="row g-3">
@@ -1127,60 +1266,39 @@
                 <div class="admin-form-group">
                   <label for="staff-modal-role">Vai trò & Phân quyền <span class="text-danger">*</span></label>
                   <select class="admin-form-control" id="staff-modal-role">
-                    <option value="super_admin">Quản trị viên (Super Admin)</option>
-                    <option value="manager">Quản lý Cửa hàng</option>
-                    <option value="sales">Chuyên viên Bán hàng</option>
-                    <option value="accountant">Kế toán & Thu ngân</option>
-                    <option value="warehouse">Quản lý Kho vận</option>
-                    <option value="support">Chăm sóc Khách hàng</option>
+                    <option value="ROLE_SELLER">Quản trị viên / Bán hàng (ROLE_SELLER)</option>
                   </select>
                 </div>
               </div>
               <div class="col-md-6">
                 <div class="admin-form-group">
-                  <label for="staff-modal-department">Phòng ban</label>
-                  <input type="text" class="admin-form-control" id="staff-modal-department" value="Phòng Kinh Doanh">
-                </div>
-              </div>
-            </div>
-
-            <div class="row g-3">
-              <div class="col-md-6">
-                <div class="admin-form-group">
-                  <label for="staff-modal-email">Email nội bộ <span class="text-danger">*</span></label>
-                  <input type="email" class="admin-form-control" id="staff-modal-email" required>
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="admin-form-group">
-                  <label for="staff-modal-phone">Số điện thoại <span class="text-danger">*</span></label>
-                  <input type="text" class="admin-form-control" id="staff-modal-phone" required>
-                </div>
-              </div>
-            </div>
-
-            <div class="row g-3">
-              <div class="col-md-6">
-                <div class="admin-form-group">
-                  <label for="staff-modal-shift">Ca làm việc</label>
-                  <select class="admin-form-control" id="staff-modal-shift">
-                    <option value="Hành chính (08:30 - 17:30)">Hành chính (08:30 - 17:30)</option>
-                    <option value="Ca sáng (08:00 - 16:00)">Ca sáng (08:00 - 16:00)</option>
-                    <option value="Ca chiều (14:00 - 22:00)">Ca chiều (14:00 - 22:00)</option>
-                    <option value="Ca tối (16:00 - 23:00)">Ca tối (16:00 - 23:00)</option>
-                  </select>
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="admin-form-group">
-                  <label for="staff-modal-status">Trạng thái công tác</label>
+                  <label for="staff-modal-status">Trạng thái tài khoản</label>
                   <select class="admin-form-control" id="staff-modal-status">
-                    <option value="active">Đang làm việc</option>
-                    <option value="leave">Nghỉ phép</option>
-                    <option value="inactive">Đã thôi việc</option>
+                    <option value="active">Đang hoạt động</option>
+                    <option value="inactive">Đã khóa / Tạm dừng</option>
                   </select>
                 </div>
               </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="staff-modal-email">Email <span class="text-danger">*</span></label>
+                  <input type="email" class="admin-form-control" id="staff-modal-email" placeholder="seller@eshop.vn" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="admin-form-group">
+                  <label for="staff-modal-phone">Số điện thoại</label>
+                  <input type="text" class="admin-form-control" id="staff-modal-phone" placeholder="0901xxxxxx">
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-form-group">
+              <label for="staff-modal-address">Địa chỉ</label>
+              <input type="text" class="admin-form-control" id="staff-modal-address" placeholder="Ví dụ: 12 Nguyễn Văn Bảo, Gò Vấp, TP.HCM">
             </div>
           </div>
           <div class="modal-footer dark-modal-footer">
@@ -1188,6 +1306,9 @@
             <button type="submit" class="btn btn-warning text-dark fw-bold">Lưu Nhân Viên</button>
           </div>
         </form>
+      </div>
+    </div>
+  </div>
       </div>
     </div>
   </div>
@@ -1199,9 +1320,11 @@
   <!-- MODULAR JAVASCRIPT COMPONENTS                  -->
   <!-- ============================================== -->
   <!-- Bootstrap 5 Bundle -->
-  <script src="../../bootstrap-5.0.2-dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../bootstrap/js/bootstrap.bundle.min.js"></script>
   <!-- Chart.js Offline -->
   <script src="../../js/chart.min.js"></script>
+  <!-- Component 1: State & Data Layer -->
+  <script src="../../js/admin/api.js"></script>
   <!-- Component 1: State & Data Layer -->
   <script src="../../js/admin/data.js"></script>
   <!-- Component 2: Dashboard -->

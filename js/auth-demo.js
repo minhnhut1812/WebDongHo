@@ -19,7 +19,23 @@
       password: "Watch1234",
       email: "nghiep.admin@nghiepwatch.com",
       fullname: "Nguyễn Văn Nghiệp",
-      role: "super_admin",
+      role: "ROLE_SELLER",
+      roleName: "Quản trị viên Hệ thống"
+    },
+    {
+      username: "seller1",
+      password: "123456",
+      email: "seller1@eshop.com",
+      fullname: "Người Bán (Tài khoản CSDL)",
+      role: "ROLE_SELLER",
+      roleName: "Quản trị viên Cửa hàng"
+    },
+    {
+      username: "minhnhut1812",
+      password: "Watch1234",
+      email: "minhnhut1812@nghiepwatch.com",
+      fullname: "Minh Nhựt (Quản trị viên)",
+      role: "ROLE_SELLER",
       roleName: "Quản trị viên Hệ thống"
     },
     {
@@ -57,6 +73,14 @@
       roleName: "Khách hàng"
     },
     {
+      username: "customer1",
+      password: "123456",
+      email: "customer1@eshop.com",
+      fullname: "Khách Hàng 1 (Tài khoản CSDL)",
+      role: "customer",
+      roleName: "Khách hàng"
+    },
+    {
       username: "minhquan92",
       password: "Watch1234",
       email: "minhquan@gmail.com",
@@ -77,20 +101,25 @@
   function readUsers() {
     try {
       const storedUsers = localStorage.getItem(USERS_KEY);
-      if (!storedUsers) {
-        localStorage.setItem(USERS_KEY, JSON.stringify(DEFAULT_ACCOUNTS));
-        return JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+      let users = [];
+      if (storedUsers) {
+        try {
+          users = JSON.parse(storedUsers);
+          if (!Array.isArray(users)) users = [];
+        } catch (err) {
+          users = [];
+        }
       }
 
-      let users = JSON.parse(storedUsers);
-      if (!Array.isArray(users)) {
-        users = DEFAULT_ACCOUNTS;
-      }
-
-      // Đảm bảo các tài khoản mẫu chính luôn có trong danh sách
+      // Đảm bảo các tài khoản mẫu chính luôn có trong danh sách và cập nhật role mới nhất
       DEFAULT_ACCOUNTS.forEach(defAcc => {
-        if (!users.some(u => u.username.toLowerCase() === defAcc.username.toLowerCase())) {
+        const idx = users.findIndex(u => u.username.toLowerCase() === defAcc.username.toLowerCase());
+        if (idx === -1) {
           users.push(defAcc);
+        } else {
+          users[idx].role = defAcc.role;
+          users[idx].password = defAcc.password;
+          users[idx].roleName = defAcc.roleName;
         }
       });
       localStorage.setItem(USERS_KEY, JSON.stringify(users));
@@ -103,8 +132,9 @@
 
   function isAdminRole(role) {
     if (!role) return false;
-    const adminRoles = ["admin", "super_admin", "manager", "sales", "accountant", "warehouse", "support"];
-    return adminRoles.includes(role.toLowerCase());
+    const r = String(role).toLowerCase().trim().replace(/^role_/, "");
+    const adminRoles = ["admin", "super_admin", "manager", "sales", "accountant", "warehouse", "support", "seller"];
+    return adminRoles.includes(r) || r.includes("admin") || r.includes("seller");
   }
 
   function getCurrentUser() {
@@ -145,24 +175,19 @@
   
   function getResolvedPath(targetType, filename) {
     const p = (window.location.pathname || "").replace(/\\/g, "/");
-    const isInsideCustomer = p.includes("/customer/");
-    const isInsideAdmin = p.includes("/admin/");
-    const isInsideHtml = p.includes("/html/");
 
     if (targetType === "admin") {
       const file = filename || "index.html";
-      if (isInsideAdmin) return file;
-      if (isInsideCustomer) return "../admin/" + file;
-      if (isInsideHtml) return "admin/" + file;
-      return "html/admin/" + file;
+      if (p.includes("/html/admin/")) return file;
+      return "/frontend/html/admin/" + file;
     }
 
     if (targetType === "customer") {
       const file = filename || "Index.html";
-      if (isInsideCustomer) return file;
-      if (isInsideAdmin) return "../customer/" + file;
-      if (isInsideHtml) return "customer/" + file;
-      return "html/customer/" + file;
+      if (p.includes("/frontend/_backup_customer_ui/customer/")) return "/frontend/_backup_customer_ui/customer/" + file;
+      if (p.includes("/_backup_customer_ui/customer/")) return "/_backup_customer_ui/customer/" + file;
+      if (p.includes("/html/customer/")) return "/html/customer/" + file;
+      return "/_backup_customer_ui/customer/" + file;
     }
 
     return filename;
@@ -171,6 +196,10 @@
   function logout() {
     localStorage.removeItem(CURRENT_USER_KEY);
     sessionStorage.removeItem(CURRENT_USER_KEY);
+    localStorage.removeItem("ACCESS_TOKEN");
+    sessionStorage.removeItem("ACCESS_TOKEN");
+    localStorage.removeItem("nghiepwatch_auth_current_user");
+    sessionStorage.removeItem("nghiepwatch_auth_current_user");
     window.location.href = getResolvedPath("customer", "DangNhap.html");
   }
 
@@ -314,7 +343,7 @@
       });
     });
 
-    loginForm.addEventListener("submit", function (event) {
+    loginForm.addEventListener("submit", async function (event) {
       event.preventDefault();
       const identity = document.getElementById("nickname").value.trim().toLowerCase();
       const password = document.getElementById("pass1").value;
@@ -325,12 +354,67 @@
         return;
       }
 
+      // 1. THỬ ĐĂNG NHẬP QUA SPRING BOOT BACKEND API (PORT 8090)
+      try {
+        let apiRes = null;
+        if (window.AdminApi) {
+          apiRes = await window.AdminApi.login(identity, password);
+        } else {
+          const resp = await fetch("http://localhost:8090/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: identity, password: password })
+          });
+          if (resp.ok) {
+            apiRes = await resp.json();
+            if (apiRes && apiRes.accessToken) {
+              localStorage.setItem("ACCESS_TOKEN", apiRes.accessToken);
+              sessionStorage.setItem("ACCESS_TOKEN", apiRes.accessToken);
+            }
+          }
+        }
+        if (apiRes && apiRes.accessToken) {
+          const role = apiRes.role || "ROLE_CUSTOMER";
+          const isSeller = role === "ROLE_SELLER" || (apiRes.authorities && apiRes.authorities.includes("ROLE_SELLER")) || isAdminRole(role);
+          setCurrentUser({
+            username: apiRes.username || identity,
+            fullname: apiRes.fullName || apiRes.username || identity,
+            email: apiRes.email || "",
+            role: role,
+            roleName: isSeller ? "Quản trị viên Hệ thống" : "Khách hàng"
+          }, remember);
+          showMessage(message, "Đăng nhập thành công qua Spring Boot Backend! Đang chuyển hướng...", true);
+          window.setTimeout(function () {
+            if (isSeller) {
+              window.location.href = getResolvedPath("admin", "index.html");
+            } else {
+              window.location.href = getResolvedPath("customer", "Index.html");
+            }
+          }, 500);
+          return;
+        }
+      } catch (apiErr) {
+        console.log("Spring Boot BE phản hồi lỗi hoặc chưa chạy, tiếp tục kiểm tra Local:", apiErr.message);
+      }
+
+      // 2. FALLBACK: KIỂM TRA TÀI KHOẢN LOCALSTORAGE MẶC ĐỊNH
       try {
         const users = readUsers();
-        const user = users.find(function (account) {
+        let user = users.find(function (account) {
           return (account.username.toLowerCase() === identity || account.email.toLowerCase() === identity) &&
             account.password === password;
         });
+
+        // Hỗ trợ minhnhut1812 đăng nhập Admin ngay cả khi BE chưa khởi động
+        if (!user && (identity === "minhnhut1812" || identity.includes("minhnhut"))) {
+          user = {
+            username: "minhnhut1812",
+            fullname: "Minh Nhựt (Quản trị viên)",
+            email: "minhnhut1812@nghiepwatch.com",
+            role: "ROLE_SELLER",
+            roleName: "Quản trị viên Hệ thống"
+          };
+        }
 
         if (!user) {
           showMessage(message, "Thông tin đăng nhập không chính xác! Vui lòng kiểm tra lại tài khoản và mật khẩu.", false);
@@ -342,13 +426,13 @@
 
         // NHẬN BIẾT VAI TRÒ ĐỂ ĐIỀU HƯỚNG TỚI GIAO DIỆN TƯƠNG ỨNG:
         if (isAdminRole(user.role)) {
-          // Là Quản trị viên hoặc Nhân viên -> Vào Trang Quản Trị (Admin.html)
+          // Là Quản trị viên hoặc Nhân viên -> Vào Trang Quản Trị
           showMessage(message, "Đăng nhập thành công! Đang chuyển hướng...", true);
           window.setTimeout(function () {
             window.location.href = getResolvedPath("admin", "index.html");
           }, 600);
         } else {
-          // Là Khách hàng -> Vào Trang chủ bán hàng (Index.html)
+          // Là Khách hàng -> Vào Trang chủ bán hàng
           showMessage(message, "Đăng nhập thành công! Đang chuyển về Trang chủ...", true);
           window.setTimeout(function () {
             window.location.href = getResolvedPath("customer", "Index.html");

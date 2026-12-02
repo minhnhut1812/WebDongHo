@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="../../fontawesome-free-5.15.4-web/css/all.css">
     <link rel="stylesheet" href="../../bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="../../css/product.css">
+    <link rel="stylesheet" href="../../css/customer.css">
     <link rel="stylesheet" href="../../css/ai-chat-demo.css">
     <script src="../../bootstrap/js/bootstrap.bundle.min.js"></script>
     <style>
@@ -37,155 +38,6 @@
         .outer {
             width: 100%;
             min-height: 100vh;
-        }
-
-        #nav {
-            left: 0;
-            right: 0;
-            width: 100%;
-            height: 82px;
-            position: fixed;
-            top: 0;
-            z-index: 100;
-            display: flex;
-            align-items: center;
-            min-height: 82px;
-            padding: 8px 20px;
-            gap: 12px;
-            background: rgba(255, 255, 255, .97);
-            border-bottom: 1px solid var(--account-border);
-            backdrop-filter: blur(10px);
-        }
-
-        #nav .logo {
-            display: flex;
-            align-items: center;
-            flex: 0 0 16%;
-            width: 16%;
-            min-width: 130px;
-            height: 66px;
-        }
-
-        #nav .logo #logo2 {
-            display: block;
-            width: auto;
-            height: 100%;
-            max-width: 100%;
-            position: static;
-            object-fit: contain;
-        }
-
-        #nav .menu {
-            width: auto;
-            flex: 1;
-            position: static;
-            height: auto;
-        }
-
-        #nav .menu ul {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 4px;
-            margin: 0;
-            padding: 0;
-        }
-
-        #nav .menu ul li {
-            margin: 0;
-        }
-
-        #nav .menu a,
-        #nav .login a,
-        #nav .giohang a {
-            color: var(--account-ink);
-            font-size: 15px;
-            text-decoration: none;
-        }
-
-        #nav .menu a {
-            display: block;
-            padding: 10px 12px;
-            border-radius: 8px;
-        }
-
-        #nav .menu a:hover,
-        #nav .login a:hover,
-        #nav .giohang a:hover {
-            color: var(--account-blue);
-            background: #eff6ff;
-        }
-
-        #nav .timkiem {
-            display: none;
-        }
-
-        #nav .giohang {
-            width: auto;
-            position: static;
-            margin: 0 16px;
-            text-align: center;
-        }
-
-        #nav .login {
-            display: flex;
-            flex: 0 0 44px;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            top: auto;
-            width: 44px;
-            height: 44px;
-            float: none;
-            text-align: center;
-            font-size: 13px;
-        }
-
-        .account-menu-toggle {
-            display: grid;
-            width: 44px;
-            height: 44px;
-            place-items: center;
-            padding: 0;
-            border: 0;
-            border-radius: 50%;
-            background: transparent;
-            color: var(--account-blue);
-            cursor: pointer;
-        }
-
-        .account-menu-toggle:hover,
-        .account-menu-toggle:focus-visible {
-            background: #eff6ff;
-            color: var(--account-blue);
-        }
-
-        #nav .login .account-menu-toggle i {
-            position: static;
-            color: inherit;
-            font-size: 28px;
-        }
-
-        .account-dropdown {
-            width: max-content;
-            min-width: 260px;
-            max-width: calc(100vw - 24px);
-            padding: 8px;
-            border-color: var(--account-border);
-            border-radius: 10px;
-            box-shadow: 0 12px 30px rgba(23, 37, 84, .14);
-        }
-
-        .account-dropdown__identity {
-            padding: 9px 12px;
-            color: var(--account-ink);
-            font-weight: 650;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .account-dropdown .dropdown-item {
-            border-radius: 7px;
         }
 
         .account-main {
@@ -356,6 +208,14 @@
             margin: 18px 0 12px;
             color: var(--account-muted);
             font-size: 14px;
+        }
+
+        #orders-filter-pending[hidden] {
+            display: none !important;
+        }
+
+        #orders-filter-pending {
+            margin-bottom: 12px;
         }
 
         .orders-filter-summary > strong {
@@ -593,91 +453,7 @@
             display: none;
         }
 
-        footer {
-            position: static;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 24px;
-            height: auto;
-            padding: 28px max(24px, calc((100% - 1180px) / 2));
-            background: #fff;
-            color: var(--account-ink);
-            border-top: 1px solid var(--account-border);
-        }
-
-        footer .logo {
-            flex: 0 0 220px;
-            width: 220px;
-            min-width: 120px;
-        }
-
-        footer .logo img {
-            width: 100%;
-            max-width: none;
-            max-height: none;
-            height: auto;
-            object-fit: contain;
-        }
-
-        footer .TC,
-        footer .DH,
-        footer .GT,
-        footer .LH {
-            flex: 1 1 170px;
-            min-width: 150px;
-        }
-
-        footer a {
-            color: var(--account-ink);
-            text-decoration: none;
-        }
-
-        footer a:hover {
-            color: var(--account-blue);
-        }
-
-        footer img {
-            max-width: 48px;
-            max-height: 32px;
-            margin: 6px 8px 0 0;
-            object-fit: contain;
-        }
-
         @media (max-width: 800px) {
-            #nav {
-                position: absolute;
-                flex-wrap: wrap;
-                gap: 8px;
-                height: auto;
-            }
-
-            #nav .logo {
-                flex: 0 0 auto;
-                width: auto;
-            }
-
-            #nav .menu {
-                order: 3;
-                flex-basis: 100%;
-            }
-
-            #nav .menu ul {
-                justify-content: center;
-            }
-
-            #nav .menu a {
-                padding: 7px;
-                font-size: 13px;
-            }
-
-            #nav .giohang {
-                margin-left: auto;
-            }
-
-            #nav .login {
-                flex: 0 0 44px;
-            }
-
             .account-main {
                 padding-top: 150px;
             }
@@ -747,39 +523,8 @@
 
 <body>
     <div class="outer">
-        <header id="nav">
-            <div class="logo">
-                <img src="../../img/logo-re.png" alt="NghiepWatch" id="logo2">
-            </div>
-            <div class="menu">
-                <ul>
-                    <li><a href="index.html">Trang chủ</a></li>
-                    <li><a href="watches.html">Đồng hồ</a></li>
-                    <li><a href="DanhChoBan.html">Dành cho bạn</a></li>
-                    <li><a href="about.html">Giới thiệu</a></li>
-                </ul>
-            </div>
-            <div class="timkiem">
-                <input placeholder="Search" type="search" aria-label="Tìm kiếm">
-                <span><i class="fa fa-search" aria-hidden="true"></i></span>
-            </div>
-            <div class="giohang">
-                <a href="checkout.html" aria-label="Mở giỏ hàng"><i class="fa fa-cart-plus" aria-hidden="true"></i></a><br>
-                <a href="checkout.html">Giỏ hàng</a>
-            </div>
-            <div class="login dropdown">
-                <button class="account-menu-toggle" type="button" data-bs-toggle="dropdown"
-                    aria-expanded="false" aria-label="Mở menu tài khoản">
-                    <i class="fa fa-user-circle" aria-hidden="true"></i>
-                </button>
-                <div class="dropdown-menu dropdown-menu-end account-dropdown">
-                    <div class="account-dropdown__identity" id="account-dropdown-identity">Khách hàng</div>
-                    <button class="dropdown-item text-danger" type="button" id="account-logout">
-                        Đăng xuất
-                    </button>
-                </div>
-            </div>
-        </header>
+        <script src="component/header.js"></script>
+        <script src="component/nav.js"></script>
 
         <main class="account-main">
             <div class="account-heading">
@@ -817,6 +562,10 @@
                             <p>Xem trạng thái và chi tiết từng đơn hàng.</p>
                         </div>
                         <div id="orders-message" class="alert" role="status" aria-live="polite" hidden></div>
+                        <div id="orders-filter-pending" class="alert alert-warning py-2" role="status"
+                            aria-live="polite" hidden>
+                            Bạn đã thay đổi điều kiện tìm kiếm, hãy nhấn nút Lọc để tìm kiếm
+                        </div>
                         <div class="orders-filter-summary">
                             <strong>Filter:</strong>
                             <div id="orders-filter-chips" class="orders-filter-chips"></div>
@@ -911,7 +660,7 @@
                                 <div class="orders-filter-actions">
                                     <button class="btn btn-sm btn-outline-secondary" type="button"
                                         id="clear-column-filter">Xóa lọc</button>
-                                    <button class="btn btn-sm btn-primary" type="submit">Áp dụng</button>
+                                    <button class="btn btn-sm btn-primary" type="submit">Lọc</button>
                                 </div>
                             </form>
                         </div>
@@ -1002,43 +751,7 @@
             </div>
         </div>
 
-        <footer>
-            <div class="logo">
-                <img src="../../img/nghieplogo.png" alt="NghiepWatch">
-            </div>
-            <div class="TC">
-                <a href="index.html"><b>TRANG CHỦ</b></a><br><br><br>
-                <b>Phương thức thanh toán:</b><br>
-                <span>
-                    <img src="../../img/vietinbank-removebg-preview.png" alt="VietinBank">
-                    <img src="../../img/agribank-removebg-preview.png" alt="Agribank">
-                    <img src="../../img/MBBank-removebg-preview.png" alt="MB Bank">
-                    <img src="../../img/BIDN-removebg-preview.png" alt="BIDV">
-                    <img src="../../img/vietcombank-removebg-preview.png" alt="Vietcombank">
-                </span>
-            </div>
-            <div class="DH">
-                <b><a href="watches.html">ĐỒNG HỒ</a></b><br>
-                <a href="watches.html">Đồng hồ thông minh</a><br>
-                <a href="watches.html">Đồng hồ cơ</a><br>
-                <a href="watches.html">Đồng hồ điện tử</a>
-            </div>
-            <div class="GT">
-                <a href="about.html"><b>GIỚI THIỆU</b></a><br>
-                <a href="about.html">Giới thiệu NghiepWatch</a>
-            </div>
-            <div class="LH">
-                <b>LIÊN HỆ</b>
-                <p>Hotline tư vấn: 0300111122</p>
-                <p>Email: nghiepwatch.com</p>
-                <p>Địa chỉ: 12 Nguyễn Văn Bảo, Phường 4, Gò Vấp, TPHCM.</p>
-                <ul class="nav">
-                    <li><a href="#" aria-label="Facebook"><i class="fa fa-facebook"></i></a></li>
-                    <li><a href="#" aria-label="Twitter"><i class="fa fa-twitter"></i></a></li>
-                    <li><a href="#" aria-label="Instagram"><i class="fa fa-instagram"></i></a></li>
-                </ul>
-            </div>
-        </footer>
+        <script src="component/footer.js"></script>
     </div>
 
     <script src="../../js/auth-demo.js"></script>
@@ -1085,25 +798,43 @@
                     (window.NghiepAuth?.isAdmin?.(user.role) ? "Quản trị viên" : "Khách hàng");
                 const name = profile.fullName || profile.fullname ||
                     user.fullname || user.fullName || user.username || "Khách hàng";
-                const identity = document.getElementById("account-dropdown-identity");
-                if (identity) identity.textContent = `${role}: ${name}`;
+                const shortName = name.trim().split(/\s+/).pop() || "K";
+                const identity = document.getElementById("account-dropdown-name");
+                const roleLabel = document.getElementById("account-dropdown-role");
+                const avatar = document.getElementById("account-trigger-initial");
+                const triggerName = document.getElementById("account-trigger-name");
+                if (identity) identity.textContent = name;
+                if (roleLabel) roleLabel.textContent = role;
+                if (avatar) avatar.textContent = shortName.charAt(0).toUpperCase();
+                if (triggerName) triggerName.textContent = shortName;
             }
 
             function setupAccountDropdown() {
                 const accountMenu = document.querySelector("#nav .login");
                 if (!accountMenu) return;
 
-                accountMenu.className = "login dropdown";
+                accountMenu.className = "login";
                 accountMenu.innerHTML = `
-                    <button class="account-menu-toggle" type="button" data-bs-toggle="dropdown"
-                        aria-expanded="false" aria-label="Mở menu tài khoản">
-                        <i class="fa fa-user-circle" aria-hidden="true"></i>
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-end account-dropdown">
-                        <div class="account-dropdown__identity" id="account-dropdown-identity"></div>
-                        <button class="dropdown-item text-danger" type="button" id="account-logout">
-                            Đăng xuất
+                    <div class="nw-account">
+                        <button type="button" class="nw-account-trigger" aria-expanded="false">
+                            <span class="nw-account-avatar" id="account-trigger-initial"></span>
+                            <span class="nw-account-name" id="account-trigger-name"></span>
+                            <i class="fa fa-chevron-down nw-account-caret" aria-hidden="true"></i>
                         </button>
+                        <div class="nw-account-menu" role="menu">
+                            <div class="nw-account-meta">
+                                <strong id="account-dropdown-name"></strong>
+                                <span class="nw-account-role" id="account-dropdown-role"></span>
+                            </div>
+                            <a class="nw-account-item" href="DanhChoBan.html" role="menuitem">
+                                <i class="fa fa-star" aria-hidden="true"></i> Dành cho bạn
+                            </a>
+                            <div class="nw-account-divider"></div>
+                            <button type="button" class="nw-account-item nw-account-item--danger"
+                                id="account-logout" role="menuitem">
+                                <i class="fa fa-sign-out-alt" aria-hidden="true"></i> Đăng xuất
+                            </button>
+                        </div>
                     </div>
                 `;
                 updateAccountIdentity();
@@ -1175,6 +906,25 @@
                 }
                 filterError.hidden = true;
                 filterError.textContent = "";
+                updateFilterPendingMessage();
+            }
+
+            function updateFilterPendingMessage() {
+                const notice = document.getElementById("orders-filter-pending");
+                if (!notice) return;
+                if (!activeFilterField || filterPopover.hidden) {
+                    notice.hidden = true;
+                    return;
+                }
+
+                const hasPendingChanges = activeFilterField === "date"
+                    ? document.getElementById("filter-date-from").value !== selectedOrderFilters.from
+                        || document.getElementById("filter-date-to").value !== selectedOrderFilters.to
+                    : activeFilterField === "amount"
+                        ? document.getElementById("filter-amount-min").value !== selectedOrderFilters.minAmount
+                            || document.getElementById("filter-amount-max").value !== selectedOrderFilters.maxAmount
+                        : document.getElementById("filter-order-status").value !== selectedOrderFilters.status;
+                notice.hidden = !hasPendingChanges;
             }
 
             function renderFilterSummary() {
@@ -1224,6 +974,7 @@
                     remove.addEventListener("click", () => {
                         clearFilterValues(entry.field);
                         renderFilterSummary();
+                        loadOrders();
                     });
                     chip.append(remove);
                     chips.append(chip);
@@ -1238,11 +989,13 @@
                             : Boolean(selectedOrderFilters.status);
                     button.classList.toggle("has-filter", hasFilter);
                 });
+                updateFilterPendingMessage();
             }
 
             function closeColumnFilter() {
                 filterPopover.hidden = true;
                 activeFilterField = null;
+                updateFilterPendingMessage();
                 document.querySelectorAll(".column-filter-button").forEach(button => {
                     button.setAttribute("aria-expanded", "false");
                 });
@@ -1287,11 +1040,17 @@
                 filterError.hidden = true;
                 filterError.textContent = "";
                 filterPopover.hidden = false;
+                updateFilterPendingMessage();
                 document.querySelectorAll(".column-filter-button").forEach(item => {
                     item.setAttribute("aria-expanded", String(item === button));
                 });
                 positionColumnFilter(button);
             }
+
+            filterForm.querySelectorAll("input, select").forEach(control => {
+                control.addEventListener("input", updateFilterPendingMessage);
+                control.addEventListener("change", updateFilterPendingMessage);
+            });
 
             document.querySelectorAll(".column-filter-button").forEach(button => {
                 button.addEventListener("click", () => openColumnFilter(button));
@@ -1329,12 +1088,14 @@
 
                 renderFilterSummary();
                 closeColumnFilter();
+                loadOrders();
             });
 
             document.getElementById("clear-column-filter").addEventListener("click", () => {
                 if (!activeFilterField) return;
                 clearFilterValues(activeFilterField);
                 renderFilterSummary();
+                loadOrders();
             });
 
             document.addEventListener("click", event => {

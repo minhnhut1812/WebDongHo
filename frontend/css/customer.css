@@ -197,7 +197,8 @@ header#nav .timkiem span {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 /* Nút giỏ hàng 1 dòng gọn gàng */

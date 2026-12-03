@@ -19,6 +19,9 @@ build/
 .env
 *.log
 
-# OS files
+# OS & Office temp files
 Thumbs.db
 .DS_Store
+~$*.docx
+~$*.xlsx
+~$*.pptx

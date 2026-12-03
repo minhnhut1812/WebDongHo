@@ -13,12 +13,27 @@
 
   // Đọc bộ lọc hiện tại, xóa kết quả cũ và tải lại từ trang đầu với 24 sản phẩm mỗi trang.
   function resetProducts() {
+    const kw = keyword.value.trim();
     filters = new URLSearchParams({ size: 24 });
     if (category.value) filters.set("categoryId", category.value);
-    if (keyword.value.trim()) {
-      filters.set("keyword", keyword.value.trim());
-      if (typeof NWTrack !== "undefined") NWTrack.search(keyword.value.trim());
+    if (kw) {
+      filters.set("keyword", kw);
+      if (typeof NWTrack !== "undefined") NWTrack.search(kw);
     }
+
+    const headerSearchInput = document.getElementById("header-search-input");
+    if (headerSearchInput && headerSearchInput.value.trim() !== kw) {
+      headerSearchInput.value = kw;
+    }
+
+    const urlParams = new URLSearchParams();
+    if (kw) urlParams.set("keyword", kw);
+    if (category.value) urlParams.set("categoryId", category.value);
+    const nextUrl = urlParams.toString() ? ("?" + urlParams.toString()) : window.location.pathname;
+    try {
+      window.history.replaceState(null, "", nextUrl);
+    } catch {}
+
     nextPage = 0;
     more.hidden = true;
     list.replaceChildren();
@@ -80,9 +95,21 @@
   category.addEventListener("change", resetProducts);
   more.addEventListener("click", loadProducts);
 
+  // Khôi phục từ khóa / danh mục từ URL nếu chuyển từ thanh tìm kiếm trên header
+  const initialParams = new URLSearchParams(window.location.search);
+  const initialKeyword = initialParams.get("keyword");
+  const initialCategoryId = initialParams.get("categoryId");
+  if (initialKeyword) {
+    keyword.value = initialKeyword.trim();
+  }
+
   // Nạp danh mục vào ô chọn. Vô hiệu hóa ô chọn nếu API danh mục gặp lỗi.
   CustomerApi.request("categories").then(categories => {
     categories.forEach(item => category.add(new Option(item.name, item.id)));
+    if (initialCategoryId) {
+      category.value = initialCategoryId;
+      resetProducts();
+    }
   }).catch(() => {
     category.disabled = true;
     category.options[0].textContent = "Không tải được danh mục";

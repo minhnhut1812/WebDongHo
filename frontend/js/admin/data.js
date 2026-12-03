@@ -203,6 +203,15 @@ const AdminDB = (function () {
     return getProducts().find(p => p.id === id);
   }
 
+  function normalizeAdminImageUrl(rawUrl) {
+    const url = (rawUrl && String(rawUrl).trim()) ? String(rawUrl).trim() : "";
+    if (!url) return "../../img/dh1.png";
+    if (url.startsWith("/img/")) return "../.." + url;
+    if (url.startsWith("img/")) return "../../" + url;
+    if (url.startsWith("/images/")) return "../../img/" + url.slice(8);
+    return url;
+  }
+
   function mapBackendProduct(saved, fallback = {}) {
     const catId = saved.categoryId || fallback.categoryId || 1;
     const catObj = getCategoryById(catId);
@@ -227,8 +236,8 @@ const AdminDB = (function () {
       stock: qty,
       quantity: qty,
       sold: fallback.sold || 0,
-      image: (saved.imageUrl && saved.imageUrl.trim()) ? saved.imageUrl : "../../img/dh1.png",
-      imageUrl: (saved.imageUrl && saved.imageUrl.trim()) ? saved.imageUrl : "../../img/dh1.png",
+      image: normalizeAdminImageUrl(saved.imageUrl),
+      imageUrl: normalizeAdminImageUrl(saved.imageUrl),
       status: qty <= 0 ? "out_of_stock" : (qty <= 5 ? "low_stock" : "in_stock"),
       describe: saved.description || "",
       description: saved.description || "",
@@ -1115,7 +1124,7 @@ const AdminDB = (function () {
               priceFormatted: formatVND(priceNum),
               stock: qty,
               sold: 0,
-              image: (p.imageUrl && p.imageUrl.trim()) ? p.imageUrl : "../../img/dh1.png",
+              image: normalizeAdminImageUrl(p.imageUrl),
               status: qty <= 0 ? "out_of_stock" : (qty <= 5 ? "low_stock" : "in_stock"),
               describe: p.description || "",
               createdAt: p.createdAt ? String(p.createdAt).substring(0, 10) : "2026-11-27"
@@ -1150,7 +1159,7 @@ const AdminDB = (function () {
             items: (o.items || []).map(i => ({
               productId: i.productId,
               name: i.productName || "Sản phẩm đồng hồ",
-              image: i.imageUrl || "../../img/dh1.png",
+              image: normalizeAdminImageUrl(i.imageUrl),
               quantity: Number(i.quantity) || 1,
               price: Number(i.unitPrice) || 0,
               subtotal: Number(i.subtotal) || ((Number(i.quantity) || 1) * (Number(i.unitPrice) || 0))
